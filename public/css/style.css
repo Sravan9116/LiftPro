@@ -1,0 +1,566 @@
+/* ==========================================================================
+   LAVISH — Luxury Architectural Contrast Design System (style.css)
+   35% Pure & Pearl White · 20% Concrete Grey · 20% Gunmetal & Titanium
+   10% Carbon Black · 8% Midnight Navy · 5% Copper Bronze · 2% Arctic Cyan
+   Typography: Manrope / Plus Jakarta Sans · Inter · IBM Plex Mono
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Manrope:wght@400..800&family=Plus+Jakarta+Sans:wght@400..800&display=swap');
+
+:root {
+    --pure-white: #FFFFFF;
+    --pearl-white: #F3F4F6;
+    --concrete-grey: #C8CDD2;
+    --titanium-silver: #929DA8;
+    --gunmetal: #343D46;
+    --carbon-black: #121820;
+    --copper-bronze: #B87345;
+    --midnight-navy: #102A43;
+    --arctic-cyan: #00B8D9;
+    --warm-led: #FFF0D5;
+
+    --text-primary: #121820;
+    --text-secondary: #343D46;
+    --text-muted: #596773;
+
+    --glass-white: rgba(255, 255, 255, 0.94);
+    --glass-border: #C8CDD2;
+    --metal-border: rgba(52, 61, 70, 0.22);
+
+    --soft-shadow: 0 12px 30px rgba(18, 24, 32, 0.08);
+    --cyan-glow: 0 0 18px rgba(0, 184, 217, 0.24);
+
+    /* Metallic gradients strictly reserved for elevator assemblies & physical COP */
+    --grad-elevator-doors: linear-gradient(110deg, #74808C 0%, #929DA8 22%, #C2CAD2 48%, #838F9B 76%, #5E6A76 100%);
+    --grad-elevator-cop: linear-gradient(165deg, #2B353F 0%, #242D36 60%, #1A2128 100%);
+
+    /* Portal Semantic Aliases */
+    --primary-bg: var(--pure-white);
+    --secondary-bg: var(--pearl-white);
+    --accent: var(--midnight-navy);
+    --accent-hover: var(--copper-bronze);
+    --display-accent: var(--arctic-cyan);
+    --glass-bg: var(--glass-white);
+    --accent-glow: var(--cyan-glow);
+    --danger: #C81E1E;
+    --success: #15803D;
+    --warning: #B45309;
+
+    --frost-white: var(--pearl-white);
+    --platinum-silver: var(--concrete-grey);
+    --brushed-titanium: var(--titanium-silver);
+    --stainless-steel: var(--gunmetal);
+    --midnight-graphite: var(--carbon-black);
+    --metallic-blue: var(--midnight-navy);
+    --electric-ice: var(--arctic-cyan);
+
+    --lavish-charcoal: var(--pure-white);
+    --lavish-charcoal-2: var(--pearl-white);
+    --lavish-silver: var(--text-secondary);
+    --lavish-silver-muted: var(--text-muted);
+    --lavish-gold: var(--copper-bronze);
+    --lavish-gold-light: var(--warm-led);
+    --lavish-white: var(--pure-white);
+    --lavish-border: var(--metal-border);
+    --lavish-shadow: var(--soft-shadow);
+
+    --font-display: 'Manrope', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-heading: 'Manrope', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+
+    --radius-sm: 10px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+    --ease-arch: cubic-bezier(0.22, 1, 0.36, 1);
+    --header-h: 60px;
+}
+
+*, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    background-color: var(--pearl-white);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+
+body {
+    background-color: var(--pearl-white);
+    color: var(--text-primary);
+    line-height: 1.62;
+    min-height: 100dvh;
+    overflow-x: hidden;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button, input, select, textarea {
+    font-family: inherit;
+    color: inherit;
+}
+
+button {
+    cursor: pointer;
+    background: none;
+    border: none;
+}
+
+img {
+    max-width: 100%;
+    display: block;
+}
+
+:focus-visible {
+    outline: 2px solid var(--midnight-navy);
+    outline-offset: 2px;
+}
+
+.container-max {
+    width: 100%;
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 0 clamp(16px, 3vw, 40px);
+}
+
+/* ==========================================================================
+   SLIM PURE WHITE NAVIGATION BAR (Midnight Navy Text · Copper Bronze Hover)
+   ========================================================================== */
+.lavish-header {
+    position: fixed;
+    top: 12px;
+    left: clamp(14px, 3vw, 38px);
+    right: clamp(14px, 3vw, 38px);
+    z-index: 1000;
+    height: var(--header-h);
+    background: var(--pure-white);
+    border: 1px solid var(--concrete-grey);
+    border-radius: var(--radius-md);
+    box-shadow: var(--soft-shadow);
+    transition: border-color 0.24s var(--ease-arch), background 0.24s;
+}
+
+.lavish-nav {
+    height: 100%;
+    padding: 0 clamp(14px, 2vw, 24px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.lavish-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.lavish-brand img,
+.brand-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    border: 1px solid var(--concrete-grey);
+    background: var(--pearl-white);
+    object-fit: contain;
+    padding: 3px;
+}
+
+.lavish-brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.05;
+}
+
+.lavish-brand-text strong {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    letter-spacing: 0.24em;
+    font-weight: 800;
+    color: var(--carbon-black);
+}
+
+.lavish-brand-text span {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gunmetal);
+}
+
+.lavish-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    list-style: none;
+}
+
+.lavish-nav-links a,
+.lavish-nav-links button.nav-floor-btn {
+    position: relative;
+    padding: 7px 11px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--midnight-navy);
+    border-radius: var(--radius-sm);
+    transition: color 0.22s var(--ease-arch);
+    white-space: nowrap;
+}
+
+.lavish-nav-links a::after,
+.lavish-nav-links button.nav-floor-btn::after {
+    content: "";
+    position: absolute;
+    left: 11px;
+    right: 11px;
+    bottom: 3px;
+    height: 2px;
+    background: var(--copper-bronze);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.24s var(--ease-arch);
+}
+
+.lavish-nav-links a:hover,
+.lavish-nav-links a.active,
+.lavish-nav-links button.nav-floor-btn:hover,
+.lavish-nav-links button.nav-floor-btn.active {
+    color: var(--copper-bronze);
+}
+
+.lavish-nav-links a.active::after,
+.lavish-nav-links button.nav-floor-btn.active::after,
+.lavish-nav-links a:hover::after,
+.lavish-nav-links button.nav-floor-btn:hover::after {
+    transform: scaleX(1);
+}
+
+.lavish-nav-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.lavish-nav-login {
+    padding: 7px 14px !important;
+    border-radius: var(--radius-sm) !important;
+    border: 1px solid var(--gunmetal);
+    background: var(--pure-white);
+    color: var(--midnight-navy) !important;
+    font-size: 0.82rem !important;
+    font-weight: 600;
+    transition: border-color 0.22s, color 0.22s;
+}
+
+.lavish-nav-login:hover,
+.lavish-nav-login.active {
+    border-color: var(--copper-bronze);
+    color: var(--copper-bronze) !important;
+}
+
+.lavish-nav-cta {
+    padding: 8px 16px !important;
+    border-radius: var(--radius-sm) !important;
+    background: var(--midnight-navy) !important;
+    color: var(--pure-white) !important;
+    font-weight: 600 !important;
+    font-size: 0.82rem !important;
+    letter-spacing: 0.02em;
+    transition: transform 0.2s var(--ease-arch), background 0.22s;
+}
+
+.lavish-nav-cta:hover {
+    transform: translateY(-1px);
+    background: var(--copper-bronze) !important;
+}
+
+.lavish-nav-toggle {
+    display: none;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--gunmetal);
+    background: var(--pure-white);
+    color: var(--midnight-navy);
+    place-items: center;
+    font-size: 1rem;
+}
+
+/* ==========================================================================
+   BUTTONS (Midnight Navy Primary · White/Gunmetal Secondary · Copper Hover)
+   ========================================================================== */
+.btn-lavish {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 18px;
+    min-height: 40px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-heading);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: transform 0.2s var(--ease-arch), background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.btn-lavish:hover {
+    transform: translateY(-1px);
+}
+
+.btn-lime,
+.btn-gold,
+.btn-champagne,
+.btn-metallic-blue,
+.btn-midnight-navy {
+    background: var(--midnight-navy);
+    color: var(--pure-white);
+    border-color: var(--midnight-navy);
+}
+
+.btn-lime:hover,
+.btn-gold:hover,
+.btn-champagne:hover,
+.btn-metallic-blue:hover,
+.btn-midnight-navy:hover {
+    background: var(--copper-bronze);
+    border-color: var(--copper-bronze);
+    color: var(--pure-white);
+}
+
+.btn-blue,
+.btn-graphite,
+.btn-platinum,
+.btn-outline,
+.btn-outline-gunmetal {
+    background: var(--pure-white);
+    border-color: var(--gunmetal);
+    color: var(--midnight-navy);
+}
+
+.btn-blue:hover,
+.btn-graphite:hover,
+.btn-platinum:hover,
+.btn-outline:hover,
+.btn-outline-gunmetal:hover {
+    border-color: var(--copper-bronze);
+    color: var(--copper-bronze);
+}
+
+.btn-silver {
+    background: var(--pearl-white);
+    border-color: var(--concrete-grey);
+    color: var(--carbon-black);
+}
+
+.btn-silver:hover {
+    border-color: var(--copper-bronze);
+    color: var(--copper-bronze);
+}
+
+.btn-sm {
+    padding: 7px 14px;
+    min-height: 36px;
+    font-size: 0.78rem;
+}
+
+.eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--midnight-navy);
+}
+
+.eyebrow::before {
+    content: "";
+    width: 26px;
+    height: 2px;
+    background: var(--copper-bronze);
+}
+
+.arch-card {
+    background: var(--pure-white);
+    border: 1px solid var(--concrete-grey);
+    border-radius: var(--radius-md);
+    padding: 22px;
+    box-shadow: var(--soft-shadow);
+}
+
+.form-control {
+    width: 100%;
+    min-height: 44px;
+    padding: 11px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--pure-white);
+    border: 1px solid var(--concrete-grey);
+    color: var(--carbon-black);
+    font-size: 0.88rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-control::placeholder {
+    color: var(--text-muted);
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--midnight-navy);
+    box-shadow: 0 0 0 3px rgba(16, 42, 67, 0.12);
+}
+
+select.form-control option {
+    background: var(--pure-white);
+    color: var(--carbon-black);
+}
+
+/* Floating Input Labels */
+.float-field {
+    position: relative;
+}
+
+.float-field .form-control {
+    padding-top: 20px;
+    padding-bottom: 6px;
+    min-height: 52px;
+}
+
+.float-field label {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+    pointer-events: none;
+    transition: all 0.2s var(--ease-arch);
+}
+
+.float-field textarea.form-control ~ label {
+    top: 22px;
+}
+
+.float-field .form-control:focus ~ label,
+.float-field .form-control:not(:placeholder-shown) ~ label,
+.float-field select.form-control ~ label {
+    top: 9px;
+    transform: none;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--midnight-navy);
+}
+
+/* Modals & Accessible Drawers */
+.lavish-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 5000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(18, 24, 32, 0.42);
+    backdrop-filter: blur(6px);
+}
+
+.lavish-modal.open {
+    display: flex;
+}
+
+.lavish-modal-card {
+    width: 100%;
+    max-width: 540px;
+    max-height: 90dvh;
+    overflow-y: auto;
+    background: var(--pure-white);
+    border: 1px solid var(--concrete-grey);
+    border-top: 3px solid var(--copper-bronze);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    box-shadow: 0 24px 54px rgba(18, 24, 32, 0.18);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--concrete-grey);
+}
+
+.modal-header h3 {
+    font-family: var(--font-heading);
+    font-size: 1.15rem;
+    color: var(--carbon-black);
+}
+
+.modal-close {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid var(--concrete-grey);
+    background: var(--pearl-white);
+    color: var(--gunmetal);
+    display: grid;
+    place-items: center;
+}
+
+.modal-close:hover {
+    border-color: var(--copper-bronze);
+    color: var(--copper-bronze);
+}
+
+/* Skeleton Loaders */
+.skeleton-line {
+    height: 14px;
+    border-radius: 8px;
+    background: linear-gradient(90deg, var(--pearl-white) 25%, var(--concrete-grey) 50%, var(--pearl-white) 75%);
+    background-size: 200% 100%;
+    animation: skeletonPulse 1.4s infinite linear;
+}
+
+@keyframes skeletonPulse {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+.lavish-footer {
+    border-top: 1px solid var(--concrete-grey);
+    background: var(--pearl-white);
+    padding: 22px 0;
+}
+
+.footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}

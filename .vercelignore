@@ -1,0 +1,16 @@
+.git
+.github
+.cache
+.env
+.env.*
+!.env.example
+backend
+chumma
+design
+node_modules
+*.zip
+*.blend
+*.blend1
+*.log
+tests
+verify_*.mjs

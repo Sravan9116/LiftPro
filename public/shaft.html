@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LAVISH — Customized Elevator Solutions</title>
+    <meta name="description" content="Intelligent Elevator Solutions Designed Around Your World. Explore LAVISH interactive 3D elevator showroom, customization studio, and lifecycle portal.">
+    <link rel="icon" type="image/png" href="images/MainLogo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/intro.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+
+<body>
+    <!-- Real Asset & 3D Initialization Loader -->
+    <div class="lavish-preloader" id="lavishPreloader">
+        <img src="images/MainLogo.png" alt="LAVISH Logo" class="preloader-logo">
+        <strong style="font-family:var(--font-display);letter-spacing:0.18em;">LAVISH</strong>
+        <div class="preloader-bar-wrap"><div class="preloader-bar-fill" id="preloaderBar"></div></div>
+        <small id="preloaderText" style="color:var(--lavish-silver-muted);">Initializing 3D Architectural Shaft...</small>
+    </div>
+
+    <header class="lavish-header">
+        <nav class="lavish-nav">
+            <a href="/" class="lavish-brand">
+                <img src="images/MainLogo.png" alt="LAVISH Logo">
+                <div class="lavish-brand-text">
+                    <strong>LAVISH</strong>
+                    <span>Customized Elevator Solutions</span>
+                </div>
+            </a>
+
+            <button class="lavish-nav-toggle" aria-label="Toggle Menu"><i class="fa-solid fa-bars"></i></button>
+
+            <ul class="lavish-nav-links">
+                <li><a href="#floor-0" class="active">Home</a></li>
+                <li><a href="#floor-1">About</a></li>
+                <li><a href="pages/brochure.html">3D Showroom</a></li>
+                <li><a href="pages/brochure.html#customizationStudio">Customize</a></li>
+                <li><a href="pages/services.html">Services</a></li>
+                <li><a href="pages/contact.html">Contact</a></li>
+                <li><a href="pages/login.html" class="lavish-nav-cta">Login</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="scroll-progress-bar" id="scrollProgressBar"></div>
+
+    <!-- Right-Edge Floor Navigation Rail -->
+    <aside class="floor-rail" aria-label="Floor Navigation">
+        <div class="floor-rail-header">Floor <span id="activeFloorLabel">00</span></div>
+        <button class="floor-dot active" data-floor="0" title="Floor 0 — Ground Lobby"><span class="dot-pill">G</span> Lobby</button>
+        <button class="floor-dot" data-floor="1" title="Floor 1 — About LAVISH"><span class="dot-pill">01</span> About</button>
+        <button class="floor-dot" data-floor="2" title="Floor 2 — 3D Showroom"><span class="dot-pill">02</span> Showroom</button>
+        <button class="floor-dot" data-floor="3" title="Floor 3 — Studio"><span class="dot-pill">03</span> Studio</button>
+        <button class="floor-dot" data-floor="4" title="Floor 4 — Services"><span class="dot-pill">04</span> Services</button>
+        <button class="floor-dot" data-floor="5" title="Floor 5 — Systems"><span class="dot-pill">05</span> Systems</button>
+        <button class="floor-dot" data-floor="6" title="Floor 6 — Contact"><span class="dot-pill">06</span> Contact</button>
+    </aside>
+
+    <!-- Coherent Fixed 3D Elevator Building Canvas -->
+    <div id="heroCanvasWrap">
+        <canvas id="hero3dCanvas"></canvas>
+        <div class="webgl-fallback" id="webglFallback">
+            <div>
+                <i class="fa-solid fa-elevator" style="font-size:3rem;color:#005EB8;margin-bottom:14px;"></i>
+                <h2>LAVISH Architectural Shaft</h2>
+                <p>WebGL is unavailable on this device. Explore our product catalogue and services below.</p>
+            </div>
+        </div>
+    </div>
+    <div class="hero-overlay-gradient"></div>
+
+    <!-- Floor 0 to Floor 6 Scroll-Driven Journey -->
+    <main class="floor-journey">
+        <!-- FLOOR 0: GROUND LOBBY -->
+        <section class="floor-section" id="floor-0" data-floor-index="0">
+            <div class="container-max">
+                <div class="hero-grid">
+                    <div class="hero-text-box">
+                        <span class="eyebrow">Floor 00 — LAVISH Architectural Lobby</span>
+                        <h1>Elevating Spaces. <span>Redefining Experiences.</span></h1>
+                        <p class="hero-subtitle">Intelligent Elevator Solutions Designed Around Your World.</p>
+                        <p class="hero-supporting">
+                            Discover customized elevator systems engineered for comfort, safety, performance and architectural excellence.
+                        </p>
+                        <div class="hero-cta-group">
+                            <a href="pages/brochure.html" class="btn-lavish btn-gold">
+                                <i class="fa-solid fa-cubes"></i> Explore Our Elevators
+                            </a>
+                            <a href="pages/services.html" class="btn-lavish btn-outline">
+                                <i class="fa-solid fa-compass-drafting"></i> Discover Our Solutions
+                            </a>
+                            <a href="#floor-6" class="btn-lavish btn-silver">
+                                <i class="fa-solid fa-calendar-check"></i> Get a Consultation
+                            </a>
+                        </div>
+                        <p style="margin-top:26px;font-size:0.8rem;color:var(--lavish-silver-muted);">
+                            <i class="fa-solid fa-angles-down" style="color:var(--accent);margin-right:8px;"></i>
+                            Scroll or use keys 0–6 / ↑↓ to travel floor by floor
+                        </p>
+                    </div>
+
+                    <aside class="shaft-telemetry-hud">
+                        <div class="hud-header">
+                            <span>Tri-Car Shaft Telemetry</span>
+                            <span><i class="fa-solid fa-circle" style="font-size:8px;color:#22c55e;"></i> Live</span>
+                        </div>
+                        <div class="hud-car-row">
+                            <div><strong>Car A — Ascent</strong><div style="font-size:0.74rem;color:#94a3b8;" id="hudCar1State">Ascending</div></div>
+                            <span id="hudCar1Dir" style="color:#86efac;">▲</span>
+                            <span class="hud-floor-badge" id="hudCar1Floor">01</span>
+                        </div>
+                        <div class="hud-car-row">
+                            <div><strong>Car B — Descent</strong><div style="font-size:0.74rem;color:#94a3b8;" id="hudCar2State">Descending</div></div>
+                            <span id="hudCar2Dir" style="color:#fbd38d;">▼</span>
+                            <span class="hud-floor-badge" id="hudCar2Floor">08</span>
+                        </div>
+                        <div class="hud-car-row">
+                            <div><strong>Car C — Express</strong><div style="font-size:0.74rem;color:#94a3b8;" id="hudCar3State">Standby</div></div>
+                            <span id="hudCar3Dir" style="color:#cbd5e1;">•</span>
+                            <span class="hud-floor-badge" id="hudCar3Floor">01</span>
+                        </div>
+                        <div class="hud-controls">
+                            <button type="button" class="hud-btn" id="toggleDoorsBtn"><i class="fa-solid fa-door-open"></i> Doors</button>
+                            <button type="button" class="hud-btn" id="toggleSoundBtn" title="Ambient sound (off by default)"><i class="fa-solid fa-volume-xmark"></i> Sound Off</button>
+                            <button type="button" class="hud-btn" id="focusShaftBtn"><i class="fa-solid fa-rotate-left"></i> Lobby</button>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+        </section>
+
+        <!-- FLOOR 1: ABOUT LAVISH -->
+        <section class="floor-section" id="floor-1" data-floor-index="1">
+            <div class="container-max">
+                <div class="floor-panel">
+                    <span class="eyebrow">Floor 01 — About LAVISH</span>
+                    <h2>Architectural Vertical Mobility</h2>
+                    <p>
+                        LAVISH engineers bespoke residential, commercial, panoramic, healthcare, and industrial elevator systems uniting mechanical safety with refined cabin craftsmanship.
+                    </p>
+                    <div class="floor-mini-grid">
+                        <div class="floor-mini-card"><strong>Vision &amp; Mission</strong><span>Precision-engineered transit backed by transparent lifecycle accountability.</span></div>
+                        <div class="floor-mini-card"><strong>Safety First</strong><span>Fail-safe brakes, overspeed governors, infrared curtains, and integrated ARD rescue.</span></div>
+                        <div class="floor-mini-card"><strong>Quality Materials</strong><span>Architectural brushed steel, champagne gold, laminated glass, and natural stone.</span></div>
+                        <div class="floor-mini-card"><strong>Why Choose LAVISH</strong><span>End-to-end digital tracking from 3D cabin configuration to preventive AMC.</span></div>
+                    </div>
+                    <a href="pages/about.html" class="btn-lavish btn-outline">Read Full Company Profile</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- FLOOR 2: 3D ELEVATOR SHOWROOM -->
+        <section class="floor-section" id="floor-2" data-floor-index="2">
+            <div class="container-max">
+                <div class="floor-panel">
+                    <span class="eyebrow">Floor 02 — 3D Elevator Showroom</span>
+                    <h2>Eight Specialized Elevator Classes</h2>
+                    <p>
+                        Explore Luxury Residential, Commercial Passenger, Glass Panoramic, Hospital Stretcher, Industrial Freight, Curved Capsule, Hydraulic, and MRL traction systems in interactive 3D.
+                    </p>
+                    <div class="floor-mini-grid">
+                        <div class="floor-mini-card"><strong>Residential &amp; Villa</strong><span>Whisper-quiet home traction &amp; compact hydraulic systems.</span></div>
+                        <div class="floor-mini-card"><strong>Commercial &amp; MRL</strong><span>High-efficiency gearless VVVF drives with space-saving hoistway mounting.</span></div>
+                    </div>
+                    <a href="pages/brochure.html" class="btn-lavish btn-gold"><i class="fa-solid fa-cubes"></i> Enter 3D Showroom</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- FLOOR 3: CUSTOMIZATION STUDIO -->
+        <section class="floor-section" id="floor-3" data-floor-index="3">
+            <div class="container-max">
+                <div class="floor-panel">
+                    <span class="eyebrow">Floor 03 — 3D Customization Studio</span>
+                    <h2>Design Every Detail Live in 3D</h2>
+                    <p>
+                        Configure cabin walls, granite or marble flooring, geometric LED ceilings, centre-opening or glass doors, lighting temperature, handrails, and digital control panels in real time—then save or request a quotation.
+                    </p>
+                    <a href="pages/brochure.html#customizationStudio" class="btn-lavish btn-gold"><i class="fa-solid fa-sliders"></i> Launch 3D Configurator</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- FLOOR 4: SERVICES -->
+        <section class="floor-section" id="floor-4" data-floor-index="4">
+            <div class="container-max">
+                <div class="floor-panel">
+                    <span class="eyebrow">Floor 04 — Engineering Services</span>
+                    <h2>Installation, Modernization &amp; AMC</h2>
+                    <p>
+                        Complete lifecycle care managed through Supabase-connected technician dispatch and digital inspection reporting.
+                    </p>
+                    <div class="floor-mini-grid">
+                        <div class="floor-mini-card"><strong>Installation &amp; Modernization</strong><span>Laser-aligned hoistway assembly and VVVF drive retrofits.</span></div>
+                        <div class="floor-mini-card"><strong>AMC, Repairs &amp; Inspections</strong><span>Preventive visits, emergency response, and compliance audits.</span></div>
+                    </div>
+                    <a href="pages/services.html" class="btn-lavish btn-outline">Explore &amp; Request Services</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- FLOOR 5: ENTERPRISE PLATFORM -->
+        <section class="floor-section" id="floor-5" data-floor-index="5">
+            <div class="container-max">
+                <div class="floor-panel">
+                    <span class="eyebrow">Floor 05 — Connected Portals</span>
+                    <h2>Built for Customers, Engineers &amp; Admins</h2>
+                    <p>
+                        Dedicated role-secured dashboards allow customers to monitor lifts, complaints, AMC plans, and invoices while field technicians log attendance and upload service reports.
+                    </p>
+                    <a href="pages/login.html" class="btn-lavish btn-gold"><i class="fa-solid fa-shield-halved"></i> Access Enterprise Portal</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- FLOOR 6: CONTACT & QUOTATION -->
+        <section class="floor-section" id="floor-6" data-floor-index="6">
+            <div class="container-max">
+                <div class="floor-panel">
+                    <span class="eyebrow">Floor 06 — Consultation &amp; Quotation</span>
+                    <h2>Start Your Elevator Project</h2>
+                    <p>Send your architectural inquiry directly to our engineering desk or request a tailored quotation.</p>
+                    <form id="lobbyQuickContact" class="form-grid-2" style="gap:12px;">
+                        <input type="text" id="lcName" class="form-control" placeholder="Full Name *" required>
+                        <input type="email" id="lcEmail" class="form-control" placeholder="Email Address *" required>
+                        <input type="tel" id="lcPhone" class="form-control" placeholder="Phone Number">
+                        <input type="text" id="lcSubject" class="form-control" placeholder="Project Type (e.g. G+5 Villa Lift) *" required>
+                        <textarea id="lcMessage" rows="3" class="form-control" placeholder="Shaft details or requirements *" required style="grid-column:1/-1;"></textarea>
+                        <div style="grid-column:1/-1;display:flex;gap:12px;flex-wrap:wrap;">
+                            <button type="submit" class="btn-lavish btn-gold">Submit Consultation Request</button>
+                            <a href="pages/contact.html" class="btn-lavish btn-outline">Full Contact Page</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="lavish-footer" style="position:relative;z-index:2;">
+        <div class="container-max">
+            <div class="footer-bottom" style="border-top:none;padding-top:0;">
+                <span>&copy; 2026 LAVISH — Customized Elevator Solutions. All rights reserved.</span>
+                <span><a href="pages/faq.html" style="color:var(--accent);">FAQ</a> • <a href="pages/login.html" style="color:var(--accent);">Portal Login</a></span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/intro.js"></script>
+</body>
+
+</html>

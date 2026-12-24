@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LAVISH | Customer Portal</title>
+    <link rel="icon" type="image/png" href="../../images/MainLogo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../css/dashboard.css">
+    <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+
+<body class="dash-body">
+    <aside class="dash-sidebar sidebar" id="custSidebar">
+        <div class="dash-logo">
+            <img src="../../images/MainLogo.png" alt="LAVISH">
+            <div>
+                <strong>LAVISH</strong>
+                <span>Customer Portal</span>
+            </div>
+        </div>
+        <ul class="dash-nav" id="custMenu">
+            <li><button class="active" data-section="overview"><i class="fa-solid fa-house"></i> <span class="nav-lbl">Overview</span></button></li>
+            <li><button data-section="lifts"><i class="fa-solid fa-elevator"></i> <span class="nav-lbl">My Lifts</span></button></li>
+            <li><button data-section="services"><i class="fa-solid fa-clock-rotate-left"></i> <span class="nav-lbl">Service History</span></button></li>
+            <li><button data-section="complaints"><i class="fa-solid fa-triangle-exclamation"></i> <span class="nav-lbl">Raise &amp; Track Complaints</span></button></li>
+            <li><button data-section="customizations"><i class="fa-solid fa-cubes"></i> <span class="nav-lbl">Customizations &amp; Quotes</span></button></li>
+            <li><button data-section="amc"><i class="fa-solid fa-shield-halved"></i> <span class="nav-lbl">AMC Information</span></button></li>
+            <li><button data-section="invoices"><i class="fa-solid fa-file-invoice"></i> <span class="nav-lbl">Invoices &amp; Payments</span></button></li>
+            <li><button data-section="documents"><i class="fa-solid fa-folder-open"></i> <span class="nav-lbl">Documents</span></button></li>
+            <li><button data-section="chat"><i class="fa-solid fa-comments"></i> <span class="nav-lbl">Support Chat</span></button></li>
+            <li><button data-section="notifications"><i class="fa-solid fa-bell"></i> <span class="nav-lbl">Notifications</span></button></li>
+            <li><button data-section="profile"><i class="fa-solid fa-user"></i> <span class="nav-lbl">My Profile</span></button></li>
+            <li><a href="../brochure.html"><i class="fa-solid fa-compass-drafting"></i> <span class="nav-lbl">3D Elevator Studio</span></a></li>
+            <li><button id="custLogoutBtn"><i class="fa-solid fa-right-from-bracket"></i> <span class="nav-lbl">Logout</span></button></li>
+        </ul>
+    </aside>
+
+    <main class="dash-main">
+        <header class="dash-topbar">
+            <div class="dash-topbar-left">
+                <button type="button" class="sidebar-collapse-btn" aria-label="Collapse Sidebar" title="Collapse Sidebar"><i class="fa-solid fa-angles-left"></i></button>
+                <button type="button" class="mobile-sidebar-toggle" aria-label="Toggle Sidebar"><i class="fa-solid fa-bars"></i></button>
+                <div>
+                    <h1 id="custPageTitle" style="font-family:var(--font-display);font-size:clamp(1.25rem,2.2vw,1.6rem);">Customer Overview</h1>
+                    <small id="custWelcomeSub" style="color:var(--text-secondary);">LAVISH Customized Elevator Solutions</small>
+                </div>
+            </div>
+            <div class="dash-topbar-right">
+                <span class="status-pill" id="custAmcPill">AMC: Checking...</span>
+                <button class="notif-trigger" id="custNotifBtn"><i class="fa-solid fa-bell"></i><span class="notif-badge" id="custNotifBadge">0</span></button>
+                <div class="user-chip">
+                    <div class="user-avatar" id="custAvatar">C</div>
+                    <div>
+                        <strong id="custName" style="display:block;font-size:0.86rem;">Customer</strong>
+                        <small id="custCode" style="color:var(--accent);font-size:0.74rem;">CUST</small>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- OVERVIEW -->
+        <section id="sec-overview" class="dash-section active">
+            <div class="kpi-grid">
+                <div class="kpi-card"><span>My Lifts</span><strong id="kpiCustLifts">0</strong></div>
+                <div class="kpi-card"><span>Open Complaints</span><strong id="kpiCustComplaints">0</strong></div>
+                <div class="kpi-card"><span>Service Visits</span><strong id="kpiCustServices">0</strong></div>
+                <div class="kpi-card"><span>Unpaid Invoices</span><strong id="kpiCustInvoices">0</strong></div>
+            </div>
+
+            <div class="panel-card">
+                <div class="panel-head">
+                    <h3>Quick Actions</h3>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                        <a href="../brochure.html" class="btn-lavish btn-lime btn-sm"><i class="fa-solid fa-cubes"></i> Design New Elevator</a>
+                        <button class="btn-lavish btn-outline btn-sm" onclick="CustApp.switchSection('complaints')">Raise Complaint</button>
+                        <button class="btn-lavish btn-silver btn-sm" onclick="CustApp.switchSection('invoices')">Pay Invoices</button>
+                    </div>
+                </div>
+                <div class="table-scroll">
+                    <table class="lavish-table">
+                        <thead><tr><th>Lift Name</th><th>Model</th><th>Floors</th><th>Technician</th><th>Status</th></tr></thead>
+                        <tbody id="custOverviewLifts"><tr><td colspan="5"><div class="skeleton-line"></div></td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- MY LIFTS -->
+        <section id="sec-lifts" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head"><h3>My Installed Elevators</h3></div>
+                <div class="table-scroll">
+                    <table class="lavish-table">
+                        <thead><tr><th>Lift Name</th><th>Model / Type</th><th>Capacity &amp; Speed</th><th>Floors</th><th>Installed</th><th>Warranty Expiry</th><th>Status</th></tr></thead>
+                        <tbody id="custLiftsBody"><tr><td colspan="7"><div class="skeleton-line"></div></td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SERVICES -->
+        <section id="sec-services" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head"><h3>Request Preventive or Repair Service</h3></div>
+                <form id="custServiceForm" class="form-grid-3">
+                    <select id="csLiftId" class="form-control"><option value="">Select Lift (Optional)</option></select>
+                    <select id="csType" class="form-control">
+                        <option value="Annual Maintenance">Annual Maintenance</option>
+                        <option value="Elevator Inspection">Elevator Inspection</option>
+                        <option value="Elevator Repair">Elevator Repair</option>
+                        <option value="Emergency Maintenance">Emergency Maintenance</option>
+                        <option value="Elevator Modernization">Elevator Modernization</option>
+                    </select>
+                    <input type="date" id="csDate" class="form-control">
+                    <input type="text" id="csNotes" class="form-control" placeholder="Describe requirement" style="grid-column:span 2;">
+                    <button type="submit" class="btn-lavish btn-lime">Submit Service Request</button>
+                </form>
+            </div>
+            <div class="panel-card">
+                <div class="panel-head"><h3>Service History</h3></div>
+                <div class="table-toolbar">
+                    <input type="search" id="custSrvSearch" class="form-control table-search" placeholder="Search service history...">
+                    <select id="custSrvStatus" class="form-control" style="width:auto;">
+                        <option value="">All Status</option>
+                        <option value="Requested">Requested</option>
+                        <option value="Scheduled">Scheduled</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Completed">Completed</option>
+                    </select>
+                </div>
+                <div class="table-scroll">
+                    <table class="lavish-table" id="custServicesTable">
+                        <thead><tr><th>Ref</th><th>Type</th><th>Lift</th><th>Technician</th><th>Scheduled</th><th>Status</th><th>Report</th></tr></thead>
+                        <tbody id="custServicesBody"><tr><td colspan="7"><div class="skeleton-line"></div></td></tr></tbody>
+                    </table>
+                </div>
+                <div class="pagination-bar" id="custSrvPager"></div>
+            </div>
+        </section>
+
+        <!-- COMPLAINTS -->
+        <section id="sec-complaints" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head"><h3>Raise a Complaint</h3></div>
+                <form id="custComplaintForm" class="form-grid-2">
+                    <select id="cmpLiftId" class="form-control"><option value="">Select Lift</option></select>
+                    <select id="cmpPriority" class="form-control">
+                        <option value="Low">Low</option>
+                        <option value="Medium" selected>Medium</option>
+                        <option value="High">High</option>
+                        <option value="Emergency">Emergency</option>
+                    </select>
+                    <input type="text" id="cmpTitle" class="form-control" placeholder="Issue Summary *" required style="grid-column:1/-1;">
+                    <textarea id="cmpDesc" rows="3" class="form-control" placeholder="Detailed description of the issue *" required style="grid-column:1/-1;"></textarea>
+                    <div><button type="submit" class="btn-lavish btn-lime">Submit Complaint</button></div>
+                </form>
+            </div>
+            <div class="panel-card">
+                <div class="panel-head"><h3>Complaint Tracking</h3></div>
+                <div class="table-toolbar">
+                    <input type="search" id="custCmpSearch" class="form-control table-search" placeholder="Search complaints...">
+                    <select id="custCmpStatus" class="form-control" style="width:auto;">
+                        <option value="">All Status</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Assigned">Assigned</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Resolved">Resolved</option>
+                        <option value="Closed">Closed</option>
+                    </select>
+                </div>
+                <div class="table-scroll">
+                    <table class="lavish-table" id="custComplaintsTable">
+                        <thead><tr><th>Ref</th><th>Title</th><th>Lift</th><th>Priority</th><th>Assigned Tech</th><th>Status</th><th>Created</th></tr></thead>
+                        <tbody id="custComplaintsBody"><tr><td colspan="7"><div class="skeleton-line"></div></td></tr></tbody>
+                    </table>
+                </div>
+                <div class="pagination-bar" id="custCmpPager"></div>
+            </div>
+        </section>
+
+        <!-- CUSTOMIZATIONS & QUOTATIONS -->
+        <section id="sec-customizations" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head">
+                    <h3>Saved Elevator Customizations</h3>
+                    <a href="../brochure.html" class="btn-lavish btn-lime btn-sm">Open 3D Studio</a>
+                </div>
+                <div class="table-scroll">
+                    <table class="lavish-table">
+                        <thead><tr><th>Model</th><th>Exterior / Interior</th><th>Lighting / Flooring</th><th>Capacity / Doors</th><th>Est. Price</th><th>Action</th></tr></thead>
+                        <tbody id="custCustomBody"><tr><td colspan="6"><div class="skeleton-line"></div></td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="panel-card">
+                <div class="panel-head"><h3>My Quotation Requests</h3></div>
+                <div class="table-scroll">
+                    <table class="lavish-table">
+                        <thead><tr><th>Ref</th><th>Model</th><th>Quoted Amount</th><th>Status</th><th>Admin Notes</th><th>Date</th></tr></thead>
+                        <tbody id="custQuotesBody"><tr><td colspan="6"><div class="skeleton-line"></div></td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- AMC -->
+        <section id="sec-amc" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head"><h3>Annual Maintenance Contract (AMC)</h3></div>
+                <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);">
+                    <div class="kpi-card"><span>Current Plan</span><strong id="amcPlanVal" style="font-size:1.3rem;">—</strong></div>
+                    <div class="kpi-card"><span>AMC Status</span><strong id="amcStatusVal" style="font-size:1.3rem;">—</strong></div>
+                    <div class="kpi-card"><span>Expiry Date</span><strong id="amcExpiryVal" style="font-size:1.3rem;">—</strong></div>
+                </div>
+                <button class="btn-lavish btn-lime" id="btnRequestAmcRenewal">Request AMC Renewal / Upgrade</button>
+            </div>
+        </section>
+
+        <!-- INVOICES & PAYMENTS -->
+        <section id="sec-invoices" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head"><h3>Invoices</h3></div>
+                <div class="table-toolbar">
+                    <input type="search" id="custInvSearch" class="form-control table-search" placeholder="Search invoices...">
+                    <select id="custInvStatus" class="form-control" style="width:auto;">
+                        <option value="">All Status</option>
+                        <option value="Unpaid">Unpaid</option>
+                        <option value="Paid">Paid</option>
+                        <option value="Overdue">Overdue</option>
+                    </select>
+                </div>
+                <div class="table-scroll">
+                    <table class="lavish-table" id="custInvoicesTable">
+                        <thead><tr><th>Invoice #</th><th>Type</th><th>Description</th><th>Total (INR)</th><th>Due Date</th><th>Status</th><th>Action</th></tr></thead>
+                        <tbody id="custInvoicesBody"><tr><td colspan="7"><div class="skeleton-line"></div></td></tr></tbody>
+                    </table>
+                </div>
+                <div class="pagination-bar" id="custInvPager"></div>
+            </div>
+            <div class="panel-card">
+                <div class="panel-head"><h3>Payment History &amp; Receipts</h3></div>
+                <div class="table-toolbar">
+                    <input type="search" id="custPaySearch" class="form-control table-search" placeholder="Search payments...">
+                </div>
+                <div class="table-scroll">
+                    <table class="lavish-table" id="custPaymentsTable">
+                        <thead><tr><th>Transaction Ref</th><th>Invoice #</th><th>Amount</th><th>Method</th><th>Status</th><th>Date</th><th>Receipt</th></tr></thead>
+                        <tbody id="custPaymentsBody"><tr><td colspan="7"><div class="skeleton-line"></div></td></tr></tbody>
+                    </table>
+                </div>
+                <div class="pagination-bar" id="custPayPager"></div>
+            </div>
+        </section>
+
+        <!-- DOCUMENTS -->
+        <section id="sec-documents" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head"><h3>Upload Building / Compliance Document</h3></div>
+                <form id="custUploadForm" class="form-grid-3">
+                    <input type="text" id="docTypeInput" class="form-control" placeholder="Document Type (e.g. Shaft Drawing)" required>
+                    <input type="file" id="docFileInput" class="form-control" required>
+                    <button type="submit" class="btn-lavish btn-lime">Upload Document</button>
+                </form>
+            </div>
+            <div class="panel-card">
+                <div class="panel-head"><h3>My Documents</h3></div>
+                <div class="table-scroll">
+                    <table class="lavish-table">
+                        <thead><tr><th>Document Name</th><th>Type</th><th>Uploaded</th><th>Link</th></tr></thead>
+                        <tbody id="custDocsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SUPPORT CHAT -->
+        <section id="sec-chat" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head"><h3>LAVISH Customer Support Chat</h3></div>
+                <div id="chatMessagesBox" style="max-height:360px;overflow-y:auto;padding:12px;background:var(--frost-white);border:1px solid var(--metal-border);border-radius:12px;margin-bottom:14px;"></div>
+                <form id="chatForm" style="display:flex;gap:10px;">
+                    <input type="text" id="chatInput" class="form-control" placeholder="Type your message to LAVISH support..." required>
+                    <button type="submit" class="btn-lavish btn-lime">Send</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- NOTIFICATIONS -->
+        <section id="sec-notifications" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head">
+                    <h3>Notifications</h3>
+                    <button class="btn-lavish btn-outline btn-sm" id="custMarkAllRead">Mark All Read</button>
+                </div>
+                <div id="custNotifList"></div>
+            </div>
+        </section>
+
+        <!-- PROFILE -->
+        <section id="sec-profile" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head"><h3>My Profile &amp; Building Details</h3></div>
+                <form id="custProfileForm" class="form-grid-2">
+                    <div><label>Full Name</label><input type="text" id="cpName" class="form-control" required></div>
+                    <div><label>Phone</label><input type="text" id="cpPhone" class="form-control"></div>
+                    <div><label>Company Name</label><input type="text" id="cpCompany" class="form-control"></div>
+                    <div><label>Building Name</label><input type="text" id="cpBuilding" class="form-control"></div>
+                    <div><label>GST Number</label><input type="text" id="cpGst" class="form-control"></div>
+                    <div><label>Customer Type</label>
+                        <select id="cpType" class="form-control">
+                            <option value="Residential">Residential</option>
+                            <option value="Commercial">Commercial</option>
+                            <option value="Industrial">Industrial</option>
+                            <option value="Hospitality">Hospitality</option>
+                            <option value="Healthcare">Healthcare</option>
+                        </select>
+                    </div>
+                    <div style="grid-column:1/-1;"><label>Installation Address</label><input type="text" id="cpAddress" class="form-control"></div>
+                    <div><label>City</label><input type="text" id="cpCity" class="form-control"></div>
+                    <div><label>State / Pincode</label><input type="text" id="cpStatePin" class="form-control" placeholder="State - Pincode"></div>
+                    <div><button type="submit" class="btn-lavish btn-lime">Save Profile</button></div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../../js/main.js"></script>
+    <script src="../../js/supabase.js"></script>
+    <script src="../../js/api.js"></script>
+    <script src="../../js/auth.js"></script>
+    <script src="../../js/notifications.js"></script>
+    <script src="../../js/user.js"></script>
+</body>
+
+</html>

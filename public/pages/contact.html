@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LAVISH | Contact &amp; Consultation</title>
+    <link rel="icon" type="image/png" href="../images/MainLogo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+    <style>
+        .contact-hero { padding: 136px 0 48px; background: var(--pearl-white); border-bottom: 1px solid var(--concrete-grey); }
+        .contact-hero h1 { font-family: var(--font-display); font-size: clamp(2.1rem, 4vw, 3.2rem); font-weight: 700; margin: 12px 0; }
+        .contact-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 22px; padding: 48px 0 88px; }
+        .contact-card { background: var(--pure-white); border: 1px solid var(--concrete-grey); border-radius: var(--radius-md); padding: 28px; box-shadow: var(--soft-shadow); }
+        .info-item { display: flex; gap: 14px; align-items: flex-start; padding: 14px 0; border-bottom: 1px solid var(--concrete-grey); }
+        .info-item:last-child { border-bottom: none; }
+        .info-item i { color: var(--copper-bronze); font-size: 1.05rem; margin-top: 4px; }
+        @media(max-width:900px){ .contact-grid{ grid-template-columns:1fr; } }
+    </style>
+</head>
+
+<body>
+    <header class="lavish-header">
+        <nav class="lavish-nav">
+            <a href="/" class="lavish-brand">
+                <img src="../images/MainLogo.png" alt="LAVISH Logo">
+                <div class="lavish-brand-text">
+                    <strong>LAVISH</strong>
+                    <span>Customized Elevator Solutions</span>
+                </div>
+            </a>
+            <button type="button" class="lavish-nav-toggle" aria-label="Toggle Menu" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+            <ul class="lavish-nav-links">
+                <li><a href="/">Home</a></li>
+                <li><a href="about.html">About</a></li>
+                <li><a href="/#floor-2">Elevators</a></li>
+                <li><a href="brochure.html">3D Studio</a></li>
+                <li><a href="services.html">Services</a></li>
+                <li><a href="/#floor-5">Projects</a></li>
+                <li><a href="contact.html" class="active">Contact</a></li>
+            </ul>
+            <div class="lavish-nav-right">
+                <a href="login.html" class="lavish-nav-login">Login</a>
+                <a href="/#floor-6" class="lavish-nav-cta">Get a Quote</a>
+            </div>
+        </nav>
+    </header>
+
+    <section class="contact-hero">
+        <div class="container-max">
+            <span class="eyebrow">Engineering Consultation</span>
+            <h1>Get in Touch with LAVISH</h1>
+            <p style="color:var(--text-secondary);max-width:640px;">
+                Speak with our elevator engineering team regarding new installations, custom shaft layouts, AMC coverage, or modernization upgrades.
+            </p>
+        </div>
+    </section>
+
+    <main class="container-max">
+        <div class="contact-grid">
+            <div class="contact-card">
+                <h2 style="font-family:var(--font-heading);margin-bottom:18px;">Send a Consultation Request</h2>
+                <form id="contactForm">
+                    <div class="form-grid-2" style="margin-bottom:14px;">
+                        <div>
+                            <label style="font-size:0.84rem;color:var(--text-secondary);display:block;margin-bottom:6px;">Full Name *</label>
+                            <input type="text" id="cName" class="form-control" placeholder="Your full name" required>
+                        </div>
+                        <div>
+                            <label style="font-size:0.84rem;color:var(--text-secondary);display:block;margin-bottom:6px;">Email Address *</label>
+                            <input type="email" id="cEmail" class="form-control" placeholder="you@company.com" required>
+                        </div>
+                    </div>
+                    <div class="form-grid-2" style="margin-bottom:14px;">
+                        <div>
+                            <label style="font-size:0.84rem;color:var(--text-secondary);display:block;margin-bottom:6px;">Phone Number</label>
+                            <input type="tel" id="cPhone" class="form-control" placeholder="+91 98XXXXXXXX">
+                        </div>
+                        <div>
+                            <label style="font-size:0.84rem;color:var(--text-secondary);display:block;margin-bottom:6px;">Subject *</label>
+                            <input type="text" id="cSubject" class="form-control" placeholder="New Lift / Modernization / AMC" required>
+                        </div>
+                    </div>
+                    <div style="margin-bottom:18px;">
+                        <label style="font-size:0.84rem;color:var(--text-secondary);display:block;margin-bottom:6px;">Message *</label>
+                        <textarea id="cMessage" rows="5" class="form-control" placeholder="Share building floors, shaft dimensions, or inquiry details..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn-lavish btn-lime" id="contactSubmitBtn">
+                        <i class="fa-solid fa-paper-plane"></i> Send Message
+                    </button>
+                </form>
+            </div>
+
+            <aside class="contact-card">
+                <h2 style="font-family:var(--font-heading);margin-bottom:14px;">Company Contact</h2>
+                <div class="info-item">
+                    <i class="fa-solid fa-envelope"></i>
+                    <div>
+                        <strong style="display:block;">Email Support</strong>
+                        <span id="cfgEmail" style="color:var(--text-secondary);">support@lavishlifts.com</span>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="fa-solid fa-phone"></i>
+                    <div>
+                        <strong style="display:block;">Phone Contact</strong>
+                        <span id="cfgPhone" style="color:var(--text-secondary);">Configured via Admin Settings</span>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <div>
+                        <strong style="display:block;">Office Location</strong>
+                        <span id="cfgAddress" style="color:var(--text-secondary);">Configure verified office address in Administrator Company Settings to enable Google Maps embed.</span>
+                    </div>
+                </div>
+                <div id="mapContainer" style="margin-top:18px;border-radius:12px;overflow:hidden;border:1px solid var(--glass-border);display:none;">
+                    <iframe id="gmapsFrame" width="100%" height="210" style="border:0;" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <footer class="lavish-footer">
+        <div class="container-max">
+            <div class="footer-bottom" style="border-top:none;padding-top:0;">
+                <span>&copy; 2026 LAVISH — Customized Elevator Solutions.</span>
+                <a href="brochure.html" style="color:var(--accent);">Explore 3D Showroom</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/main.js"></script>
+    <script src="../js/supabase.js"></script>
+    <script src="../js/api.js"></script>
+    <script>
+        (function () {
+            document.addEventListener("DOMContentLoaded", async () => {
+                // Load verified company_settings from Supabase directly if configured
+                const client = await LavishSupabase.getClient();
+                if (client) {
+                    const { data } = await client.from("company_settings").select("*").limit(1).maybeSingle();
+                    if (data) {
+                        if (data.support_email) document.getElementById("cfgEmail").textContent = data.support_email;
+                        if (data.support_phone) document.getElementById("cfgPhone").textContent = data.support_phone;
+                        if (data.office_address) {
+                            document.getElementById("cfgAddress").textContent = data.office_address;
+                            document.getElementById("gmapsFrame").src = `https://www.google.com/maps?q=${encodeURIComponent(data.office_address)}&output=embed`;
+                            document.getElementById("mapContainer").style.display = "block";
+                        }
+                    }
+                }
+            });
+
+            document.getElementById("contactForm").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const btn = document.getElementById("contactSubmitBtn");
+                btn.disabled = true;
+                try {
+                    const res = await LavishAPI.post("/api/public/contact", {
+                        name: document.getElementById("cName").value.trim(),
+                        email: document.getElementById("cEmail").value.trim(),
+                        phone: document.getElementById("cPhone").value.trim(),
+                        subject: document.getElementById("cSubject").value.trim(),
+                        message: document.getElementById("cMessage").value.trim()
+                    }, { auth: false });
+                    LavishUI.toast(res.message, "success");
+                    e.target.reset();
+                } catch (err) {
+                    LavishUI.toast(err.message || "Could not send message.", "error");
+                } finally {
+                    btn.disabled = false;
+                }
+            });
+        })();
+    </script>
+</body>
+
+</html>

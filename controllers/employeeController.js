@@ -1,0 +1,224 @@
+const supabase = require("../config/supabase");
+
+exports.getDashboard = async (req, res) => {
+    try {
+        if (!req.employee) {
+            return res.status(404).json({ success: false, message: "Employee profile not found." });
+        }
+        const empId = req.employee.employee_id;
+
+        const [lifts, complaints, services, attendance, notifications] = await Promise.all([
+            supabase.rest("lifts", {
+                query: `select=*,customers(customer_code,building_name,installation_address,users(full_name,phone))&assigned_employee=eq.${encodeURIComponent(empId)}&order=created_at.desc`
+            }),
+            supabase.rest("complaints", {
+                query: `select=*,customers(customer_code,building_name,users(full_name,phone)),lifts(lift_name,lift_model,location)&assigned_employee=eq.${encodeURIComponent(empId)}&order=created_at.desc`
+            }),
+            supabase.rest("services", {
+                query: `select=*,customers(customer_code,building_name,users(full_name,phone)),lifts(lift_name,lift_model,location)&employee_id=eq.${encodeURIComponent(empId)}&order=scheduled_date.asc,created_at.desc`
+            }),
+            supabase.rest("attendance", {
+                query: `select=*&employee_id=eq.${encodeURIComponent(empId)}&order=attendance_date.desc&limit=30`
+            }),
+            supabase.rest("notifications", {
+                query: `select=*&user_id=eq.${encodeURIComponent(req.user.user_id)}&order=created_at.desc&limit=25`
+            })
+        ]);
+
+        const today = new Date().toISOString().slice(0, 10);
+        const todayAttendance = (attendance || []).find(a => a.attendance_date === today) || null;
+
+        return res.status(200).json({
+            success: true,
+            user: req.user,
+            employee: req.employee,
+            lifts: lifts || [],
+            complaints: complaints || [],
+            services: services || [],
+            attendance: attendance || [],
+            todayAttendance,
+            notifications: notifications || []
+        });
+    } catch (err) {
+        console.error("employeeController.getDashboard error:", err);
+        return res.status(err.statusCode || 500).json({
+            success: false,
+            message: err.message || "Failed to load employee dashboard."
+        });
+    }
+};
+
+exports.checkIn = async (req, res) => {
+    try {
+        if (!req.employee) return res.status(404).json({ success: false, message: "Employee profile not found." });
+        const today = new Date().toISOString().slice(0, 10);
+
+        const existing = await supabase.rest("attendance", {
+            query: `select=*&employee_id=eq.${encodeURIComponent(req.employee.employee_id)}&attendance_date=eq.${today}&limit=1`
+        });
+
+        if (existing && existing[0]) {
+            return res.status(400).json({ success: false, message: "Already checked in today.", attendance: existing[0] });
+        }
+
+        const inserted = await supabase.rest("attendance", {
+            method: "POST",
+            body: {
+                employee_id: req.employee.employee_id,
+                attendance_date: today,
+                check_in: new Date().toISOString(),
+                attendance_status: "Present",
+                notes: req.body.notes || null
+            }
+        });
+
+        return res.status(201).json({ success: true, message: "Checked in successfully.", attendance: inserted && inserted[0] });
+    } catch (err) {
+        return res.status(err.statusCode || 500).json({ success: false, message: err.message });
+    }
+};
+
+exports.checkOut = async (req, res) => {
+    try {
+        if (!req.employee) return res.status(404).json({ success: false, message: "Employee profile not found." });
+        const today = new Date().toISOString().slice(0, 10);
+
+        const existing = await supabase.rest("attendance", {
+            query: `select=*&employee_id=eq.${encodeURIComponent(req.employee.employee_id)}&attendance_date=eq.${today}&limit=1`
+        });
+        const record = existing && existing[0];
+        if (!record) {
+            return res.status(400).json({ success: false, message: "You must check in before checking out." });
+        }
+        if (record.check_out) {
+            return res.status(400).json({ success: false, message: "Already checked out today.", attendance: record });
+        }
+
+        const checkOutTime = new Date();
+        const hours = Number(((checkOutTime - new Date(record.check_in)) / 3600000).toFixed(2));
+
+        const updated = await supabase.rest("attendance", {
+            method: "PATCH",
+            query: `attendance_id=eq.${encodeURIComponent(record.attendance_id)}`,
+            body: {
+                check_out: checkOutTime.toISOString(),
+                working_hours: hours >= 0 ? hours : 0
+            }
+        });
+
+        return res.status(200).json({ success: true, message: "Checked out successfully.", attendance: updated && updated[0] });
+    } catch (err) {
+        return res.status(err.statusCode || 500).json({ success: false, message: err.message });
+    }
+};
+
+exports.updateComplaint = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const rows = await supabase.rest("complaints", {
+            query: `select=*&complaint_id=eq.${encodeURIComponent(id)}&assigned_employee=eq.${encodeURIComponent(req.employee.employee_id)}&limit=1`
+        });
+        if (!rows || !rows[0]) {
+            return res.status(403).json({ success: false, message: "Complaint not assigned to you." });
+        }
+
+        const patch = {};
+        if (req.body.complaint_status) {
+            patch.complaint_status = req.body.complaint_status;
+            if (["Resolved", "Closed"].includes(req.body.complaint_status)) {
+                patch.resolved_at = new Date().toISOString();
+            }
+        }
+        if (req.body.resolution_notes !== undefined) patch.resolution_notes = req.body.resolution_notes;
+
+        const updated = await supabase.rest("complaints", {
+            method: "PATCH",
+            query: `complaint_id=eq.${encodeURIComponent(id)}`,
+            body: patch
+        });
+        return res.status(200).json({ success: true, complaint: updated && updated[0] });
+    } catch (err) {
+        return res.status(err.statusCode || 500).json({ success: false, message: err.message });
+    }
+};
+
+exports.updateService = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const rows = await supabase.rest("services", {
+            query: `select=*&service_id=eq.${encodeURIComponent(id)}&employee_id=eq.${encodeURIComponent(req.employee.employee_id)}&limit=1`
+        });
+        if (!rows || !rows[0]) {
+            return res.status(403).json({ success: false, message: "Service task not assigned to you." });
+        }
+
+        const allowed = ["service_status", "service_notes", "before_image_url", "after_image_url", "proof_image_url", "report_url"];
+        const patch = {};
+        for (const k of allowed) {
+            if (req.body[k] !== undefined) patch[k] = req.body[k];
+        }
+        if (patch.service_status === "Completed") patch.completed_date = new Date().toISOString();
+
+        const updated = await supabase.rest("services", {
+            method: "PATCH",
+            query: `service_id=eq.${encodeURIComponent(id)}`,
+            body: patch
+        });
+        return res.status(200).json({ success: true, service: updated && updated[0] });
+    } catch (err) {
+        return res.status(err.statusCode || 500).json({ success: false, message: err.message });
+    }
+};
+
+exports.uploadServiceAsset = async (req, res) => {
+    try {
+        if (!req.file) {
+            return res.status(400).json({ success: false, message: "No file uploaded." });
+        }
+        const bucket = req.body.bucket === "employee-documents" ? "employee-documents" : "service-reports";
+        const safeName = `${Date.now()}-${req.file.originalname.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+        const objectPath = `${req.user.auth_user_id || req.user.user_id}/${safeName}`;
+
+        await supabase.uploadToStorage(bucket, objectPath, req.file.buffer, req.file.mimetype);
+        const signedUrl = await supabase.createSignedUrl(bucket, objectPath, 60 * 60 * 24 * 7);
+
+        const doc = await supabase.rest("documents", {
+            method: "POST",
+            body: {
+                user_id: req.user.user_id,
+                lift_id: req.body.lift_id || null,
+                document_name: req.file.originalname,
+                document_url: signedUrl || objectPath,
+                storage_bucket: bucket,
+                storage_path: objectPath,
+                document_type: req.body.document_type || "Service Report"
+            }
+        });
+
+        return res.status(201).json({
+            success: true,
+            url: signedUrl,
+            path: objectPath,
+            document: doc && doc[0]
+        });
+    } catch (err) {
+        console.error("uploadServiceAsset error:", err);
+        return res.status(err.statusCode || 500).json({ success: false, message: err.message });
+    }
+};
+
+exports.updateProfile = async (req, res) => {
+    try {
+        const patch = {};
+        if (req.body.full_name !== undefined) patch.full_name = req.body.full_name;
+        if (req.body.phone !== undefined) patch.phone = req.body.phone;
+        const updated = await supabase.rest("users", {
+            method: "PATCH",
+            query: `user_id=eq.${encodeURIComponent(req.user.user_id)}`,
+            body: patch
+        });
+        return res.status(200).json({ success: true, user: updated && updated[0] });
+    } catch (err) {
+        return res.status(err.statusCode || 500).json({ success: false, message: err.message });
+    }
+};

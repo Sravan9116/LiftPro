@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LAVISH | Frequently Asked Questions</title>
+    <link rel="icon" type="image/png" href="../images/MainLogo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+    <style>
+        .faq-hero { padding: 136px 0 48px; background: var(--pearl-white); border-bottom: 1px solid var(--concrete-grey); }
+        .faq-hero h1 { font-family: var(--font-display); font-size: clamp(2.1rem, 4vw, 3.2rem); font-weight: 700; margin: 12px 0; }
+        .faq-list { max-width: 880px; margin: 48px auto 88px; display: flex; flex-direction: column; gap: 12px; }
+        .faq-box { background: var(--pure-white); border: 1px solid var(--concrete-grey); border-radius: var(--radius-md); box-shadow: var(--soft-shadow); overflow: hidden; }
+        .faq-q { width: 100%; text-align: left; padding: 18px 22px; background: transparent; border: none; color: var(--text-primary); font-family: var(--font-heading); font-size: 1rem; font-weight: 600; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+        .faq-q i { color: var(--copper-bronze); transition: transform .25s ease; }
+        .faq-box.open .faq-q i { transform: rotate(180deg); }
+        .faq-a { display: none; padding: 0 22px 18px; color: var(--text-secondary); font-size: 0.92rem; line-height: 1.65; }
+        .faq-box.open .faq-a { display: block; }
+    </style>
+</head>
+
+<body>
+    <header class="lavish-header">
+        <nav class="lavish-nav">
+            <a href="/" class="lavish-brand">
+                <img src="../images/MainLogo.png" alt="LAVISH Logo">
+                <div class="lavish-brand-text">
+                    <strong>LAVISH</strong>
+                    <span>Customized Elevator Solutions</span>
+                </div>
+            </a>
+            <button type="button" class="lavish-nav-toggle" aria-label="Toggle Menu" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+            <ul class="lavish-nav-links">
+                <li><a href="/">Home</a></li>
+                <li><a href="about.html">About</a></li>
+                <li><a href="/#floor-2">Elevators</a></li>
+                <li><a href="brochure.html">3D Studio</a></li>
+                <li><a href="services.html">Services</a></li>
+                <li><a href="/#floor-5">Projects</a></li>
+                <li><a href="contact.html">Contact</a></li>
+            </ul>
+            <div class="lavish-nav-right">
+                <a href="login.html" class="lavish-nav-login">Login</a>
+                <a href="/#floor-6" class="lavish-nav-cta">Get a Quote</a>
+            </div>
+        </nav>
+    </header>
+
+    <section class="faq-hero">
+        <div class="container-max">
+            <span class="eyebrow">Engineering &amp; Portal Guide</span>
+            <h1>Frequently Asked Questions</h1>
+            <p style="color:var(--text-secondary);max-width:640px;">Clear answers about LAVISH elevator customization, installation, AMC maintenance, and portal security.</p>
+        </div>
+    </section>
+
+    <main class="container-max">
+        <div class="faq-list" id="faqList"></div>
+    </main>
+
+    <footer class="lavish-footer">
+        <div class="container-max">
+            <div class="footer-bottom" style="border-top:none;padding-top:0;">
+                <span>&copy; 2026 LAVISH — Customized Elevator Solutions.</span>
+                <a href="contact.html" style="color:var(--accent);">Still have questions? Contact Us</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../js/main.js"></script>
+    <script>
+        (function () {
+            const FAQS = [
+                {
+                    q: "How do I customize an elevator and request a quotation?",
+                    a: "Open the 3D Brochure page, select any of the eight elevator series, customize exterior cladding, interior finishes, lighting, flooring, handrails, door type, and passenger capacity in real time, and click Request Quotation. Signed-in customers can also save configurations directly to their portal."
+                },
+                {
+                    q: "Does LAVISH support Machine Room Less (MRL) and hydraulic home elevators?",
+                    a: "Yes. Our catalogue includes compact low-headroom Hydraulic Elevators for villas and heritage retrofits, as well as energy-efficient Gearless Machine Room Less (MRL) systems that mount the drive inside the hoistway."
+                },
+                {
+                    q: "How are Annual Maintenance Contracts (AMC) and complaints managed?",
+                    a: "Customers can view their active lifts, AMC expiry status, service history, and raise priority complaints from the Customer Portal. Administrators assign field technicians who upload service reports and completion photos directly to the system."
+                },
+                {
+                    q: "How are online invoice and AMC payments verified?",
+                    a: "All invoice and AMC payments initiated through the Customer Portal are processed via Razorpay and cryptographically verified server-side using HMAC-SHA256 signature verification before any invoice is marked Paid."
+                },
+                {
+                    q: "How do Employees and Administrators get portal accounts?",
+                    a: "Public sign-up and Google OAuth create Customer accounts only. Employee and Administrator accounts are provisioned exclusively through authorized administrative operations."
+                }
+            ];
+
+            const list = document.getElementById("faqList");
+            list.innerHTML = FAQS.map((item, i) => `
+                <div class="faq-box ${i === 0 ? "open" : ""}">
+                    <button type="button" class="faq-q"><span>${item.q}</span><i class="fa-solid fa-chevron-down"></i></button>
+                    <div class="faq-a">${item.a}</div>
+                </div>
+            `).join("");
+
+            list.querySelectorAll(".faq-q").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    btn.parentElement.classList.toggle("open");
+                });
+            });
+        })();
+    </script>
+</body>
+
+</html>
