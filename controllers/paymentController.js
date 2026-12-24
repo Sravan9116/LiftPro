@@ -1,6 +1,8 @@
 const crypto = require("crypto");
 const supabase = require("../config/supabase");
-const { sendEmail } = require("../config/email");
+const { sendTemplatedEmail } = require("../config/email");
+const { getPublicSiteUrl } = require("../config/publicSite");
+const { formatInr } = require("../utils/istTime");
 
 exports.getPayments = async (req, res) => {
     try {
@@ -10,7 +12,7 @@ exports.getPayments = async (req, res) => {
                 return res.status(404).json({ success: false, message: "Customer profile not found." });
             }
             query += `&customer_id=eq.${encodeURIComponent(req.customer.customer_id)}`;
-        } else if (req.user.role !== "Administrator") {
+        } else if (!["Super Administrator", "Administrator"].includes(req.user.role)) {
             return res.status(403).json({ success: false, message: "Access denied." });
         }
 
@@ -149,6 +151,19 @@ exports.verifyPayment = async (req, res) => {
             });
         }
 
+        // Idempotent duplicate verification guard
+        const existingVerified = await supabase.rest("payments", {
+            query: `select=*&razorpay_payment_id=eq.${encodeURIComponent(razorpay_payment_id)}&payment_status=eq.Verified&limit=1`
+        });
+        if (existingVerified && existingVerified[0]) {
+            return res.status(200).json({
+                success: true,
+                alreadyVerified: true,
+                message: "Payment already verified and recorded.",
+                payment: existingVerified[0]
+            });
+        }
+
         const updated = await supabase.rest("payments", {
             method: "PATCH",
             query: `razorpay_order_id=eq.${encodeURIComponent(razorpay_order_id)}`,
@@ -165,13 +180,21 @@ exports.verifyPayment = async (req, res) => {
             await supabase.rest("invoices", {
                 method: "PATCH",
                 query: `invoice_id=eq.${encodeURIComponent(payment.invoice_id)}`,
-                body: { payment_status: "Paid" }
+                body: { payment_status: "Paid", paid_amount: payment.amount }
             });
 
-            await sendEmail({
+            const siteUrl = getPublicSiteUrl(req, { required: false }) || "";
+            await sendTemplatedEmail({
                 to: req.user.email,
-                subject: `Payment Receipt — ${razorpay_payment_id}`,
-                html: `<p>Dear ${req.user.full_name},</p><p>Your payment of INR ${payment.amount} has been verified. Reference: <strong>${razorpay_payment_id}</strong>.</p>`
+                subject: `LAVISH Payment Confirmation — ${razorpay_payment_id}`,
+                template: "payment-confirmation",
+                vars: {
+                    SITE_URL: siteUrl,
+                    FULL_NAME: req.user.full_name || "Customer",
+                    AMOUNT: formatInr(payment.amount),
+                    TXN_REF: razorpay_payment_id,
+                    PORTAL_URL: siteUrl ? `${siteUrl}/pages/user/user-dashboard.html#invoices` : "/pages/user/user-dashboard.html#invoices"
+                }
             }).catch(() => {});
         }
 
@@ -186,5 +209,50 @@ exports.verifyPayment = async (req, res) => {
             success: false,
             message: err.message || "Payment verification error."
         });
+    }
+};
+
+/**
+ * Razorpay Server-to-Server Webhook Verification (requires RAZORPAY_WEBHOOK_SECRET)
+ */
+exports.handleWebhook = async (req, res) => {
+    try {
+        const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
+        if (!webhookSecret) {
+            return res.status(503).json({ success: false, message: "Webhook secret not configured." });
+        }
+        const signature = req.headers["x-razorpay-signature"];
+        const rawPayload = JSON.stringify(req.body || {});
+        const expected = crypto.createHmac("sha256", webhookSecret).update(rawPayload).digest("hex");
+        const sigBuf = Buffer.from(String(signature || ""), "utf8");
+        const expBuf = Buffer.from(expected, "utf8");
+        if (!signature || sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+            return res.status(400).json({ success: false, message: "Invalid webhook signature." });
+        }
+
+        const event = req.body && req.body.event;
+        const payEntity = req.body && req.body.payload && req.body.payload.payment && req.body.payload.payment.entity;
+        if (event === "payment.captured" && payEntity && payEntity.order_id) {
+            const updated = await supabase.rest("payments", {
+                method: "PATCH",
+                query: `razorpay_order_id=eq.${encodeURIComponent(payEntity.order_id)}&payment_status=neq.Verified`,
+                body: {
+                    razorpay_payment_id: payEntity.id,
+                    transaction_reference: payEntity.id,
+                    payment_status: "Verified",
+                    verified_at: new Date().toISOString()
+                }
+            });
+            if (updated && updated[0]) {
+                await supabase.rest("invoices", {
+                    method: "PATCH",
+                    query: `invoice_id=eq.${encodeURIComponent(updated[0].invoice_id)}`,
+                    body: { payment_status: "Paid", paid_amount: updated[0].amount }
+                });
+            }
+        }
+        return res.status(200).json({ success: true, received: true });
+    } catch (err) {
+        return res.status(500).json({ success: false, message: err.message });
     }
 };

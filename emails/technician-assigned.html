@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>LAVISH | Technician Assigned</title></head>
+<body style="margin:0;padding:0;background-color:#F3F4F6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#121820;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F3F4F6;padding:32px 16px;">
+    <tr><td align="center">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background-color:#FFFFFF;border:1px solid #DDE3E9;border-radius:14px;overflow:hidden;">
+        <tr><td style="background-color:#102A43;padding:24px 30px;text-align:center;border-bottom:4px solid #B87345;">
+          <img src="{{SITE_URL}}/images/MainLogo.png" alt="LAVISH Elevator Systems" width="50" height="50" style="display:block;margin:0 auto 10px auto;border:0;border-radius:10px;background-color:#FFFFFF;padding:6px;">
+          <div style="font-size:19px;font-weight:700;letter-spacing:4px;color:#FFFFFF;">LAVISH</div>
+          <div style="font-size:11px;letter-spacing:2.4px;color:#DDE3E9;margin-top:4px;text-transform:uppercase;">TECHNICIAN DISPATCH</div>
+        </td></tr>
+        <tr><td style="padding:32px;">
+          <h1 style="margin:0 0 12px 0;font-size:21px;color:#102A43;">Engineer Assigned to Your Request</h1>
+          <p style="margin:0 0 14px 0;font-size:15px;line-height:1.65;color:#343D46;">Dear {{FULL_NAME}},</p>
+          <p style="margin:0 0 18px 0;font-size:15px;line-height:1.65;color:#343D46;">Field specialist <strong>{{TECHNICIAN_NAME}}</strong> has been assigned to ticket <strong>{{TICKET_REF}}</strong>. Live service status updates are visible inside your Customer Portal.</p>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center"><a href="{{PORTAL_URL}}" target="_blank" style="display:inline-block;background-color:#102A43;color:#FFFFFF;text-decoration:none;font-size:14px;font-weight:600;padding:13px 28px;border-radius:8px;">TRACK ENGINEER STATUS</a></td></tr></table>
+        </td></tr>
+        <tr><td style="background-color:#F3F4F6;padding:16px 30px;border-top:1px solid #DDE3E9;text-align:center;font-size:12px;color:#343D46;">&copy; {{YEAR}} LAVISH Elevator Systems &middot; <a href="{{SITE_URL}}" style="color:#102A43;text-decoration:none;">{{SITE_URL}}</a></td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>

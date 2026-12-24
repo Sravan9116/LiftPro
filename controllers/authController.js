@@ -1,14 +1,24 @@
 const supabase = require("../config/supabase");
 const { sendTemplatedEmail } = require("../config/email");
 const { buildRedirectUrl, getPublicSiteUrl } = require("../config/publicSite");
+const { loadPermissionsForUser } = require("../middleware/auth");
 
 const ROLE_DASHBOARD = {
+    "Super Administrator": "/pages/admin/admin-dashboard.html",
     Administrator: "/pages/admin/admin-dashboard.html",
     Employee: "/pages/employee/employee-dashboard.html",
     Customer: "/pages/user/user-dashboard.html"
 };
 
-async function syncUserAndRoleProfile(authUser, fallbackEmail) {
+function isEmailVerifiedInSupabase(authUser) {
+    if (!authUser) return false;
+    if (authUser.email_confirmed_at || authUser.confirmed_at) return true;
+    const provider = authUser.app_metadata && authUser.app_metadata.provider;
+    const providers = (authUser.app_metadata && authUser.app_metadata.providers) || [];
+    return provider === "google" || providers.includes("google");
+}
+
+async function syncUserAndRoleProfile(authUser, fallbackEmail, { isOAuth = false } = {}) {
     const normalizedEmail = String((authUser && authUser.email) || fallbackEmail || "").trim().toLowerCase();
 
     let users = await supabase.rest("users", {
@@ -19,6 +29,12 @@ async function syncUserAndRoleProfile(authUser, fallbackEmail) {
         users = await supabase.rest("users", {
             query: `select=*&email=eq.${encodeURIComponent(normalizedEmail)}&limit=1`
         });
+        // Prevent linking to an unverified identity unless Supabase verified email/OAuth provider
+        if (users && users[0] && isOAuth && !isEmailVerifiedInSupabase(authUser)) {
+            const err = new Error("OAuth email must be verified before linking an existing account.");
+            err.statusCode = 403;
+            throw err;
+        }
     }
 
     let appUser = users && users[0];
@@ -29,8 +45,9 @@ async function syncUserAndRoleProfile(authUser, fallbackEmail) {
         const fullName = (authUser.user_metadata && (authUser.user_metadata.full_name || authUser.user_metadata.name))
             || normalizedEmail.split("@")[0];
         const phone = (authUser.user_metadata && authUser.user_metadata.phone) || null;
-        const avatar = (authUser.user_metadata && authUser.user_metadata.avatar_url) || null;
+        const avatar = (authUser.user_metadata && (authUser.user_metadata.avatar_url || authUser.user_metadata.picture)) || null;
 
+        // Strict rule: NEVER trust OAuth metadata for elevated roles; public self-signup is ALWAYS Customer
         const inserted = await supabase.rest("users", {
             method: "POST",
             body: {
@@ -47,14 +64,17 @@ async function syncUserAndRoleProfile(authUser, fallbackEmail) {
         appUser = inserted && inserted[0];
     } else if (appUser) {
         if (!appUser.last_login) isFirstActivation = true;
+        const avatar = (authUser.user_metadata && (authUser.user_metadata.avatar_url || authUser.user_metadata.picture)) || null;
         await supabase.rest("users", {
             method: "PATCH",
             query: `user_id=eq.${encodeURIComponent(appUser.user_id)}`,
             body: {
                 auth_user_id: authUser.id,
+                profile_image: appUser.profile_image || avatar,
                 last_login: new Date().toISOString()
             }
         });
+        appUser.auth_user_id = authUser.id;
     }
 
     let roleProfile = null;
@@ -63,7 +83,7 @@ async function syncUserAndRoleProfile(authUser, fallbackEmail) {
             query: `select=*&user_id=eq.${encodeURIComponent(appUser.user_id)}&limit=1`
         });
         if (!cust || cust.length === 0) {
-            const custCode = `CUST-${appUser.user_id.replace(/-/g, "").slice(0, 6).toUpperCase()}`;
+            const custCode = `LAV-CUST-${appUser.user_id.replace(/-/g, "").slice(0, 6).toUpperCase()}`;
             cust = await supabase.rest("customers", {
                 method: "POST",
                 body: {
@@ -81,12 +101,14 @@ async function syncUserAndRoleProfile(authUser, fallbackEmail) {
         roleProfile = emp && emp[0] ? emp[0] : null;
     }
 
-    return { appUser, roleProfile, isFirstActivation };
+    const permSet = appUser ? await loadPermissionsForUser(appUser, appUser.role === "Employee" ? roleProfile : null) : new Set();
+
+    return { appUser, roleProfile, isFirstActivation, permissions: Array.from(permSet) };
 }
 
 exports.login = async (req, res) => {
     try {
-        const { email, password, role } = req.body;
+        const { email, password } = req.body;
 
         if (!email || !password) {
             return res.status(400).json({
@@ -110,15 +132,15 @@ exports.login = async (req, res) => {
         if (!authUser || !authData.access_token) {
             return res.status(401).json({
                 success: false,
-                message: "Invalid credentials."
+                message: "Invalid email or password."
             });
         }
 
-        const { appUser, roleProfile } = await syncUserAndRoleProfile(authUser, normalizedEmail);
+        const { appUser, roleProfile, permissions } = await syncUserAndRoleProfile(authUser, normalizedEmail);
         if (!appUser) {
             return res.status(404).json({
                 success: false,
-                message: "User profile not found."
+                message: "Application user profile not found."
             });
         }
 
@@ -129,10 +151,10 @@ exports.login = async (req, res) => {
             });
         }
 
-        if (role && appUser.role !== role) {
+        if (appUser.role === "Employee" && roleProfile && ["Suspended", "Inactive", "Archived"].includes(roleProfile.employee_status)) {
             return res.status(403).json({
                 success: false,
-                message: `Role mismatch. This account is registered as ${appUser.role}.`
+                message: `Your employment profile is currently ${roleProfile.employee_status}. Access restricted.`
             });
         }
 
@@ -141,9 +163,10 @@ exports.login = async (req, res) => {
             access_token: authData.access_token,
             refresh_token: authData.refresh_token,
             expires_in: authData.expires_in,
-            redirectTo: ROLE_DASHBOARD[appUser.role] || "/pages/user/user-dashboard.html",
+            redirectTo: ROLE_DASHBOARD[appUser.role] || ROLE_DASHBOARD.Customer,
             user: appUser,
-            profile: roleProfile
+            profile: roleProfile,
+            permissions
         });
     } catch (err) {
         console.error("login error:", err.message);
@@ -196,7 +219,6 @@ exports.verifyOtp = async (req, res) => {
                 body: payload
             });
         } catch (primaryErr) {
-            // If user verifies with OTP under signup vs email magiclink type, retry safely with "email" when email+token was used
             if (!token_hash && cleanType === "signup" && (primaryErr.statusCode === 400 || primaryErr.statusCode === 403)) {
                 authData = await supabase.supabaseFetch("/auth/v1/verify", {
                     method: "POST",
@@ -216,7 +238,7 @@ exports.verifyOtp = async (req, res) => {
             });
         }
 
-        const { appUser, roleProfile, isFirstActivation } = await syncUserAndRoleProfile(authUser, email);
+        const { appUser, roleProfile, isFirstActivation, permissions } = await syncUserAndRoleProfile(authUser, email);
         if (!appUser) {
             return res.status(404).json({
                 success: false,
@@ -231,7 +253,6 @@ exports.verifyOtp = async (req, res) => {
             });
         }
 
-        // Send post-verification welcome email once on first activation (non-recovery)
         if (cleanType !== "recovery" && isFirstActivation && appUser.role === "Customer") {
             const siteUrl = getPublicSiteUrl(req, { required: false }) || "";
             await sendTemplatedEmail({
@@ -255,6 +276,7 @@ exports.verifyOtp = async (req, res) => {
             expires_in: authData.expires_in,
             user: appUser,
             profile: roleProfile,
+            permissions,
             redirectTo: cleanType === "recovery"
                 ? "/pages/forgot.html"
                 : (ROLE_DASHBOARD[appUser.role] || ROLE_DASHBOARD.Customer),
@@ -338,7 +360,7 @@ exports.oauthSync = async (req, res) => {
         const authHeader = req.headers.authorization || "";
         const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : null;
         if (!token) {
-            return res.status(401).json({ success: false, message: "Missing access token." });
+            return res.status(401).json({ success: false, message: "Missing OAuth access token." });
         }
 
         const authUser = await supabase.verifyAuthToken(token);
@@ -347,14 +369,20 @@ exports.oauthSync = async (req, res) => {
             return res.status(400).json({ success: false, message: "Authenticated account has no email." });
         }
 
-        const { appUser, roleProfile, isFirstActivation } = await syncUserAndRoleProfile(authUser, email);
+        const { appUser, roleProfile, isFirstActivation, permissions } = await syncUserAndRoleProfile(authUser, email, { isOAuth: true });
         if (!appUser) {
             return res.status(404).json({ success: false, message: "Unable to create user profile." });
         }
         if (appUser.account_status !== "Active") {
             return res.status(403).json({
                 success: false,
-                message: `Account is ${appUser.account_status}. Access denied.`
+                message: `Your account is ${appUser.account_status}. Access denied.`
+            });
+        }
+        if (appUser.role === "Employee" && roleProfile && ["Suspended", "Inactive", "Archived"].includes(roleProfile.employee_status)) {
+            return res.status(403).json({
+                success: false,
+                message: `Your employment profile is ${roleProfile.employee_status}. Access denied.`
             });
         }
 
@@ -377,6 +405,7 @@ exports.oauthSync = async (req, res) => {
             success: true,
             user: appUser,
             profile: roleProfile,
+            permissions,
             redirectTo: ROLE_DASHBOARD[appUser.role] || ROLE_DASHBOARD.Customer
         });
     } catch (err) {
@@ -478,11 +507,23 @@ exports.resetPassword = async (req, res) => {
 };
 
 exports.getMe = async (req, res) => {
+    let settings = null;
+    try {
+        const rows = await supabase.rest("company_settings", {
+            query: "select=company_name,timezone,attendance_policy,security_policy&limit=1"
+        });
+        settings = rows && rows[0] ? rows[0] : null;
+    } catch {
+        settings = null;
+    }
+
     return res.status(200).json({
         success: true,
         user: req.user,
         customer: req.customer || null,
         employee: req.employee || null,
+        permissions: req.permissions ? Array.from(req.permissions) : [],
+        companySettings: settings,
         redirectTo: ROLE_DASHBOARD[req.user.role] || ROLE_DASHBOARD.Customer
     });
 };

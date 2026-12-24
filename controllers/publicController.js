@@ -5,7 +5,8 @@ const { getPublicSiteUrl, isProductionRuntime } = require("../config/publicSite"
 exports.getPublicConfig = (req, res) => {
     res.status(200).json({
         success: true,
-        supabaseConfigured: supabase.isConfigured(),
+        supabaseConfigured: supabase.isAuthConfigured(),
+        supabaseServerConfigured: supabase.isConfigured(),
         supabaseUrl: supabase.SUPABASE_URL || "",
         supabasePublishableKey: supabase.SUPABASE_PUBLISHABLE_KEY || "",
         razorpayKeyId: process.env.RAZORPAY_KEY_ID || "",

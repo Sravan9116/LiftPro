@@ -1,6 +1,7 @@
 const supabase = require("../config/supabase");
 const { sendEmail, sendTemplatedEmail } = require("../config/email");
 const { getPublicSiteUrl } = require("../config/publicSite");
+const { getIstDateString, getIstParts } = require("../utils/istTime");
 
 async function logActivity(actorId, action, entityType, entityId, details = {}) {
     await supabase.rest("activity_logs", {
@@ -15,9 +16,49 @@ async function logActivity(actorId, action, entityType, entityId, details = {}) 
     }).catch(() => {});
 }
 
+function resolveDateRange(preset, customStart, customEnd) {
+    const now = new Date();
+    const todayIst = getIstDateString(now);
+    const [y, m, d] = todayIst.split("-").map(Number);
+
+    const toIsoDate = (dt) => dt.toISOString().slice(0, 10);
+    if (customStart || customEnd) {
+        return { startDate: customStart || "2000-01-01", endDate: customEnd || todayIst };
+    }
+    if (preset === "today") return { startDate: todayIst, endDate: todayIst };
+    if (preset === "yesterday") {
+        const ydt = new Date(Date.UTC(y, m - 1, d - 1));
+        const s = toIsoDate(ydt);
+        return { startDate: s, endDate: s };
+    }
+    if (preset === "7d") {
+        return { startDate: toIsoDate(new Date(Date.UTC(y, m - 1, d - 6))), endDate: todayIst };
+    }
+    if (preset === "30d") {
+        return { startDate: toIsoDate(new Date(Date.UTC(y, m - 1, d - 29))), endDate: todayIst };
+    }
+    if (preset === "prev_month") {
+        const s = new Date(Date.UTC(y, m - 2, 1));
+        const e = new Date(Date.UTC(y, m - 1, 0));
+        return { startDate: toIsoDate(s), endDate: toIsoDate(e) };
+    }
+    if (preset === "fy") {
+        const fyStartYear = m >= 4 ? y : y - 1;
+        return { startDate: `${fyStartYear}-04-01`, endDate: `${fyStartYear + 1}-03-31` };
+    }
+    // Default current month
+    return { startDate: `${y}-${String(m).padStart(2, "0")}-01`, endDate: todayIst };
+}
+
 exports.getDashboard = async (req, res) => {
     try {
+        const { preset = "month", startDate, endDate } = req.query || {};
+        const range = resolveDateRange(preset, startDate, endDate);
+        const todayIst = getIstDateString(new Date());
+        const istParts = getIstParts(new Date());
+
         const [
+            usersRows,
             customers,
             employees,
             lifts,
@@ -26,48 +67,146 @@ exports.getDashboard = async (req, res) => {
             services,
             invoices,
             payments,
-            contactMessages
+            contactMessages,
+            attendanceRows,
+            leaveRows,
+            installations,
+            amcContracts,
+            expensesRows,
+            payrollRows,
+            materialRequests
         ] = await Promise.all([
-            supabase.rest("customers", { query: "select=customer_id,amc_status,building_name,created_at" }),
+            supabase.rest("users", { query: "select=user_id,role,account_status,created_at" }),
+            supabase.rest("customers", { query: "select=customer_id,amc_status,building_name,created_at,users(account_status)" }),
             supabase.rest("employees", { query: "select=*,users(full_name,email,phone,profile_image,account_status)" }),
             supabase.rest("lifts", { query: "select=lift_id,lift_status,lift_type,created_at" }),
             supabase.rest("complaints", { query: "select=*,customers(building_name,users(full_name)),lifts(lift_name)" }),
             supabase.rest("quotation_requests", { query: "select=quotation_id,quotation_status,quoted_amount,created_at" }),
-            supabase.rest("services", { query: "select=service_id,service_status,service_type,scheduled_date" }),
-            supabase.rest("invoices", { query: "select=invoice_id,total_amount,payment_status,created_at" }),
+            supabase.rest("services", { query: "select=service_id,service_status,service_type,scheduled_date,created_at" }),
+            supabase.rest("invoices", { query: "select=invoice_id,total_amount,paid_amount,payment_status,created_at" }),
             supabase.rest("payments", { query: "select=payment_id,amount,payment_status,verified_at,created_at" }),
-            supabase.rest("contact_messages", { query: "select=message_id,status" })
+            supabase.rest("contact_messages", { query: "select=message_id,status" }),
+            supabase.rest("attendance", { query: `select=*&attendance_date=gte.${range.startDate}&attendance_date=lte.${todayIst}` }).catch(() => []),
+            supabase.rest("leave_requests", { query: "select=leave_id,status" }).catch(() => []),
+            supabase.rest("installations", { query: "select=installation_id,current_stage,status,created_at" }).catch(() => []),
+            supabase.rest("amc_contracts", { query: "select=amc_id,expiry_date,status" }).catch(() => []),
+            supabase.rest("expenses", { query: "select=expense_id,amount,status,expense_date" }).catch(() => []),
+            supabase.rest("payroll", { query: `select=payroll_id,pay_month,pay_year,net_pay,payroll_status&pay_year=eq.${istParts.year}` }).catch(() => []),
+            supabase.rest("material_requests", { query: "select=request_id,status" }).catch(() => [])
         ]);
 
-        const now = new Date();
-        const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-        const monthlyRevenue = (payments || [])
-            .filter(p => p.payment_status === "Verified" && new Date(p.verified_at || p.created_at) >= monthStart)
-            .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+        const inRange = (iso) => {
+            if (!iso) return true;
+            const ds = getIstDateString(new Date(iso));
+            return ds >= range.startDate && ds <= range.endDate;
+        };
 
-        const totalRevenue = (payments || [])
-            .filter(p => p.payment_status === "Verified")
+        const todayAtt = (attendanceRows || []).filter((a) => a.attendance_date === todayIst);
+        const totalAdmins = (usersRows || []).filter((u) => ["Super Administrator", "Administrator"].includes(u.role)).length;
+        const activeEmployees = (employees || []).filter((e) => e.employee_status === "Active").length;
+        const activeCustomers = (customers || []).filter((c) => !c.users || c.users.account_status === "Active").length;
+
+        const verifiedPayments = (payments || []).filter((p) => p.payment_status === "Verified");
+        const periodRevenue = verifiedPayments
+            .filter((p) => inRange(p.verified_at || p.created_at))
             .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+        const totalRevenue = verifiedPayments.reduce((sum, p) => sum + Number(p.amount || 0), 0);
+        const outstandingPayments = (invoices || [])
+            .filter((i) => ["Unpaid", "Pending", "Overdue"].includes(i.payment_status))
+            .reduce((sum, i) => sum + Math.max(0, Number(i.total_amount || 0) - Number(i.paid_amount || 0)), 0);
+
+        const monthlyExpenses = (expensesRows || [])
+            .filter((e) => ["Approved", "Reimbursed"].includes(e.status) && e.expense_date >= range.startDate && e.expense_date <= range.endDate)
+            .reduce((sum, e) => sum + Number(e.amount || 0), 0);
+
+        const payrollExpenses = (payrollRows || [])
+            .filter((p) => p.pay_month === istParts.month && ["Approved", "Locked", "Paid"].includes(p.payroll_status))
+            .reduce((sum, p) => sum + Number(p.net_pay || 0), 0);
+
+        const thirtyDaysAhead = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+        const expiringAmc = (amcContracts || []).filter((a) => a.status === "Pending Renewal" || (a.status === "Active" && a.expiry_date <= thirtyDaysAhead)).length;
 
         const kpis = {
+            totalAdmins,
+            totalEmployees: (employees || []).filter((e) => e.employee_status !== "Archived").length,
+            activeEmployees,
+            presentToday: todayAtt.filter((a) => ["Present", "Late", "Overtime", "Work From Home", "Field Duty"].includes(a.attendance_status)).length,
+            absentToday: Math.max(0, activeEmployees - todayAtt.length),
+            onLeave: todayAtt.filter((a) => a.attendance_status === "On Leave").length,
+            checkedIn: todayAtt.filter((a) => a.check_in && !a.check_out).length,
+            checkedOut: todayAtt.filter((a) => Boolean(a.check_out)).length,
+            pendingLeaveApprovals: (leaveRows || []).filter((l) => l.status === "Pending").length,
             totalCustomers: (customers || []).length,
-            totalEmployees: (employees || []).length,
+            activeCustomers,
             totalLifts: (lifts || []).length,
-            activeLifts: (lifts || []).filter(l => l.lift_status === "Active").length,
-            pendingComplaints: (complaints || []).filter(c => ["Pending", "Assigned", "In Progress"].includes(c.complaint_status)).length,
-            pendingQuotations: (quotations || []).filter(q => ["Pending", "Under Review"].includes(q.quotation_status)).length,
-            ongoingServices: (services || []).filter(s => ["Requested", "Scheduled", "In Progress"].includes(s.service_status)).length,
-            monthlyRevenue,
+            activeLifts: (lifts || []).filter((l) => l.lift_status === "Active").length,
+            ongoingInstallations: (installations || []).filter((i) => i.status === "Active" && i.current_stage >= 5 && i.current_stage < 14).length,
+            pendingInstallations: (installations || []).filter((i) => i.status === "Active" && i.current_stage < 5).length,
+            activeAmc: (amcContracts || []).filter((a) => a.status === "Active").length,
+            expiringAmc,
+            pendingComplaints: (complaints || []).filter((c) => !["Resolved", "Closed"].includes(c.complaint_status)).length,
+            emergencyComplaints: (complaints || []).filter((c) => c.priority === "Emergency" && !["Resolved", "Closed"].includes(c.complaint_status)).length,
+            pendingQuotations: (quotations || []).filter((q) => ["Pending", "Under Review"].includes(q.quotation_status)).length,
+            ongoingServices: (services || []).filter((s) => ["Requested", "Scheduled", "In Progress"].includes(s.service_status)).length,
+            completedServices: (services || []).filter((s) => s.service_status === "Completed").length,
+            monthlyRevenue: periodRevenue,
             totalRevenue,
-            unreadMessages: (contactMessages || []).filter(m => m.status === "New").length
+            outstandingPayments,
+            monthlyExpenses,
+            payrollExpenses,
+            netFinancialSummary: Number((periodRevenue - monthlyExpenses - payrollExpenses).toFixed(2)),
+            unreadMessages: (contactMessages || []).filter((m) => m.status === "New").length,
+            pendingMaterialRequests: (materialRequests || []).filter((m) => m.status === "Pending").length
         };
+
+        // Build real monthly series for interactive Chart.js dashboard panels
+        const monthBuckets = Array.from({ length: 6 }, (_, i) => {
+            const d = new Date(Date.UTC(istParts.year, istParts.month - 6 + i, 1));
+            const ym = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+            const label = d.toLocaleDateString("en-US", { month: "short", year: "2-digit" });
+            const rev = verifiedPayments
+                .filter((p) => String(p.verified_at || p.created_at || "").startsWith(ym))
+                .reduce((s, p) => s + Number(p.amount || 0), 0);
+            const custNew = (customers || []).filter((c) => String(c.created_at || "").startsWith(ym)).length;
+            const instDone = (installations || []).filter((x) => String(x.created_at || "").startsWith(ym)).length;
+            return { ym, label, revenue: rev, customers: custNew, installations: instDone };
+        });
+
+        const deptMap = {};
+        for (const emp of employees || []) {
+            const dept = emp.department || "General";
+            if (!deptMap[dept]) deptMap[dept] = { employees: 0, completedServices: 0 };
+            deptMap[dept].employees += 1;
+        }
+        const resolvedCmpCount = (complaints || []).filter((c) => ["Resolved", "Closed"].includes(c.complaint_status)).length;
+        const attRate = activeEmployees > 0 ? Math.min(100, Math.round((kpis.presentToday / activeEmployees) * 100)) : 0;
 
         return res.status(200).json({
             success: true,
+            dateRange: range,
+            timezone: "Asia/Kolkata",
             user: req.user,
             kpis,
+            charts: {
+                monthlySeries: monthBuckets,
+                complaintStats: {
+                    resolved: resolvedCmpCount,
+                    open: (complaints || []).length - resolvedCmpCount
+                },
+                serviceStats: {
+                    completed: kpis.completedServices,
+                    ongoing: kpis.ongoingServices
+                },
+                attendanceTodayPct: attRate,
+                departments: Object.entries(deptMap).map(([name, vals]) => ({ name, ...vals })),
+                amcMix: {
+                    active: kpis.activeAmc,
+                    pendingRenewal: (amcContracts || []).filter((a) => a.status === "Pending Renewal").length,
+                    expired: (amcContracts || []).filter((a) => a.status === "Expired").length
+                }
+            },
             recentComplaints: (complaints || []).slice(0, 10),
-            pendingEmployees: (employees || []).filter(e => e.employee_status === "Pending Approval"),
+            pendingEmployees: (employees || []).filter((e) => e.employee_status === "Pending Approval"),
             topEmployees: (employees || []).sort((a, b) => Number(b.rating || 0) - Number(a.rating || 0)).slice(0, 6)
         });
     } catch (err) {
@@ -322,7 +461,15 @@ exports.createCustomer = async (req, res) => {
             });
             customer = upd && upd[0];
         } else {
-            const custCode = `CUST-${appUser.user_id.replace(/-/g, "").slice(0, 6).toUpperCase()}`;
+            let custCode = `LAV-CUST-${appUser.user_id.replace(/-/g, "").slice(0, 6).toUpperCase()}`;
+            try {
+                const rpcCode = await supabase.supabaseFetch("/rest/v1/rpc/erp_next_formatted_code", {
+                    method: "POST",
+                    useSecret: true,
+                    body: { p_seq_name: "seq_lavish_customer_code", p_prefix: "LAV-CUST-" }
+                });
+                if (typeof rpcCode === "string" && rpcCode.startsWith("LAV-CUST-")) custCode = rpcCode;
+            } catch {}
             const insC = await supabase.rest("customers", {
                 method: "POST",
                 body: { user_id: appUser.user_id, customer_code: custCode, ...custPatch }
@@ -482,10 +629,19 @@ exports.updateQuotation = async (req, res) => {
         });
         const quote = updated && updated[0];
         if (quote && quote.requester_email && quotation_status) {
-            await sendEmail({
+            const siteUrl = getPublicSiteUrl(req, { required: false }) || "";
+            const fullName = (quote.requester_name) || "Valued Customer";
+            await sendTemplatedEmail({
                 to: quote.requester_email,
                 subject: `LAVISH Quotation ${quote.quotation_number || ""} — ${quotation_status}`,
-                html: `<p>Your quotation status is now <strong>${quotation_status}</strong>.${quote.quoted_amount ? ` Quoted Amount: INR ${quote.quoted_amount}` : ""}</p>`
+                template: "quotation-generated",
+                vars: {
+                    SITE_URL: siteUrl,
+                    FULL_NAME: fullName,
+                    QUOTATION_NUMBER: quote.quotation_number || id,
+                    STATUS: quotation_status + (quote.quoted_amount ? ` (INR ${Number(quote.quoted_amount).toLocaleString("en-IN")})` : ""),
+                    PORTAL_URL: siteUrl ? `${siteUrl}/pages/user/user-dashboard.html#quotations` : "/pages/user/user-dashboard.html#quotations"
+                }
             }).catch(() => {});
         }
         await logActivity(req.user.user_id, "Updated Quotation", "quotation_requests", id, patch);
@@ -525,8 +681,53 @@ exports.updateComplaint = async (req, res) => {
             query: `complaint_id=eq.${encodeURIComponent(id)}`,
             body: patch
         });
+        const comp = updated && updated[0];
+
+        if (comp && assigned_employee) {
+            const siteUrl = getPublicSiteUrl(req, { required: false }) || "";
+            const [empRows, custRows] = await Promise.all([
+                supabase.rest("employees", { query: `select=employee_code,users(user_id,full_name,email)&employee_id=eq.${encodeURIComponent(assigned_employee)}&limit=1` }).catch(() => []),
+                comp.customer_id
+                    ? supabase.rest("customers", { query: `select=user_id,building_name,users(full_name,email)&customer_id=eq.${encodeURIComponent(comp.customer_id)}&limit=1` }).catch(() => [])
+                    : Promise.resolve([])
+            ]);
+            const emp = empRows && empRows[0];
+            const cust = custRows && custRows[0];
+            const ticketRef = comp.complaint_number || id;
+
+            if (emp && emp.users && emp.users.email) {
+                await sendTemplatedEmail({
+                    to: emp.users.email,
+                    subject: `LAVISH Dispatch: Ticket ${ticketRef} Assigned to You`,
+                    template: "task-assignment",
+                    vars: {
+                        SITE_URL: siteUrl,
+                        FULL_NAME: emp.users.full_name,
+                        TASK_REF: ticketRef,
+                        TASK_SUMMARY: `${comp.complaint_title || "Service Complaint"} (${comp.priority || "Normal"}) at ${(cust && cust.building_name) || "Customer Site"}`,
+                        PORTAL_URL: siteUrl ? `${siteUrl}/pages/employee/employee-dashboard.html#services` : "/pages/employee/employee-dashboard.html#services"
+                    }
+                }).catch(() => {});
+            }
+
+            if (cust && cust.users && cust.users.email) {
+                await sendTemplatedEmail({
+                    to: cust.users.email,
+                    subject: `LAVISH Service Update: Engineer Assigned (${ticketRef})`,
+                    template: "technician-assigned",
+                    vars: {
+                        SITE_URL: siteUrl,
+                        FULL_NAME: cust.users.full_name,
+                        TECHNICIAN_NAME: (emp && emp.users && emp.users.full_name) || "LAVISH Field Specialist",
+                        TICKET_REF: ticketRef,
+                        PORTAL_URL: siteUrl ? `${siteUrl}/pages/user/user-dashboard.html#complaints` : "/pages/user/user-dashboard.html#complaints"
+                    }
+                }).catch(() => {});
+            }
+        }
+
         await logActivity(req.user.user_id, "Updated Complaint", "complaints", id, patch);
-        return res.status(200).json({ success: true, complaint: updated && updated[0] });
+        return res.status(200).json({ success: true, complaint: comp });
     } catch (err) {
         return res.status(err.statusCode || 500).json({ success: false, message: err.message });
     }
@@ -588,10 +789,17 @@ exports.listAttendance = async (req, res) => {
 // ================= INVOICES & PAYMENTS =================
 exports.listInvoices = async (req, res) => {
     try {
-        const invoices = await supabase.rest("invoices", {
-            query: "select=*,customers(customer_code,building_name,users(full_name,email)),lifts(lift_name)&order=created_at.desc"
-        });
-        return res.status(200).json({ success: true, invoices: invoices || [] });
+        const [invoices, items] = await Promise.all([
+            supabase.rest("invoices", {
+                query: "select=*,customers(customer_code,building_name,gst_number,users(full_name,email)),lifts(lift_name)&order=created_at.desc"
+            }),
+            supabase.rest("invoice_items", { query: "select=*" }).catch(() => [])
+        ]);
+        const enriched = (invoices || []).map((inv) => ({
+            ...inv,
+            items: (items || []).filter((it) => it.invoice_id === inv.invoice_id)
+        }));
+        return res.status(200).json({ success: true, invoices: enriched });
     } catch (err) {
         return res.status(err.statusCode || 500).json({ success: false, message: err.message });
     }
@@ -599,14 +807,32 @@ exports.listInvoices = async (req, res) => {
 
 exports.createInvoice = async (req, res) => {
     try {
-        const { customer_id, lift_id, invoice_type, description, amount, tax_amount, due_date } = req.body;
-        if (!customer_id || amount === undefined || !due_date) {
-            return res.status(400).json({ success: false, message: "Customer, amount, and due date are required." });
+        const { customer_id, lift_id, invoice_type, description, amount, tax_amount, discount_amount, gst_rate, due_date, items } = req.body;
+        if (!customer_id || !due_date || (amount === undefined && (!Array.isArray(items) || !items.length))) {
+            return res.status(400).json({ success: false, message: "Customer, itemized amount, and due date are required." });
         }
-        const amt = Number(amount);
-        const tax = Number(tax_amount || 0);
-        const total = amt + tax;
-        const invoice_number = `INV-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`;
+
+        let amt = Number(amount || 0);
+        let tax = Number(tax_amount || 0);
+        const discount = Number(discount_amount || 0);
+        const rate = Number(gst_rate ?? 18);
+
+        if (Array.isArray(items) && items.length) {
+            amt = items.reduce((s, it) => s + (Number(it.quantity || 1) * Number(it.unit_price || 0)), 0);
+            if (tax_amount === undefined || tax_amount === "") {
+                tax = Number(((Math.max(0, amt - discount) * rate) / 100).toFixed(2));
+            }
+        }
+        const total = Math.max(0, Number((amt - discount + tax).toFixed(2)));
+        let invoice_number = `LAV-INV-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`;
+        try {
+            const rpcInv = await supabase.supabaseFetch("/rest/v1/rpc/erp_next_formatted_code", {
+                method: "POST",
+                useSecret: true,
+                body: { p_seq_name: "seq_lavish_inv_code", p_prefix: "LAV-INV-" }
+            });
+            if (typeof rpcInv === "string" && rpcInv.startsWith("LAV-INV-")) invoice_number = rpcInv;
+        } catch {}
 
         const inserted = await supabase.rest("invoices", {
             method: "POST",
@@ -618,13 +844,55 @@ exports.createInvoice = async (req, res) => {
                 description: description || "",
                 amount: amt,
                 tax_amount: tax,
+                discount_amount: discount,
+                gst_rate: rate,
                 total_amount: total,
                 due_date,
                 payment_status: "Unpaid"
             }
         });
-        await logActivity(req.user.user_id, "Created Invoice", "invoices", invoice_number, { total });
-        return res.status(201).json({ success: true, invoice: inserted && inserted[0] });
+        const inv = inserted && inserted[0];
+        if (inv && Array.isArray(items) && items.length) {
+            for (const it of items) {
+                const qty = Number(it.quantity || 1);
+                const price = Number(it.unit_price || 0);
+                await supabase.rest("invoice_items", {
+                    method: "POST",
+                    body: {
+                        invoice_id: inv.invoice_id,
+                        title: String(it.title || "Item").trim(),
+                        quantity: qty,
+                        unit_price: price,
+                        tax_rate: Number(it.tax_rate ?? rate),
+                        line_total: Number((qty * price).toFixed(2))
+                    }
+                }).catch(() => {});
+            }
+        }
+
+        const custRows = await supabase.rest("customers", {
+            query: `select=customer_code,users(full_name,email)&customer_id=eq.${encodeURIComponent(customer_id)}&limit=1`
+        }).catch(() => []);
+        const custUser = custRows && custRows[0] && custRows[0].users;
+        if (custUser && custUser.email) {
+            const siteUrl = getPublicSiteUrl(req, { required: false }) || "";
+            await sendTemplatedEmail({
+                to: custUser.email,
+                subject: `LAVISH Invoice ${invoice_number} Generated`,
+                template: "invoice-generated",
+                vars: {
+                    SITE_URL: siteUrl,
+                    FULL_NAME: custUser.full_name || "Customer",
+                    INVOICE_NUMBER: invoice_number,
+                    AMOUNT: new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(total),
+                    DUE_DATE: due_date,
+                    PORTAL_URL: siteUrl ? `${siteUrl}/pages/user/user-dashboard.html#invoices` : "/pages/user/user-dashboard.html#invoices"
+                }
+            }).catch(() => {});
+        }
+
+        await logActivity(req.user.user_id, "Created Invoice", "invoices", invoice_number, { total, discount });
+        return res.status(201).json({ success: true, invoice: inv });
     } catch (err) {
         return res.status(err.statusCode || 500).json({ success: false, message: err.message });
     }
@@ -788,9 +1056,39 @@ exports.updateSettings = async (req, res) => {
 exports.listActivityLogs = async (req, res) => {
     try {
         const logs = await supabase.rest("activity_logs", {
-            query: "select=*,users(full_name,email,role)&order=created_at.desc&limit=100"
+            query: "select=*,users(full_name,email,role)&order=created_at.desc&limit=150"
         });
         return res.status(200).json({ success: true, logs: logs || [] });
+    } catch (err) {
+        return res.status(err.statusCode || 500).json({ success: false, message: err.message });
+    }
+};
+
+exports.listSupportMessagesAdmin = async (req, res) => {
+    try {
+        const messages = await supabase.rest("support_messages", {
+            query: "select=*,users(full_name,role),customers(customer_code,building_name,users(full_name,email))&order=created_at.asc&limit=300"
+        });
+        return res.status(200).json({ success: true, messages: messages || [] });
+    } catch (err) {
+        return res.status(err.statusCode || 500).json({ success: false, message: err.message });
+    }
+};
+
+exports.replySupportMessageAdmin = async (req, res) => {
+    try {
+        const { customer_id, message } = req.body;
+        if (!customer_id || !message) return res.status(400).json({ success: false, message: "Customer and reply text are required." });
+        const inserted = await supabase.rest("support_messages", {
+            method: "POST",
+            body: {
+                customer_id,
+                sender_id: req.user.user_id,
+                sender_role: req.user.role === "Super Administrator" ? "Administrator" : req.user.role,
+                message: String(message).trim()
+            }
+        });
+        return res.status(201).json({ success: true, message: inserted && inserted[0] });
     } catch (err) {
         return res.status(err.statusCode || 500).json({ success: false, message: err.message });
     }

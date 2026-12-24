@@ -7,6 +7,8 @@ exports.getServices = async (req, res) => {
             query += `&customer_id=eq.${encodeURIComponent(req.customer.customer_id)}`;
         } else if (req.user.role === "Employee" && req.employee) {
             query += `&employee_id=eq.${encodeURIComponent(req.employee.employee_id)}`;
+        } else if (!["Super Administrator", "Administrator"].includes(req.user.role)) {
+            return res.status(403).json({ success: false, message: "Access denied." });
         }
         const services = await supabase.rest("services", { query });
         return res.status(200).json({ success: true, services: services || [] });

@@ -1,13 +1,31 @@
 function getSupabaseUrl() {
-    return (process.env.SUPABASE_URL || "").replace(/\/+$/, "");
+    return (
+        process.env.SUPABASE_URL
+        || process.env.NEXT_PUBLIC_SUPABASE_URL
+        || ""
+    ).trim().replace(/\/+$/, "");
 }
 
 function getPublishableKey() {
-    return process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY || "";
+    return (
+        process.env.SUPABASE_PUBLISHABLE_KEY
+        || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+        || process.env.SUPABASE_ANON_KEY
+        || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+        || ""
+    ).trim();
 }
 
 function getSecretKey() {
-    return process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+    return (
+        process.env.SUPABASE_SECRET_KEY
+        || process.env.SUPABASE_SERVICE_ROLE_KEY
+        || ""
+    ).trim();
+}
+
+function isJwtFormat(token) {
+    return typeof token === "string" && token.startsWith("eyJ") && token.split(".").length === 3;
 }
 
 function isConfigured() {
@@ -20,19 +38,19 @@ function isAuthConfigured() {
 
 function assertConfigured({ requireSecret = true } = {}) {
     if (!getSupabaseUrl()) {
-        const err = new Error("SUPABASE_URL environment variable is not configured.");
+        const err = new Error("SUPABASE_URL (or NEXT_PUBLIC_SUPABASE_URL) is not configured in environment variables.");
         err.statusCode = 503;
         err.code = "SUPABASE_NOT_CONFIGURED";
         throw err;
     }
     if (!getPublishableKey()) {
-        const err = new Error("SUPABASE_PUBLISHABLE_KEY environment variable is not configured.");
+        const err = new Error("SUPABASE_PUBLISHABLE_KEY (or NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) is not configured in environment variables.");
         err.statusCode = 503;
         err.code = "SUPABASE_NOT_CONFIGURED";
         throw err;
     }
     if (requireSecret && !getSecretKey()) {
-        const err = new Error("SUPABASE_SECRET_KEY environment variable is not configured.");
+        const err = new Error("SUPABASE_SECRET_KEY (or SUPABASE_SERVICE_ROLE_KEY) is not configured in environment variables.");
         err.statusCode = 503;
         err.code = "SUPABASE_NOT_CONFIGURED";
         throw err;
@@ -51,13 +69,19 @@ async function supabaseFetch(path, options = {}) {
     assertConfigured({ requireSecret: Boolean(useSecret) });
 
     const apiKey = useSecret ? getSecretKey() : getPublishableKey();
-    const authToken = accessToken || apiKey;
 
+    // Supabase opaque keys (sb_publishable_* / sb_secret_*) use ONLY `apikey`,
+    // whereas Authorization: Bearer is strictly for user JWTs or legacy eyJ* keys.
     const reqHeaders = {
         apikey: apiKey,
-        Authorization: `Bearer ${authToken}`,
         ...headers
     };
+
+    if (accessToken) {
+        reqHeaders.Authorization = `Bearer ${accessToken}`;
+    } else if (isJwtFormat(apiKey)) {
+        reqHeaders.Authorization = `Bearer ${apiKey}`;
+    }
 
     if (body !== undefined && !(body instanceof Buffer) && !(body instanceof Uint8Array) && !reqHeaders["Content-Type"]) {
         reqHeaders["Content-Type"] = "application/json";

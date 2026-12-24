@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LAVISH | Employee Field Dashboard</title>
+    <title>LAVISH | Employee Field Engineering Dashboard</title>
     <link rel="icon" type="image/png" href="../../images/MainLogo.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="../../css/style.css">
@@ -12,23 +12,32 @@
     <link rel="stylesheet" href="../../css/responsive.css">
 </head>
 
-<body class="dash-body">
+<body class="dash-body" data-theme="light">
     <aside class="dash-sidebar sidebar" id="empSidebar">
         <div class="dash-logo">
             <img src="../../images/MainLogo.png" alt="LAVISH">
             <div>
                 <strong>LAVISH</strong>
-                <span>Employee Portal</span>
+                <span>Field Portal</span>
             </div>
         </div>
         <ul class="dash-nav" id="empMenu">
-            <li><button class="active" data-section="overview"><i class="fa-solid fa-house"></i> <span class="nav-lbl">Overview</span></button></li>
-            <li><button data-section="lifts"><i class="fa-solid fa-elevator"></i> <span class="nav-lbl">Assigned Lifts</span></button></li>
-            <li><button data-section="complaints"><i class="fa-solid fa-triangle-exclamation"></i> <span class="nav-lbl">Assigned Complaints</span></button></li>
-            <li><button data-section="services"><i class="fa-solid fa-calendar-day"></i> <span class="nav-lbl">Service Schedule</span></button></li>
-            <li><button data-section="attendance"><i class="fa-solid fa-clock"></i> <span class="nav-lbl">Attendance</span></button></li>
-            <li><button data-section="reports"><i class="fa-solid fa-file-arrow-up"></i> <span class="nav-lbl">Service Reports</span></button></li>
+            <li><button class="active" data-section="overview"><i class="fa-solid fa-house"></i> <span class="nav-lbl">Dashboard</span></button></li>
+            <li><button data-section="attendance"><i class="fa-solid fa-fingerprint"></i> <span class="nav-lbl">My Attendance</span></button></li>
+            <li><button data-section="cal-attendance"><i class="fa-solid fa-calendar-days"></i> <span class="nav-lbl">Attendance Calendar</span></button></li>
+            <li><button data-section="lifts"><i class="fa-solid fa-elevator"></i> <span class="nav-lbl">My Assignments</span></button></li>
+            <li><button data-section="installations"><i class="fa-solid fa-helmet-safety"></i> <span class="nav-lbl">Installation Tasks</span></button></li>
+            <li><button data-section="services"><i class="fa-solid fa-screwdriver-wrench"></i> <span class="nav-lbl">Service Requests</span></button></li>
+            <li><button data-section="maint-schedule"><i class="fa-solid fa-calendar-check"></i> <span class="nav-lbl">Maintenance Schedule</span></button></li>
+            <li><button data-section="leave"><i class="fa-solid fa-calendar-minus"></i> <span class="nav-lbl">Leave Management</span></button></li>
+            <li><button data-section="payslips"><i class="fa-solid fa-file-invoice-dollar"></i> <span class="nav-lbl">Salary Slips</span></button></li>
+            <li><button data-section="expenses"><i class="fa-solid fa-receipt"></i> <span class="nav-lbl">Expense Claims</span></button></li>
+            <li><button data-section="reports"><i class="fa-solid fa-folder-open"></i> <span class="nav-lbl">Documents &amp; Reports</span></button></li>
+            <li><button data-section="materials"><i class="fa-solid fa-dolly"></i> <span class="nav-lbl">Request Materials</span></button></li>
+            <li><button data-section="performance"><i class="fa-solid fa-chart-line"></i> <span class="nav-lbl">Performance</span></button></li>
             <li><button data-section="notifications"><i class="fa-solid fa-bell"></i> <span class="nav-lbl">Notifications</span></button></li>
+            <li><button data-section="announcements"><i class="fa-solid fa-bullhorn"></i> <span class="nav-lbl">Announcements</span></button></li>
+            <li><button data-section="support"><i class="fa-solid fa-headset"></i> <span class="nav-lbl">Support</span></button></li>
             <li><button data-section="profile"><i class="fa-solid fa-user"></i> <span class="nav-lbl">My Profile</span></button></li>
             <li><button id="empLogoutBtn"><i class="fa-solid fa-right-from-bracket"></i> <span class="nav-lbl">Logout</span></button></li>
         </ul>
@@ -37,22 +46,23 @@
     <main class="dash-main">
         <header class="dash-topbar">
             <div class="dash-topbar-left">
-                <button type="button" class="sidebar-collapse-btn" aria-label="Collapse Sidebar" title="Collapse Sidebar"><i class="fa-solid fa-angles-left"></i></button>
+                <button type="button" class="sidebar-collapse-btn" aria-label="Collapse Sidebar"><i class="fa-solid fa-angles-left"></i></button>
                 <button type="button" class="mobile-sidebar-toggle" aria-label="Toggle Sidebar"><i class="fa-solid fa-bars"></i></button>
                 <div>
-                    <h1 id="empPageTitle" style="font-family:var(--font-display);font-size:clamp(1.25rem,2.2vw,1.6rem);">Field Engineering Overview</h1>
-                    <small id="empMetaLine" style="color:var(--text-secondary);">Technician Workspace</small>
+                    <div class="dash-breadcrumb"><span>Field Portal</span><span>/</span><strong id="dashBreadcrumbCurrent">Dashboard</strong></div>
+                    <h1 id="empPageTitle" style="font-family:var(--font-display);font-size:1.15rem;margin:2px 0 0;">Good Morning</h1>
+                    <small id="empMetaLine" style="color:var(--d-muted);">Employee ID: — &middot; Designation: —</small>
                 </div>
             </div>
             <div class="dash-topbar-right">
-                <button class="btn-lavish btn-lime btn-sm" id="btnCheckIn"><i class="fa-solid fa-fingerprint"></i> Check In</button>
-                <button class="btn-lavish btn-outline btn-sm" id="btnCheckOut"><i class="fa-solid fa-right-from-bracket"></i> Check Out</button>
-                <button class="notif-trigger" id="empNotifBtn"><i class="fa-solid fa-bell"></i><span class="notif-badge" id="empNotifBadge">0</span></button>
-                <div class="user-chip">
+                <span class="ist-clock-pill" id="istClockPill">-- IST</span>
+                <button type="button" class="icon-chip-btn" id="themeToggleBtn" aria-label="Toggle Theme"><i class="fa-solid fa-moon"></i></button>
+                <button type="button" class="notif-trigger" id="empNotifBtn"><i class="fa-solid fa-bell"></i><span class="notif-badge" id="empNotifBadge">0</span></button>
+                <div class="user-chip" id="userProfileChip">
                     <div class="user-avatar" id="empAvatar">E</div>
                     <div>
-                        <strong id="empName" style="display:block;font-size:0.86rem;">Employee</strong>
-                        <small id="empCode" style="color:var(--accent);font-size:0.74rem;">EMP</small>
+                        <strong id="empName" style="display:block;font-size:0.84rem;">Employee</strong>
+                        <small id="empCode" style="color:var(--d-copper);font-size:0.7rem;">LAV-EMP</small>
                     </div>
                 </div>
             </div>
@@ -60,133 +70,223 @@
 
         <!-- OVERVIEW -->
         <section id="sec-overview" class="dash-section active">
+            <div class="quick-actions-grid">
+                <button type="button" class="quick-tile-btn primary" id="btnCheckIn"><i class="fa-solid fa-fingerprint"></i><span>Check In (Smart)</span></button>
+                <button type="button" class="quick-tile-btn" id="btnCheckOut"><i class="fa-solid fa-right-from-bracket"></i><span>Check Out</span></button>
+                <button type="button" class="quick-tile-btn" id="btnStartBreak"><i class="fa-solid fa-mug-hot"></i><span>Start Break</span></button>
+                <button type="button" class="quick-tile-btn" id="btnEndBreak"><i class="fa-solid fa-play"></i><span>End Break</span></button>
+                <button type="button" class="quick-tile-btn" onclick="EmpApp.switchSection('services')"><i class="fa-solid fa-list-check"></i><span>Assigned Tasks</span></button>
+                <button type="button" class="quick-tile-btn" onclick="EmpApp.switchSection('leave')"><i class="fa-solid fa-calendar-plus"></i><span>Apply Leave</span></button>
+                <button type="button" class="quick-tile-btn" onclick="EmpApp.switchSection('reports')"><i class="fa-solid fa-file-arrow-up"></i><span>Upload Report</span></button>
+                <button type="button" class="quick-tile-btn" onclick="EmpApp.switchSection('materials')"><i class="fa-solid fa-dolly"></i><span>Request Materials</span></button>
+                <button type="button" class="quick-tile-btn" onclick="EmpApp.switchSection('support')"><i class="fa-solid fa-headset"></i><span>Contact Supervisor</span></button>
+            </div>
+
+            <div class="kpi-grid-6">
+                <div class="kpi-card"><span>Today's Status</span><strong id="kpiEmpAtt" style="font-size:1.1rem;">Not Checked In</strong></div>
+                <div class="kpi-card"><span>Check-In / Out</span><strong id="kpiEmpTimes" style="font-size:1rem;">— / —</strong></div>
+                <div class="kpi-card"><span>Working Duration</span><strong id="kpiEmpDuration">00:00:00</strong></div>
+                <div class="kpi-card"><span>Assigned Shift</span><strong id="kpiEmpShift" style="font-size:1rem;">09:00–18:00</strong></div>
+                <div class="kpi-card"><span>Pending Tasks / Emerg</span><strong id="kpiEmpServices">0</strong></div>
+                <div class="kpi-card"><span>Monthly Attendance</span><strong id="kpiEmpPct">100%</strong></div>
+            </div>
+
             <div class="kpi-grid">
                 <div class="kpi-card"><span>Assigned Lifts</span><strong id="kpiEmpLifts">0</strong></div>
                 <div class="kpi-card"><span>Assigned Complaints</span><strong id="kpiEmpComplaints">0</strong></div>
-                <div class="kpi-card"><span>Scheduled Services</span><strong id="kpiEmpServices">0</strong></div>
-                <div class="kpi-card"><span>Today's Attendance</span><strong id="kpiEmpAtt" style="font-size:1.25rem;">Not Checked In</strong></div>
+                <div class="kpi-card"><span>Leave Balance (Days)</span><strong id="kpiEmpLeaveBal">0</strong></div>
+                <div class="kpi-card"><span>Performance Rating</span><strong id="kpiEmpRating">5.0</strong></div>
             </div>
-            <div class="panel-card">
-                <div class="panel-head"><h3>Daily Work Schedule</h3></div>
-                <div class="table-scroll">
-                    <table class="lavish-table">
-                        <thead><tr><th>Ref</th><th>Service Type</th><th>Customer / Building</th><th>Scheduled Date</th><th>Status</th></tr></thead>
-                        <tbody id="empOverviewSchedule"><tr><td colspan="5"><div class="skeleton-line"></div></td></tr></tbody>
-                    </table>
+
+            <div class="charts-grid-2">
+                <div class="panel-card" style="margin-bottom:0;">
+                    <div class="panel-head"><h3>Daily Work Schedule &amp; Field Tasks</h3></div>
+                    <div class="table-scroll">
+                        <table class="lavish-table">
+                            <thead><tr><th>Ref</th><th>Service Type</th><th>Customer / Site</th><th>Scheduled</th><th>Status</th></tr></thead>
+                            <tbody id="empOverviewSchedule"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="panel-card" style="margin-bottom:0;">
+                    <div class="panel-head"><h3>Latest Company Announcements</h3></div>
+                    <div id="empOverviewAnnouncements"></div>
                 </div>
             </div>
         </section>
 
-        <!-- ASSIGNED LIFTS -->
+        <!-- MY ATTENDANCE & CORRECTIONS -->
+        <section id="sec-attendance" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head"><h3>Request Manual Attendance Correction (GPS / Offline / Missing Checkout)</h3></div>
+                <form id="attCorrectionForm" class="form-grid-4">
+                    <input type="date" id="corrDate" class="form-control" required>
+                    <select id="corrStatus" class="form-control"><option value="Present">Present</option><option value="Field Duty">Field Duty</option><option value="Half Day">Half Day</option><option value="Work From Home">Work From Home</option></select>
+                    <input type="text" id="corrReason" class="form-control" placeholder="Explanation / Site Proof *" required style="grid-column:span 2;">
+                    <button type="submit" class="btn-lavish btn-lime">Submit Correction</button>
+                </form>
+            </div>
+            <div class="panel-card">
+                <div class="panel-head"><h3>My Attendance History (Asia/Kolkata IST)</h3></div>
+                <div class="table-scroll"><table class="lavish-table"><thead><tr><th>Date</th><th>Location</th><th>Check In</th><th>Check Out</th><th>Break / Net / OT</th><th>Status</th><th>Approval</th></tr></thead><tbody id="empAttendanceBody"></tbody></table></div>
+            </div>
+        </section>
+
+        <!-- ATTENDANCE CALENDAR -->
+        <section id="sec-cal-attendance" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head">
+                    <h3>Monthly Attendance Calendar</h3>
+                    <div style="display:flex;gap:8px;align-items:center;">
+                        <select id="calMonthSel" class="form-control" style="width:auto;"></select>
+                        <input type="number" id="calYearSel" class="form-control" style="width:92px;">
+                        <button type="button" class="btn-lavish btn-outline btn-sm" id="btnLoadCalendar">Load</button>
+                        <button type="button" class="btn-lavish btn-lime btn-sm" id="btnPrintEmpCal">Export PDF</button>
+                    </div>
+                </div>
+                <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:0.78rem;margin-bottom:8px;">
+                    <span><strong style="color:#16A34A;">&#9632;</strong> Present / OT</span>
+                    <span><strong style="color:#DC2626;">&#9632;</strong> Absent</span>
+                    <span><strong style="color:#D97706;">&#9632;</strong> Late / Early Out</span>
+                    <span><strong style="color:#2563EB;">&#9632;</strong> Approved Leave</span>
+                    <span><strong style="color:#7C3AED;">&#9632;</strong> Field Duty</span>
+                    <span><strong style="color:#94A3B8;">&#9632;</strong> Holiday / Weekly Off</span>
+                    <span><strong style="color:#EAB308;">&#9632;</strong> Half Day</span>
+                </div>
+                <div id="empCalSummaryLine" style="font-family:var(--font-mono);font-size:0.78rem;color:var(--d-muted);margin-bottom:10px;"></div>
+                <div class="att-calendar-grid" id="empAttendanceCalendarGrid"></div>
+            </div>
+        </section>
+
+        <!-- ASSIGNED LIFTS & COMPLAINTS -->
         <section id="sec-lifts" class="dash-section">
             <div class="panel-card">
-                <div class="panel-head"><h3>Assigned Lifts &amp; Permitted Customer Info</h3></div>
-                <div class="table-toolbar">
-                    <input type="search" id="empLiftSearch" class="form-control table-search" placeholder="Search assigned lifts...">
-                    <select id="empLiftStatus" class="form-control" style="width:auto;">
-                        <option value="">All Status</option>
-                        <option value="Active">Active</option>
-                        <option value="Under Maintenance">Under Maintenance</option>
-                        <option value="Fault Reported">Fault Reported</option>
-                    </select>
-                </div>
-                <div class="table-scroll">
-                    <table class="lavish-table" id="empLiftsTable">
-                        <thead><tr><th>Lift Name</th><th>Model</th><th>Customer / Building</th><th>Contact Phone</th><th>Address</th><th>Status</th></tr></thead>
-                        <tbody id="empLiftsBody"><tr><td colspan="6"><div class="skeleton-line"></div></td></tr></tbody>
-                    </table>
-                </div>
+                <div class="panel-head"><h3>Assigned Lifts &amp; Permitted Site Contact</h3></div>
+                <div class="table-toolbar"><input type="search" id="empLiftSearch" class="form-control table-search" placeholder="Search lifts..."><select id="empLiftStatus" class="form-control" style="width:auto;"><option value="">All</option><option value="Active">Active</option><option value="Under Maintenance">Maintenance</option></select></div>
+                <div class="table-scroll"><table class="lavish-table" id="empLiftsTable"><thead><tr><th>Lift</th><th>Model</th><th>Customer / Building</th><th>Contact</th><th>Address</th><th>Status</th></tr></thead><tbody id="empLiftsBody"></tbody></table></div>
                 <div class="pagination-bar" id="empLiftPager"></div>
             </div>
-        </section>
-
-        <!-- ASSIGNED COMPLAINTS -->
-        <section id="sec-complaints" class="dash-section">
             <div class="panel-card">
-                <div class="panel-head"><h3>Assigned Complaints</h3></div>
-                <div class="table-toolbar">
-                    <input type="search" id="empCmpSearch" class="form-control table-search" placeholder="Search complaints...">
-                    <select id="empCmpStatus" class="form-control" style="width:auto;">
-                        <option value="">All Status</option>
-                        <option value="Assigned">Assigned</option>
-                        <option value="In Progress">In Progress</option>
-                        <option value="Resolved">Resolved</option>
-                        <option value="Closed">Closed</option>
-                    </select>
-                </div>
-                <div class="table-scroll">
-                    <table class="lavish-table" id="empComplaintsTable">
-                        <thead><tr><th>Ref</th><th>Customer</th><th>Issue</th><th>Priority</th><th>Resolution Notes</th><th>Status</th><th>Save</th></tr></thead>
-                        <tbody id="empComplaintsBody"><tr><td colspan="7"><div class="skeleton-line"></div></td></tr></tbody>
-                    </table>
-                </div>
+                <div class="panel-head"><h3>Assigned Complaints (10-Stage Field Dispatch)</h3></div>
+                <p class="banner-advisory"><i class="fa-solid fa-triangle-exclamation"></i> Safety Advisory: For entrapment emergencies, instruct on-site occupants to contact local emergency rescue services immediately. The portal provides dispatch coordination and cannot guarantee rescue response times.</p>
+                <div class="table-toolbar"><input type="search" id="empCmpSearch" class="form-control table-search" placeholder="Search complaints..."><select id="empCmpStatus" class="form-control" style="width:auto;"><option value="">All</option><option value="Assigned">Assigned</option><option value="Work In Progress">Work In Progress</option><option value="Resolved">Resolved</option></select></div>
+                <div class="table-scroll"><table class="lavish-table" id="empComplaintsTable"><thead><tr><th>Ref</th><th>Customer</th><th>Issue</th><th>Priority</th><th>Resolution Notes</th><th>Stage</th><th>Save</th></tr></thead><tbody id="empComplaintsBody"></tbody></table></div>
                 <div class="pagination-bar" id="empCmpPager"></div>
             </div>
         </section>
 
-        <!-- SERVICES -->
+        <!-- INSTALLATION TASKS -->
+        <section id="sec-installations" class="dash-section">
+            <div class="panel-card"><div class="panel-head"><h3>Assigned Elevator Installations (14-Stage Timeline)</h3></div><div id="empInstallationsBox"></div></div>
+        </section>
+
+        <!-- SERVICE REQUESTS -->
         <section id="sec-services" class="dash-section">
             <div class="panel-card">
-                <div class="panel-head"><h3>Service Requests</h3></div>
-                <div class="table-toolbar">
-                    <input type="search" id="empSrvSearch" class="form-control table-search" placeholder="Search service tasks...">
-                    <select id="empSrvStatus" class="form-control" style="width:auto;">
-                        <option value="">All Status</option>
-                        <option value="Scheduled">Scheduled</option>
-                        <option value="In Progress">In Progress</option>
-                        <option value="Completed">Completed</option>
-                    </select>
-                </div>
-                <div class="table-scroll">
-                    <table class="lavish-table" id="empServicesTable">
-                        <thead><tr><th>Ref</th><th>Type</th><th>Customer</th><th>Scheduled</th><th>Service Notes</th><th>Status</th><th>Save</th></tr></thead>
-                        <tbody id="empServicesBody"><tr><td colspan="7"><div class="skeleton-line"></div></td></tr></tbody>
-                    </table>
-                </div>
+                <div class="panel-head"><h3>Service Schedule &amp; Field Tasks</h3></div>
+                <div class="table-toolbar"><input type="search" id="empSrvSearch" class="form-control table-search" placeholder="Search tasks..."><select id="empSrvStatus" class="form-control" style="width:auto;"><option value="">All</option><option value="Scheduled">Scheduled</option><option value="In Progress">In Progress</option><option value="Completed">Completed</option></select></div>
+                <div class="table-scroll"><table class="lavish-table" id="empServicesTable"><thead><tr><th>Ref</th><th>Type</th><th>Customer</th><th>Scheduled</th><th>Field Notes</th><th>Status</th><th>Save</th></tr></thead><tbody id="empServicesBody"></tbody></table></div>
                 <div class="pagination-bar" id="empSrvPager"></div>
             </div>
         </section>
 
-        <!-- ATTENDANCE -->
-        <section id="sec-attendance" class="dash-section">
+        <!-- MAINTENANCE SCHEDULE -->
+        <section id="sec-maint-schedule" class="dash-section">
+            <div class="panel-card"><div class="panel-head"><h3>Preventive Maintenance Calendar Visits</h3></div><div class="table-scroll"><table class="lavish-table"><thead><tr><th>Due Date</th><th>Customer</th><th>Lift</th><th>Status</th><th>Notes</th></tr></thead><tbody id="empMaintBody"></tbody></table></div></div>
+        </section>
+
+        <!-- LEAVE MANAGEMENT -->
+        <section id="sec-leave" class="dash-section">
             <div class="panel-card">
-                <div class="panel-head"><h3>Attendance History</h3></div>
-                <div class="table-scroll">
-                    <table class="lavish-table">
-                        <thead><tr><th>Date</th><th>Check In</th><th>Check Out</th><th>Working Hours</th><th>Status</th></tr></thead>
-                        <tbody id="empAttendanceBody"></tbody>
-                    </table>
-                </div>
+                <div class="panel-head"><h3>Apply for Leave</h3></div>
+                <div id="empLeaveBalancesRow" class="kpi-grid-6"></div>
+                <form id="empApplyLeaveForm" class="form-grid-4">
+                    <select id="lvTypeSelect" class="form-control" required><option value="">Leave Type *</option></select>
+                    <input type="date" id="lvStart" class="form-control" required>
+                    <input type="date" id="lvEnd" class="form-control" required>
+                    <input type="text" id="lvAltContact" class="form-control" placeholder="Alternate Contact">
+                    <label style="display:flex;align-items:center;gap:8px;font-size:0.84rem;"><input type="checkbox" id="lvHalfDay"> Half-Day Request</label>
+                    <input type="text" id="lvReason" class="form-control" placeholder="Reason for leave *" required style="grid-column:span 2;">
+                    <button type="submit" class="btn-lavish btn-lime">Submit Leave Request</button>
+                </form>
+            </div>
+            <div class="panel-card"><div class="panel-head"><h3>My Leave History</h3></div><div class="table-scroll"><table class="lavish-table"><thead><tr><th>Type</th><th>Period</th><th>Days</th><th>Reason</th><th>Status</th><th>Remarks</th></tr></thead><tbody id="empLeaveHistoryBody"></tbody></table></div></div>
+        </section>
+
+        <!-- SALARY SLIPS (ISOLATED STRICTLY TO SELF) -->
+        <section id="sec-payslips" class="dash-section">
+            <div class="panel-card"><div class="panel-head"><h3>My Salary Slips</h3></div><div class="table-scroll"><table class="lavish-table"><thead><tr><th>Period</th><th>Present / OT</th><th>Gross Pay</th><th>Deductions</th><th>Net Pay</th><th>Status</th><th>PDF</th></tr></thead><tbody id="empPayslipsBody"></tbody></table></div></div>
+        </section>
+
+        <!-- EXPENSE CLAIMS -->
+        <section id="sec-expenses" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head"><h3>Submit Field Expense Reimbursement</h3></div>
+                <form id="empExpenseForm" class="form-grid-4">
+                    <input type="text" id="empExpTitle" class="form-control" placeholder="Expense Title *" required>
+                    <select id="empExpCat" class="form-control"><option value="Travel">Field Travel</option><option value="Fuel">Fuel</option><option value="Tools">Tools / Hardware</option><option value="Lodging">Site Lodging</option></select>
+                    <input type="number" id="empExpAmt" class="form-control" placeholder="Amount (INR) *" min="1" required>
+                    <button type="submit" class="btn-lavish btn-lime">Submit Claim</button>
+                </form>
+                <div class="table-scroll" style="margin-top:14px;"><table class="lavish-table"><thead><tr><th>Ref</th><th>Title</th><th>Category</th><th>Amount</th><th>Status</th></tr></thead><tbody id="empExpensesBody"></tbody></table></div>
             </div>
         </section>
 
-        <!-- SERVICE REPORTS UPLOAD -->
+        <!-- DOCUMENTS & SERVICE REPORTS -->
         <section id="sec-reports" class="dash-section">
             <div class="panel-card">
-                <div class="panel-head"><h3>Upload Service Report / Proof Image</h3></div>
+                <div class="panel-head"><h3>Upload Service Proof / Inspection PDF (Direct Cloud Storage)</h3></div>
                 <form id="empUploadForm" class="form-grid-2">
                     <select id="uploadServiceId" class="form-control"><option value="">Attach to Service (Optional)</option></select>
-                    <select id="uploadType" class="form-control">
-                        <option value="Before Service">Before Service Photo</option>
-                        <option value="After Service">After Service Photo</option>
-                        <option value="Completion Proof">Completion Proof</option>
-                        <option value="Service Report PDF">Service Inspection Report (PDF)</option>
-                    </select>
-                    <input type="file" id="empFileInput" class="form-control" accept=".jpg,.jpeg,.png,.pdf" required>
+                    <select id="uploadType" class="form-control"><option value="Before Service">Before Service Photo</option><option value="After Service">After Service Photo</option><option value="Completion Proof">Completion Proof</option><option value="Service Report PDF">Service Inspection Report (PDF)</option></select>
+                    <input type="file" id="empFileInput" class="form-control" accept=".jpg,.jpeg,.png,.webp,.pdf" required>
                     <button type="submit" class="btn-lavish btn-lime"><i class="fa-solid fa-cloud-arrow-up"></i> Upload to Cloud Storage</button>
+                </form>
+            </div>
+            <div class="panel-card">
+                <div class="panel-head"><h3>Submit Technical Inspection Findings Report</h3></div>
+                <form id="submitTechReportForm" class="form-grid-2">
+                    <select id="trServiceSelect" class="form-control"><option value="">Related Service Task</option></select>
+                    <input type="text" id="trFindings" class="form-control" placeholder="Technical findings, readings & safety checks *" required>
+                    <button type="submit" class="btn-lavish btn-lime">Save Service Report</button>
                 </form>
             </div>
         </section>
 
-        <!-- NOTIFICATIONS -->
-        <section id="sec-notifications" class="dash-section">
+        <!-- REQUEST MATERIALS -->
+        <section id="sec-materials" class="dash-section">
             <div class="panel-card">
-                <div class="panel-head"><h3>Notifications</h3></div>
-                <div id="empNotifList"></div>
+                <div class="panel-head"><h3>Request Spare Parts From Warehouse</h3></div>
+                <form id="empMaterialForm" class="form-grid-4">
+                    <select id="mrPartSelect" class="form-control" required><option value="">Select Spare Part *</option></select>
+                    <input type="number" id="mrQtyInput" class="form-control" placeholder="Qty *" min="1" value="1" required>
+                    <input type="text" id="mrReasonInput" class="form-control" placeholder="Task / Fault Reason">
+                    <button type="submit" class="btn-lavish btn-lime">Submit Material Request</button>
+                </form>
+                <div class="table-scroll" style="margin-top:14px;"><table class="lavish-table"><thead><tr><th>MR #</th><th>Part</th><th>Qty</th><th>Status</th><th>Requested</th></tr></thead><tbody id="empMrBody"></tbody></table></div>
             </div>
         </section>
 
-        <!-- PROFILE -->
+        <section id="sec-performance" class="dash-section">
+            <div class="panel-card"><div class="panel-head"><h3>My Performance Metrics</h3></div><div id="empPerfSummaryBox" class="kpi-grid"></div></div>
+        </section>
+
+        <section id="sec-notifications" class="dash-section">
+            <div class="panel-card"><div class="panel-head"><h3>Notifications</h3></div><div id="empNotifList"></div></div>
+        </section>
+
+        <section id="sec-announcements" class="dash-section">
+            <div class="panel-card"><div class="panel-head"><h3>Company Announcements</h3></div><div id="empAnnouncementsList"></div></div>
+        </section>
+
+        <section id="sec-support" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head"><h3>Contact Reporting Supervisor / HR Support</h3></div>
+                <p style="font-size:0.88rem;color:var(--d-muted);">Need immediate assignment help or site escalation? Submit a priority attendance/field note or message Administration via your department desk.</p>
+                <button type="button" class="btn-lavish btn-lime btn-sm" onclick="EmpApp.switchSection('attendance')" style="margin-top:10px;">Request Attendance / Field Review</button>
+            </div>
+        </section>
+
         <section id="sec-profile" class="dash-section">
             <div class="panel-card">
                 <div class="panel-head"><h3>My Profile</h3></div>
@@ -201,8 +301,21 @@
         </section>
     </main>
 
+    <!-- Smart GPS & Optional Selfie Check-In Modal + Daily Summary Check-Out Modal -->
+    <div class="erp-modal" id="attSmartModal">
+        <div class="erp-modal-card">
+            <div class="panel-head">
+                <h3 id="attModalTitle">Smart Check-In</h3>
+                <button type="button" class="icon-chip-btn" onclick="LavishERP.closeModal('attSmartModal')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="attModalBody"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="../../js/main.js"></script>
+    <script src="../../js/erp-shell.js"></script>
     <script src="../../js/supabase.js"></script>
     <script src="../../js/api.js"></script>
     <script src="../../js/auth.js"></script>

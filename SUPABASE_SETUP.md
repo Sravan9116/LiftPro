@@ -1,75 +1,71 @@
-# LAVISH — Supabase Production Configuration Guide
+# LAVISH Elevator Systems — Supabase Auth, Google OAuth, Database & Storage Setup
 
-Complete backend, authentication, Google OAuth, Realtime, and Storage setup for Supabase.
-
----
-
-## 1. Database Schema & Migrations
-If initializing a fresh Supabase project (skip if already populated, or inspect scripts before re-running):
-
-Run the SQL scripts inside **Supabase Dashboard -> SQL Editor** in exact order:
-1. `database/schema.sql` — Core tables (`users`, `customers`, `employees`, `lifts`, `lift_models`, `lift_customizations`, `quotation_requests`, `complaints`, `services`, `attendance`, `invoices`, `payments`, `documents`, `support_messages`, `notifications`, `contact_messages`, `company_settings`, `activity_logs`).
-2. `database/functions.sql` — `handle_new_auth_user()` trigger (automatically assigns `role = 'Customer'`), sequence triggers, `update_updated_at_column`.
-3. `database/policies.sql` — Row Level Security (RLS) policies, Storage buckets (`profile-images`, `customer-documents`, `employee-documents`, `service-reports`), and `supabase_realtime` publication.
-4. `database/seed.sql` — Initial 8 architectural elevator models.
-5. `database/migrations/001_showroom_3d_enhancements.sql` — 3D Studio columns & model metadata (`vercel.json` + Express rewrite `/frontend/models/*` cleanly to `/models/*`, so both `/frontend/models/*.glb` and `/models/*.glb` resolve seamlessly).
-
-Or run via CLI once `DATABASE_URL` is configured:
-```bash
-npm run migrate
-```
+Target Production Site URL: `https://lift-pro-ecru.vercel.app`
 
 ---
 
-## 2. Production URL & Redirect Allowlist
-In **Supabase Dashboard -> Authentication -> URL Configuration**:
-- **Site URL:** `https://your-domain.vercel.app`
-- **Redirect URLs:**
-  - `https://your-domain.vercel.app/**`
-  - `https://your-domain.vercel.app/pages/verify.html`
-  - `https://your-domain.vercel.app/pages/login.html`
-  - `https://your-domain.vercel.app/pages/forgot.html`
-
-> [!IMPORTANT]
-> Make sure **Enable Email Confirmations** is toggled **ON** in Authentication -> Providers -> Email. LAVISH supports both confirmation button clicks (`{{ .ConfirmationURL }}`) and 6-digit OTP entry (`{{ .Token }}`) via `/pages/verify.html`.
-
----
-
-## 3. Google OAuth Setup (Google Cloud Console + Supabase)
-
-### A. Google Cloud Console (`console.cloud.google.com`)
-1. Select or create your project and open **APIs & Services -> OAuth consent screen**.
-2. Set User Type to **External**, Application Name **LAVISH Elevator Systems**, and save.
-3. Open **APIs & Services -> Credentials -> Create Credentials -> OAuth 2.0 Client ID -> Web application**.
-4. Under **Authorized JavaScript origins**, add:
-   - `https://your-domain.vercel.app`
-   - Your custom domain (if applicable)
-   - `https://your-project-ref.supabase.co`
-5. Under **Authorized redirect URIs**, add Supabase's callback URI (find the exact string inside Supabase Google Provider):
-   - `https://your-project-ref.supabase.co/auth/v1/callback`
-6. Copy the generated **Client ID** and **Client Secret**.
-
-### B. Supabase Dashboard
-1. Open **Authentication -> Providers -> Google**.
-2. Toggle **Google enabled** ON.
-3. Paste the **Client ID** and **Client Secret** and click **Save**.
-4. Verify: Frontend clicks **Continue with Google** -> Supabase OAuth -> `/pages/login.html` -> `POST /api/auth/oauth/sync` verifies JWT server-side -> locks new OAuth sign-ins to `Customer` role -> redirects cleanly into Customer Portal.
+## 1. Supabase Authentication URLs (Fix Localhost Redirects)
+Open **Supabase Dashboard -> Authentication -> URL Configuration**:
+1. **Site URL:** Set to exact production HTTPS origin:
+   `https://lift-pro-ecru.vercel.app`
+2. **Redirect URLs:** Add every allowed callback URL:
+   - `https://lift-pro-ecru.vercel.app/pages/login.html`
+   - `https://lift-pro-ecru.vercel.app/pages/verify.html`
+   - `https://lift-pro-ecru.vercel.app/pages/forgot.html`
+   - `https://lift-pro-ecru.vercel.app/pages/user/user-dashboard.html`
+   - `https://lift-pro-ecru.vercel.app/pages/employee/employee-dashboard.html`
+   - `https://lift-pro-ecru.vercel.app/pages/admin/admin-dashboard.html`
+   - `https://lift-pro-ecru.vercel.app/**`
+   *(For temporary local development only, you may add `http://localhost:5000/**`, and remove it before final security hardening.)*
 
 ---
 
-## 4. Storage Buckets & Signed Direct Uploads
-- Private storage buckets used: `customer-documents`, `employee-documents`, `service-reports`, and `profile-images`.
-- **Direct Upload Flow (Vercel Serverless Safe):**
-  1. Authenticated frontend calls `POST /api/customer/upload/sign` (or `/api/employee/upload/sign`) with metadata (`fileName`, `mimeType`, `sizeBytes`).
-  2. Server validates role ownership & MIME/size rules (`<= 10 MB`), generates a Supabase signed upload URL via `SUPABASE_SECRET_KEY`, and returns `{ signedUrl, path, bucket }`.
-  3. Browser uploads directly to Supabase Storage over HTTPS (`PUT`), bypassing Vercel's 4.5 MB API body limit.
-  4. Frontend calls `/upload/complete` to record metadata and obtain a time-limited signed read URL.
+## 2. Google Cloud Console & Supabase Google OAuth Configuration
+
+To enable **Continue with Google** across Super Administrators, Administrators, Employees, and Customers on one unified `/pages/login.html`:
+
+### Step A — Google Cloud Console
+1. Open **Google Cloud Console -> APIs & Services -> OAuth consent screen**.
+   - Select **External**, enter App Name **LAVISH Elevator Systems**, User Support Email, and Authorized Domain `lift-pro-ecru.vercel.app` (plus `supabase.co`).
+   - Add scopes: `openid`, `.../auth/userinfo.email`, `.../auth/userinfo.profile`.
+   - Set Publishing Status to **In Production** (otherwise uninvited customers will receive `Access blocked`).
+2. Open **APIs & Services -> Credentials -> Create Credentials -> OAuth client ID -> Web application**:
+   - **Authorized JavaScript origins**:
+     - `https://lift-pro-ecru.vercel.app`
+     - `https://xtkhptzyijlbnlmzvwtp.supabase.co`
+   - **Authorized redirect URIs**:
+     - Copy the exact **Callback URL** from **Supabase Dashboard -> Authentication -> Providers -> Google**, typically:
+       `https://xtkhptzyijlbnlmzvwtp.supabase.co/auth/v1/callback`
+3. Copy the generated **Client ID** and **Client Secret**.
+
+### Step B — Supabase Provider Configuration
+1. Open **Supabase Dashboard -> Authentication -> Providers -> Google**.
+2. Enable **Google enabled**.
+3. Paste Google **Client ID** and **Client Secret**, then click **Save**.
+4. **Role Security Guarantee (`controllers/authController.js`)**:
+   - Never assign elevated roles from Google metadata.
+   - When an existing verified Administrator, Super Administrator, or Employee signs in with Google, LAVISH links/authenticates against their matching `public.users` record and redirects automatically to their authorized dashboard.
+   - Unknown Google accounts always provision strictly as `Customer`.
 
 ---
 
-## 5. Supabase Realtime Dashboards
-`database/policies.sql` publishes changes on `notifications`, `complaints`, `services`, `quotation_requests`, and `support_messages` into `supabase_realtime`.
-- Customers receive real-time support messages, quotation updates, service status, and notifications.
-- Employees receive real-time dispatch assignments and complaints.
-- Administrators receive live fleet operational updates.
-- All channels clean up cleanly on `logout()` and `beforeunload`.
+## 3. Storage Buckets Setup
+Execute `database/policies.sql` + `database/migrations/004_enterprise_erp_policies.sql` to create **11 private Storage buckets**:
+- `profile-images`
+- `customer-documents`
+- `employee-documents`
+- `service-reports`
+- `lift-drawings`
+- `employee-profile-images`
+- `attendance-photos`
+- `installation-images`
+- `complaint-images`
+- `salary-slips`
+- `quotation-documents`
+
+All buckets enforce `public = false` and authenticated RLS ownership policies so sensitive ID documents, selfies, salary slips, and drawings require signed URLs.
+
+---
+
+## 4. Database Realtime Verification
+Confirm `004_enterprise_erp_policies.sql` added live tables to `supabase_realtime` publication (`attendance`, `attendance_corrections`, `leave_requests`, `installations`, `installation_progress`, `complaints`, `services`, `amc_contracts`, `material_requests`, `invoices`, `payments`, `notifications`, `support_messages`, `announcements`).

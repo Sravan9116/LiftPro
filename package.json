@@ -12,6 +12,7 @@
     "dev": "nodemon server.js",
     "migrate": "node scripts/migrate.js",
     "verify": "node tests/verify_production.js",
+    "verify:erp": "node tests/verify_erp.js",
     "test": "node tests/verify_production.js"
   },
   "keywords": [

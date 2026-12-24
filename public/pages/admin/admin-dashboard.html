@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LAVISH | Administrator Dashboard</title>
+    <title>LAVISH | Enterprise Administrator Control Center</title>
     <link rel="icon" type="image/png" href="../../images/MainLogo.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="../../css/style.css">
@@ -12,30 +12,84 @@
     <link rel="stylesheet" href="../../css/responsive.css">
 </head>
 
-<body class="dash-body">
+<body class="dash-body" data-theme="light">
     <aside class="dash-sidebar sidebar" id="adminSidebar">
         <div class="dash-logo">
             <img src="../../images/MainLogo.png" alt="LAVISH">
             <div>
                 <strong>LAVISH</strong>
-                <span>Administrator</span>
+                <span id="adminRoleBadge">Administrator</span>
             </div>
         </div>
         <ul class="dash-nav" id="adminMenu">
-            <li><button class="active" data-section="overview"><i class="fa-solid fa-chart-line"></i> <span class="nav-lbl">Overview</span></button></li>
-            <li><button data-section="customers"><i class="fa-solid fa-users"></i> <span class="nav-lbl">Customers</span></button></li>
-            <li><button data-section="employees"><i class="fa-solid fa-user-tie"></i> <span class="nav-lbl">Employees</span></button></li>
-            <li><button data-section="lifts"><i class="fa-solid fa-elevator"></i> <span class="nav-lbl">Lifts</span></button></li>
-            <li><button data-section="models"><i class="fa-solid fa-cubes"></i> <span class="nav-lbl">Elevator Models</span></button></li>
-            <li><button data-section="quotations"><i class="fa-solid fa-file-signature"></i> <span class="nav-lbl">Quotations</span></button></li>
-            <li><button data-section="complaints"><i class="fa-solid fa-triangle-exclamation"></i> <span class="nav-lbl">Complaints</span></button></li>
-            <li><button data-section="services"><i class="fa-solid fa-screwdriver-wrench"></i> <span class="nav-lbl">Services</span></button></li>
+            <li><button class="active" data-section="overview"><i class="fa-solid fa-gauge-high"></i> <span class="nav-lbl">Dashboard</span></button></li>
+
+            <li class="nav-group-label">Workforce Management</li>
+            <li><button data-section="employees"><i class="fa-solid fa-users-gear"></i> <span class="nav-lbl">Employees</span></button></li>
+            <li><button data-section="departments"><i class="fa-solid fa-sitemap"></i> <span class="nav-lbl">Departments</span></button></li>
+            <li><button data-section="designations"><i class="fa-solid fa-id-badge"></i> <span class="nav-lbl">Designations</span></button></li>
             <li><button data-section="attendance"><i class="fa-solid fa-calendar-check"></i> <span class="nav-lbl">Attendance</span></button></li>
-            <li><button data-section="invoices"><i class="fa-solid fa-file-invoice"></i> <span class="nav-lbl">Invoices</span></button></li>
+            <li><button data-section="live-staff"><i class="fa-solid fa-satellite-dish"></i> <span class="nav-lbl">Live Field Staff</span></button></li>
+            <li><button data-section="shifts"><i class="fa-solid fa-clock"></i> <span class="nav-lbl">Shift Management</span></button></li>
+            <li><button data-section="leave"><i class="fa-solid fa-calendar-minus"></i> <span class="nav-lbl">Leave Management</span></button></li>
+            <li><button data-section="holidays"><i class="fa-solid fa-calendar-day"></i> <span class="nav-lbl">Holidays</span></button></li>
+            <li><button data-section="payroll"><i class="fa-solid fa-money-check-dollar"></i> <span class="nav-lbl">Payroll</span></button></li>
+            <li><button data-section="performance"><i class="fa-solid fa-ranking-star"></i> <span class="nav-lbl">Performance</span></button></li>
+            <li><button data-section="emp-docs"><i class="fa-solid fa-folder-closed"></i> <span class="nav-lbl">Employee Documents</span></button></li>
+
+            <li class="nav-group-label">Customer Management</li>
+            <li><button data-section="customers"><i class="fa-solid fa-users"></i> <span class="nav-lbl">Customers</span></button></li>
+            <li><button data-section="enquiries"><i class="fa-solid fa-inbox"></i> <span class="nav-lbl">Customer Enquiries</span></button></li>
+            <li><button data-section="quotations"><i class="fa-solid fa-file-signature"></i> <span class="nav-lbl">Quotations</span></button></li>
+            <li><button data-section="cust-docs"><i class="fa-solid fa-file-shield"></i> <span class="nav-lbl">Customer Documents</span></button></li>
+            <li><button data-section="feedback"><i class="fa-solid fa-star-half-stroke"></i> <span class="nav-lbl">Feedback</span></button></li>
+
+            <li class="nav-group-label">Elevator Management</li>
+            <li><button data-section="models"><i class="fa-solid fa-cubes"></i> <span class="nav-lbl">Elevator Models</span></button></li>
+            <li><button data-section="lifts"><i class="fa-solid fa-elevator"></i> <span class="nav-lbl">Registered Elevators</span></button></li>
+            <li><button data-section="custom-configs"><i class="fa-solid fa-sliders"></i> <span class="nav-lbl">Custom Configurations</span></button></li>
+            <li><button data-section="installations"><i class="fa-solid fa-helmet-safety"></i> <span class="nav-lbl">Installations</span></button></li>
+            <li><button data-section="install-progress"><i class="fa-solid fa-timeline"></i> <span class="nav-lbl">Installation Progress</span></button></li>
+            <li><button data-section="warranty"><i class="fa-solid fa-certificate"></i> <span class="nav-lbl">Elevator Warranty</span></button></li>
+            <li><button data-section="lift-docs"><i class="fa-solid fa-blueprint"></i> <span class="nav-lbl">Elevator Documents</span></button></li>
+
+            <li class="nav-group-label">Service Management</li>
+            <li><button data-section="complaints"><i class="fa-solid fa-triangle-exclamation"></i> <span class="nav-lbl">Complaints</span></button></li>
+            <li><button data-section="emergency"><i class="fa-solid fa-truck-fast"></i> <span class="nav-lbl">Emergency Requests</span></button></li>
+            <li><button data-section="services"><i class="fa-solid fa-screwdriver-wrench"></i> <span class="nav-lbl">Service Assignments</span></button></li>
+            <li><button data-section="maint-calendar"><i class="fa-solid fa-calendar-week"></i> <span class="nav-lbl">Maintenance Calendar</span></button></li>
+            <li><button data-section="service-history"><i class="fa-solid fa-clock-rotate-left"></i> <span class="nav-lbl">Service History</span></button></li>
+            <li><button data-section="amc"><i class="fa-solid fa-file-contract"></i> <span class="nav-lbl">AMC Management</span></button></li>
+            <li><button data-section="tech-reports"><i class="fa-solid fa-clipboard-check"></i> <span class="nav-lbl">Technician Reports</span></button></li>
+
+            <li class="nav-group-label">Inventory</li>
+            <li><button data-section="inventory"><i class="fa-solid fa-gears"></i> <span class="nav-lbl">Spare Parts</span></button></li>
+            <li><button data-section="stock"><i class="fa-solid fa-boxes-stacked"></i> <span class="nav-lbl">Stock Management</span></button></li>
+            <li><button data-section="suppliers"><i class="fa-solid fa-truck-field"></i> <span class="nav-lbl">Suppliers</span></button></li>
+            <li><button data-section="purchase-orders"><i class="fa-solid fa-file-invoice"></i> <span class="nav-lbl">Purchase Orders</span></button></li>
+            <li><button data-section="material-requests"><i class="fa-solid fa-dolly"></i> <span class="nav-lbl">Material Requests</span></button></li>
+
+            <li class="nav-group-label">Finance</li>
+            <li><button data-section="invoices"><i class="fa-solid fa-file-invoice-dollar"></i> <span class="nav-lbl">Invoices</span></button></li>
             <li><button data-section="payments"><i class="fa-solid fa-credit-card"></i> <span class="nav-lbl">Payments</span></button></li>
-            <li><button data-section="reports"><i class="fa-solid fa-chart-pie"></i> <span class="nav-lbl">Reports &amp; Analytics</span></button></li>
-            <li><button data-section="notifications"><i class="fa-solid fa-bell"></i> <span class="nav-lbl">Notifications &amp; Inbox</span></button></li>
+            <li><button data-section="outstanding"><i class="fa-solid fa-hourglass-half"></i> <span class="nav-lbl">Outstanding Payments</span></button></li>
+            <li><button data-section="expenses"><i class="fa-solid fa-receipt"></i> <span class="nav-lbl">Expenses</span></button></li>
+            <li><button data-section="payroll-reports"><i class="fa-solid fa-file-csv"></i> <span class="nav-lbl">Payroll Reports</span></button></li>
+            <li><button data-section="financial-reports"><i class="fa-solid fa-chart-column"></i> <span class="nav-lbl">Financial Reports</span></button></li>
+
+            <li class="nav-group-label">Communication</li>
+            <li><button data-section="notifications"><i class="fa-solid fa-bell"></i> <span class="nav-lbl">Notifications</span></button></li>
+            <li><button data-section="announcements"><i class="fa-solid fa-bullhorn"></i> <span class="nav-lbl">Announcements</span></button></li>
+            <li><button data-section="support-chat"><i class="fa-solid fa-comments"></i> <span class="nav-lbl">Support Chat</span></button></li>
+            <li><button data-section="email-mgmt"><i class="fa-solid fa-envelope-open-text"></i> <span class="nav-lbl">Email Management</span></button></li>
+
+            <li class="nav-group-label">Administration</li>
+            <li><button data-section="permissions"><i class="fa-solid fa-user-shield"></i> <span class="nav-lbl">User Permissions</span></button></li>
+            <li><button data-section="activity-logs"><i class="fa-solid fa-list-check"></i> <span class="nav-lbl">Activity Logs</span></button></li>
+            <li><button data-section="reports"><i class="fa-solid fa-chart-pie"></i> <span class="nav-lbl">Reports</span></button></li>
             <li><button data-section="settings"><i class="fa-solid fa-gear"></i> <span class="nav-lbl">Company Settings</span></button></li>
+            <li><button data-section="security"><i class="fa-solid fa-lock"></i> <span class="nav-lbl">Security Settings</span></button></li>
+            <li><button data-section="profile"><i class="fa-solid fa-user"></i> <span class="nav-lbl">Profile</span></button></li>
             <li><button id="adminLogoutBtn"><i class="fa-solid fa-right-from-bracket"></i> <span class="nav-lbl">Logout</span></button></li>
         </ul>
     </aside>
@@ -43,70 +97,465 @@
     <main class="dash-main">
         <header class="dash-topbar">
             <div class="dash-topbar-left">
-                <button type="button" class="sidebar-collapse-btn" aria-label="Collapse Sidebar" title="Collapse Sidebar"><i class="fa-solid fa-angles-left"></i></button>
+                <button type="button" class="sidebar-collapse-btn" aria-label="Collapse Sidebar"><i class="fa-solid fa-angles-left"></i></button>
                 <button type="button" class="mobile-sidebar-toggle" aria-label="Toggle Sidebar"><i class="fa-solid fa-bars"></i></button>
                 <div>
-                    <h1 id="pageTitle" style="font-family:var(--font-display);font-size:clamp(1.25rem,2.2vw,1.6rem);">Administrator Overview</h1>
-                    <small style="color:var(--text-secondary);">Enterprise Lift Operations &amp; Live Fleet Control</small>
+                    <div class="dash-breadcrumb"><span>LAVISH ERP</span><span>/</span><strong id="dashBreadcrumbCurrent">Dashboard</strong></div>
+                    <h1 id="pageTitle" style="font-family:var(--font-display);font-size:1.18rem;margin:2px 0 0;">Enterprise Control Center</h1>
                 </div>
             </div>
+            <div class="dash-search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="search" id="globalDashSearch" placeholder="Search module or rows...">
+            </div>
             <div class="dash-topbar-right">
-                <button class="notif-trigger" id="notifBellBtn" title="Notifications">
+                <span class="ist-clock-pill" id="istClockPill">-- IST</span>
+                <button type="button" class="icon-chip-btn" id="themeToggleBtn" aria-label="Toggle Light Dark Theme"><i class="fa-solid fa-moon"></i></button>
+                <button type="button" class="notif-trigger" id="notifBellBtn" title="Notifications">
                     <i class="fa-solid fa-bell"></i>
                     <span class="notif-badge" id="notifBadge">0</span>
                 </button>
-                <div class="user-chip">
+                <div class="user-chip" id="userProfileChip">
                     <div class="user-avatar" id="adminAvatar">A</div>
                     <div>
-                        <strong id="adminName" style="display:block;font-size:0.86rem;">Administrator</strong>
-                        <small id="adminEmail" style="color:var(--accent);font-size:0.74rem;">Admin</small>
+                        <strong id="adminName" style="display:block;font-size:0.84rem;">Administrator</strong>
+                        <small id="adminEmail" style="color:var(--d-copper);font-size:0.7rem;">Admin</small>
+                    </div>
+                    <div class="profile-dropdown-menu" id="profileDropdownMenu">
+                        <button type="button" data-jump="profile"><i class="fa-solid fa-user"></i> My Profile</button>
+                        <button type="button" data-jump="settings"><i class="fa-solid fa-gear"></i> Company Settings</button>
+                        <button type="button" data-jump="security"><i class="fa-solid fa-shield-halved"></i> Security</button>
+                        <button type="button" id="dropLogoutBtn"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</button>
                     </div>
                 </div>
             </div>
         </header>
 
-        <!-- 1. OVERVIEW -->
+        <!-- OVERVIEW -->
         <section id="sec-overview" class="dash-section active">
-            <div class="kpi-grid">
-                <div class="kpi-card"><span>Total Customers</span><strong id="kpiCustomers">0</strong></div>
+            <div class="panel-card" style="padding:14px 18px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                        <strong style="font-size:0.84rem;">Analytics Period:</strong>
+                        <select id="dashDatePreset" class="form-control" style="width:auto;min-height:36px;">
+                            <option value="today">Today</option>
+                            <option value="yesterday">Yesterday</option>
+                            <option value="7d">Last 7 Days</option>
+                            <option value="30d">Last 30 Days</option>
+                            <option value="month" selected>Current Month</option>
+                            <option value="prev_month">Previous Month</option>
+                            <option value="fy">Current Financial Year</option>
+                            <option value="custom">Custom Date Range</option>
+                        </select>
+                        <input type="date" id="dashCustomStart" class="form-control" style="width:auto;display:none;">
+                        <input type="date" id="dashCustomEnd" class="form-control" style="width:auto;display:none;">
+                        <button type="button" class="btn-lavish btn-lime btn-sm" id="btnApplyDashFilter">Apply</button>
+                    </div>
+                    <div style="font-family:var(--font-mono);font-size:0.74rem;color:var(--d-muted);" id="dashFilterMeta">Timezone: Asia/Kolkata</div>
+                </div>
+            </div>
+
+            <div class="kpi-grid-6" id="adminExecutiveKpis">
+                <div class="kpi-card"><span>Administrators</span><strong id="kpiAdmins">0</strong></div>
                 <div class="kpi-card"><span>Total Employees</span><strong id="kpiEmployees">0</strong></div>
-                <div class="kpi-card"><span>Total Installed Lifts</span><strong id="kpiTotalLifts">0</strong></div>
-                <div class="kpi-card"><span>Active Lifts</span><strong id="kpiActiveLifts">0</strong></div>
+                <div class="kpi-card"><span>Active Staff</span><strong id="kpiActiveEmp">0</strong></div>
+                <div class="kpi-card"><span>Present Today</span><strong id="kpiPresent">0</strong></div>
+                <div class="kpi-card"><span>Absent Today</span><strong id="kpiAbsent">0</strong></div>
+                <div class="kpi-card"><span>On Leave</span><strong id="kpiOnLeave">0</strong></div>
+                <div class="kpi-card"><span>Checked In</span><strong id="kpiCheckedIn">0</strong></div>
+                <div class="kpi-card"><span>Checked Out</span><strong id="kpiCheckedOut">0</strong></div>
+                <div class="kpi-card"><span>Pending Leaves</span><strong id="kpiPendingLeaves">0</strong></div>
+                <div class="kpi-card"><span>Total Customers</span><strong id="kpiCustomers">0</strong></div>
+                <div class="kpi-card"><span>Active Customers</span><strong id="kpiActiveCust">0</strong></div>
+                <div class="kpi-card"><span>Installed Lifts</span><strong id="kpiTotalLifts">0</strong></div>
+                <div class="kpi-card"><span>Ongoing Installs</span><strong id="kpiOngoingInst">0</strong></div>
+                <div class="kpi-card"><span>Pending Installs</span><strong id="kpiPendingInst">0</strong></div>
+                <div class="kpi-card"><span>Active AMCs</span><strong id="kpiActiveAmc">0</strong></div>
+                <div class="kpi-card"><span>Expiring AMCs</span><strong id="kpiExpiringAmc">0</strong></div>
                 <div class="kpi-card"><span>Pending Complaints</span><strong id="kpiComplaints">0</strong></div>
-                <div class="kpi-card"><span>Pending Quotations</span><strong id="kpiQuotations">0</strong></div>
-                <div class="kpi-card"><span>Ongoing Services</span><strong id="kpiServices">0</strong></div>
-                <div class="kpi-card"><span>Monthly Revenue</span><strong id="kpiRevenue">₹0</strong></div>
+                <div class="kpi-card"><span>Emergency Tickets</span><strong id="kpiEmergency">0</strong></div>
+                <div class="kpi-card"><span>Completed Services</span><strong id="kpiCompletedSrv">0</strong></div>
+                <div class="kpi-card"><span>Total Revenue</span><strong id="kpiTotalRevenue">₹0</strong></div>
+                <div class="kpi-card"><span>Outstanding</span><strong id="kpiOutstanding">₹0</strong></div>
+                <div class="kpi-card"><span>Monthly Expenses</span><strong id="kpiMonthlyExp">₹0</strong></div>
+                <div class="kpi-card"><span>Payroll Expense</span><strong id="kpiPayrollExp">₹0</strong></div>
+                <div class="kpi-card"><span>Net Financial Summary</span><strong id="kpiNetSummary">₹0</strong></div>
             </div>
 
             <div class="charts-grid-2">
                 <div class="panel-card" style="margin-bottom:0;">
-                    <div class="panel-head"><h3>Operational Overview (Live DB Counts)</h3></div>
+                    <div class="panel-head"><h3>Monthly Revenue &amp; Growth (Live DB)</h3></div>
                     <div class="chart-canvas-wrap"><canvas id="chartAdminOps"></canvas></div>
                 </div>
                 <div class="panel-card" style="margin-bottom:0;">
-                    <div class="panel-head"><h3>Fleet &amp; Service Mix</h3></div>
+                    <div class="panel-head"><h3>Complaints, Services &amp; AMC Mix</h3></div>
                     <div class="chart-canvas-wrap"><canvas id="chartAdminMix"></canvas></div>
+                </div>
+                <div class="panel-card" style="margin-bottom:0;">
+                    <div class="panel-head"><h3>Customer &amp; Installation Growth (6 Months)</h3></div>
+                    <div class="chart-canvas-wrap"><canvas id="chartAdminGrowth"></canvas></div>
+                </div>
+                <div class="panel-card" style="margin-bottom:0;">
+                    <div class="panel-head"><h3>Department Workforce Distribution</h3></div>
+                    <div class="chart-canvas-wrap"><canvas id="chartAdminDepts"></canvas></div>
                 </div>
             </div>
 
-            <div class="panel-card" style="margin-top:22px;">
+            <div class="panel-card" style="margin-top:18px;">
                 <div class="panel-head">
-                    <h3>Recent Complaints</h3>
-                    <button class="btn-lavish btn-outline btn-sm" onclick="AdminApp.switchSection('complaints')">Manage All</button>
+                    <h3>Recent Complaints &amp; Service Alerts</h3>
+                    <button class="btn-lavish btn-outline btn-sm" onclick="AdminApp.switchSection('complaints')">Open Complaints</button>
                 </div>
                 <div class="table-scroll">
                     <table class="lavish-table">
                         <thead><tr><th>Ref</th><th>Customer</th><th>Title</th><th>Priority</th><th>Status</th></tr></thead>
-                        <tbody id="overviewComplaintsBody"><tr><td colspan="5"><div class="skeleton-line"></div></td></tr></tbody>
+                        <tbody id="overviewComplaintsBody"></tbody>
                     </table>
                 </div>
             </div>
         </section>
 
-        <!-- 2. CUSTOMERS -->
+        <!-- EMPLOYEES -->
+        <section id="sec-employees" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head">
+                    <h3>Employee Onboarding (Personal · Employment · Salary · Permissions)</h3>
+                    <span class="status-pill">Auto ID: LAV-EMP-XXXX &middot; Password Setup Link Sent (Never Plaintext)</span>
+                </div>
+                <form id="createEmployeeForm">
+                    <h4 style="margin:6px 0 10px;font-size:0.84rem;color:var(--d-copper);">1. Personal Information</h4>
+                    <div class="form-grid-4">
+                        <input type="text" id="empName" class="form-control" placeholder="Full Name *" required>
+                        <input type="email" id="empEmail" class="form-control" placeholder="Work Email *" required>
+                        <input type="text" id="empPhone" class="form-control" placeholder="Mobile Number">
+                        <input type="text" id="empAltPhone" class="form-control" placeholder="Alternate Mobile">
+                        <input type="date" id="empDob" class="form-control" title="Date of Birth">
+                        <select id="empGender" class="form-control">
+                            <option value="">Gender (Optional)</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Non-Binary">Non-Binary</option>
+                        </select>
+                        <input type="text" id="empCity" class="form-control" placeholder="City">
+                        <input type="text" id="empState" class="form-control" placeholder="State">
+                        <input type="text" id="empPincode" class="form-control" placeholder="PIN Code">
+                        <input type="text" id="empAddress" class="form-control" placeholder="Residential Address" style="grid-column:span 2;">
+                        <input type="text" id="empEmergencyName" class="form-control" placeholder="Emergency Contact Name">
+                        <input type="text" id="empEmergencyPhone" class="form-control" placeholder="Emergency Contact Phone">
+                        <input type="text" id="empBloodGroup" class="form-control" placeholder="Blood Group (Voluntary)">
+                    </div>
+
+                    <h4 style="margin:18px 0 10px;font-size:0.84rem;color:var(--d-copper);">2. Employment Information</h4>
+                    <div class="form-grid-4">
+                        <select id="empDept" class="form-control">
+                            <option value="Field Engineering">Field Engineering</option>
+                            <option value="Maintenance &amp; Service">Maintenance &amp; Service</option>
+                            <option value="Human Resources">Human Resources</option>
+                            <option value="Operations">Operations</option>
+                            <option value="Sales &amp; Estimations">Sales &amp; Estimations</option>
+                            <option value="Accounts &amp; Finance">Accounts &amp; Finance</option>
+                            <option value="Customer Support">Customer Support</option>
+                            <option value="Warehouse &amp; Inventory">Warehouse &amp; Inventory</option>
+                        </select>
+                        <select id="empDesig" class="form-control">
+                            <option value="Service Engineer">Service Engineer</option>
+                            <option value="Installation Engineer">Installation Engineer</option>
+                            <option value="Maintenance Technician">Maintenance Technician</option>
+                            <option value="Electrical Engineer">Electrical Engineer</option>
+                            <option value="Mechanical Engineer">Mechanical Engineer</option>
+                            <option value="HR Manager">HR Manager</option>
+                            <option value="Operations Manager">Operations Manager</option>
+                            <option value="Sales Executive">Sales Executive</option>
+                            <option value="Accounts Manager">Accounts Manager</option>
+                            <option value="Supervisor">Supervisor</option>
+                            <option value="Customer Support Executive">Customer Support Executive</option>
+                            <option value="Warehouse Manager">Warehouse Manager</option>
+                        </select>
+                        <select id="empRole" class="form-control">
+                            <option value="Employee">Employee</option>
+                            <option value="Administrator">Administrator</option>
+                            <option value="Super Administrator">Super Administrator</option>
+                        </select>
+                        <select id="empType" class="form-control">
+                            <option value="Full-Time">Full-Time</option>
+                            <option value="Contract">Contract</option>
+                            <option value="Probation">Probation</option>
+                        </select>
+                        <input type="date" id="empJoinDate" class="form-control" title="Joining Date">
+                        <select id="empManagerSelect" class="form-control"><option value="">Reporting Manager (Optional)</option></select>
+                        <select id="empShiftSelect" class="form-control"><option value="">Assigned Shift</option></select>
+                        <select id="empLocSelect" class="form-control"><option value="">Assigned Work Location</option></select>
+                        <input type="text" id="empSkills" class="form-control" placeholder="Skills (comma-separated, e.g. VVVF, MRL)">
+                        <input type="number" id="empExperience" class="form-control" placeholder="Experience (Years)" step="0.5" min="0">
+                    </div>
+
+                    <h4 style="margin:18px 0 10px;font-size:0.84rem;color:var(--d-copper);">3. Salary &amp; Payment Configuration</h4>
+                    <div class="form-grid-4">
+                        <input type="number" id="empSalary" class="form-control" placeholder="Basic Salary (INR)" min="0">
+                        <input type="number" id="empHra" class="form-control" placeholder="HRA (INR)" min="0">
+                        <input type="number" id="empTravelAll" class="form-control" placeholder="Travel Allowance (INR)" min="0">
+                        <input type="number" id="empOtRate" class="form-control" placeholder="Overtime Rate / Hr (INR)" min="0">
+                    </div>
+
+                    <div style="margin-top:16px;display:flex;gap:12px;align-items:center;">
+                        <button type="submit" class="btn-lavish btn-lime"><i class="fa-solid fa-user-plus"></i> Provision Account &amp; Send Invite</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="panel-card">
+                <div class="panel-head"><h3>Staff Directory &amp; Lifecycle Management</h3></div>
+                <div class="table-toolbar">
+                    <input type="search" id="empSearch" class="form-control table-search" placeholder="Search staff name, code, designation...">
+                    <select id="empStatusFilter" class="form-control" style="width:auto;">
+                        <option value="">All Status</option>
+                        <option value="Active">Active</option>
+                        <option value="On Leave">On Leave</option>
+                        <option value="Suspended">Suspended</option>
+                        <option value="Archived">Archived</option>
+                    </select>
+                </div>
+                <div class="table-scroll">
+                    <table class="lavish-table" id="employeesTable">
+                        <thead><tr><th>Code</th><th>Name</th><th>Department</th><th>Designation</th><th>Status</th><th>Actions</th></tr></thead>
+                        <tbody id="employeesTableBody"></tbody>
+                    </table>
+                </div>
+                <div class="pagination-bar" id="empPager"></div>
+            </div>
+        </section>
+
+        <!-- DEPARTMENTS & DESIGNATIONS -->
+        <section id="sec-departments" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head"><h3>Departments &amp; Branches</h3></div>
+                <form id="createDeptForm" class="form-grid-3" style="margin-bottom:16px;">
+                    <input type="text" id="deptNameInput" class="form-control" placeholder="Department Name *" required>
+                    <input type="text" id="deptCodeInput" class="form-control" placeholder="Code (e.g. ENG)">
+                    <button type="submit" class="btn-lavish btn-lime">Add Department</button>
+                </form>
+                <div class="table-scroll"><table class="lavish-table"><thead><tr><th>Name</th><th>Code</th><th>Staff Count</th></tr></thead><tbody id="deptsTableBody"></tbody></table></div>
+            </div>
+        </section>
+
+        <section id="sec-designations" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head"><h3>Designations</h3></div>
+                <form id="createDesigForm" class="form-grid-3" style="margin-bottom:16px;">
+                    <input type="text" id="desigTitleInput" class="form-control" placeholder="Designation Title *" required>
+                    <input type="number" id="desigRankInput" class="form-control" placeholder="Rank Level (1-5)" value="2" min="1">
+                    <button type="submit" class="btn-lavish btn-lime">Add Designation</button>
+                </form>
+                <div class="table-scroll"><table class="lavish-table"><thead><tr><th>Title</th><th>Rank</th><th>Status</th></tr></thead><tbody id="desigsTableBody"></tbody></table></div>
+            </div>
+        </section>
+
+        <!-- ATTENDANCE MONITORING & CORRECTIONS -->
+        <section id="sec-attendance" class="dash-section">
+            <div class="kpi-grid-6">
+                <div class="kpi-card"><span>Total Staff</span><strong id="attSumTotal">0</strong></div>
+                <div class="kpi-card"><span>Present</span><strong id="attSumPresent">0</strong></div>
+                <div class="kpi-card"><span>Absent</span><strong id="attSumAbsent">0</strong></div>
+                <div class="kpi-card"><span>Late Arrivals</span><strong id="attSumLate">0</strong></div>
+                <div class="kpi-card"><span>Working Now</span><strong id="attSumWorking">0</strong></div>
+                <div class="kpi-card"><span>Pending Approvals</span><strong id="attSumApprovals">0</strong></div>
+            </div>
+
+            <div class="panel-card">
+                <div class="panel-head">
+                    <h3>Add Manual Authorized Attendance</h3>
+                </div>
+                <form id="manualAttForm" class="form-grid-4">
+                    <select id="manAttEmp" class="form-control" required><option value="">Select Employee *</option></select>
+                    <input type="date" id="manAttDate" class="form-control" required>
+                    <select id="manAttStatus" class="form-control">
+                        <option value="Present">Present</option>
+                        <option value="Late">Late</option>
+                        <option value="Half Day">Half Day</option>
+                        <option value="Field Duty">Field Duty</option>
+                        <option value="Work From Home">Work From Home</option>
+                        <option value="On Leave">On Leave</option>
+                        <option value="Absent">Absent</option>
+                    </select>
+                    <input type="number" id="manAttHours" class="form-control" placeholder="Hours (e.g. 8)" step="0.5" min="0">
+                    <input type="text" id="manAttReason" class="form-control" placeholder="Audit Reason *" required style="grid-column:span 3;">
+                    <button type="submit" class="btn-lavish btn-lime">Record Attendance</button>
+                </form>
+            </div>
+
+            <div class="panel-card">
+                <div class="panel-head">
+                    <h3>Real-Time Attendance Monitoring</h3>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <input type="date" id="attFilterDate" class="form-control" style="width:auto;">
+                        <button type="button" class="btn-lavish btn-outline btn-sm" id="btnRefreshLiveAtt"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                    </div>
+                </div>
+                <div class="table-toolbar">
+                    <input type="search" id="attSearchInput" class="form-control table-search" placeholder="Search employee, ID, status...">
+                    <select id="attStatusFilter" class="form-control" style="width:auto;">
+                        <option value="">All Status</option>
+                        <option value="Present">Present</option>
+                        <option value="Late">Late</option>
+                        <option value="Field Duty">Field Duty</option>
+                        <option value="On Leave">On Leave</option>
+                        <option value="Half Day">Half Day</option>
+                        <option value="Absent">Absent</option>
+                    </select>
+                </div>
+                <div class="table-scroll">
+                    <table class="lavish-table" id="attendanceTable">
+                        <thead><tr><th>Date</th><th>Employee</th><th>Location &amp; GPS</th><th>Check In</th><th>Check Out</th><th>Net / OT</th><th>Status</th><th>Approval</th><th>Actions</th></tr></thead>
+                        <tbody id="attendanceTableBody"></tbody>
+                    </table>
+                </div>
+                <div class="pagination-bar" id="attPager"></div>
+            </div>
+
+            <div class="panel-card">
+                <div class="panel-head"><h3>Pending Attendance Correction Requests</h3></div>
+                <div class="table-scroll">
+                    <table class="lavish-table">
+                        <thead><tr><th>Date</th><th>Employee</th><th>Reason</th><th>Status</th><th>Decision</th></tr></thead>
+                        <tbody id="attCorrectionsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- LIVE FIELD STAFF -->
+        <section id="sec-live-staff" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head"><h3>Live Checked-In Technicians &amp; Field Engineers</h3></div>
+                <div class="table-scroll">
+                    <table class="lavish-table">
+                        <thead><tr><th>Code</th><th>Technician</th><th>Status</th><th>Location</th><th>Distance / Geofence</th><th>Check-In (IST)</th></tr></thead>
+                        <tbody id="liveFieldStaffBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SHIFTS & WORK LOCATIONS -->
+        <section id="sec-shifts" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head"><h3>Configure Shifts</h3></div>
+                <form id="createShiftForm" class="form-grid-4">
+                    <input type="text" id="shName" class="form-control" placeholder="Shift Name *" required>
+                    <select id="shType" class="form-control">
+                        <option value="Standard">Standard</option>
+                        <option value="Field Technician">Field Technician</option>
+                        <option value="Night">Night</option>
+                        <option value="Flexible">Flexible</option>
+                    </select>
+                    <input type="time" id="shStart" class="form-control" value="09:00" required>
+                    <input type="time" id="shEnd" class="form-control" value="18:00" required>
+                    <input type="number" id="shGrace" class="form-control" placeholder="Grace Min" value="15">
+                    <input type="number" id="shBreak" class="form-control" placeholder="Break Min" value="60">
+                    <input type="number" id="shFullHrs" class="form-control" placeholder="Full Day Hrs" value="8" step="0.5">
+                    <button type="submit" class="btn-lavish btn-lime">Save Shift</button>
+                </form>
+                <div class="table-scroll" style="margin-top:14px;"><table class="lavish-table"><thead><tr><th>Shift</th><th>Type</th><th>Timing</th><th>Grace / Break</th><th>Min Full Day</th></tr></thead><tbody id="shiftsTableBody"></tbody></table></div>
+            </div>
+
+            <div class="panel-card">
+                <div class="panel-head"><h3>Authorized Geofence Work Locations</h3></div>
+                <form id="createLocationForm" class="form-grid-4">
+                    <input type="text" id="wlName" class="form-control" placeholder="Location Name *" required>
+                    <select id="wlType" class="form-control">
+                        <option value="Head Office">Head Office</option>
+                        <option value="Branch Office">Branch Office</option>
+                        <option value="Customer Installation Site">Customer Installation Site</option>
+                        <option value="Maintenance Location">Maintenance Location</option>
+                        <option value="Emergency Service Location">Emergency Service Location</option>
+                        <option value="Approved Remote">Approved Remote</option>
+                    </select>
+                    <input type="number" id="wlLat" class="form-control" placeholder="Latitude *" step="any" required>
+                    <input type="number" id="wlLng" class="form-control" placeholder="Longitude *" step="any" required>
+                    <input type="number" id="wlRadius" class="form-control" placeholder="Allowed Radius (m)" value="250" min="50">
+                    <input type="text" id="wlAddr" class="form-control" placeholder="Address" style="grid-column:span 2;">
+                    <button type="submit" class="btn-lavish btn-lime">Add Location</button>
+                </form>
+                <div class="table-scroll" style="margin-top:14px;"><table class="lavish-table"><thead><tr><th>Name</th><th>Type</th><th>Coordinates</th><th>Radius (m)</th></tr></thead><tbody id="workLocationsBody"></tbody></table></div>
+            </div>
+        </section>
+
+        <!-- LEAVE & HOLIDAYS -->
+        <section id="sec-leave" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head"><h3>Leave Applications Queue</h3></div>
+                <div class="table-scroll">
+                    <table class="lavish-table">
+                        <thead><tr><th>Employee</th><th>Type</th><th>Period</th><th>Days</th><th>Reason</th><th>Status</th><th>Decision</th></tr></thead>
+                        <tbody id="adminLeavesBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="sec-holidays" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head"><h3>Company Holiday Calendar</h3></div>
+                <form id="createHolidayForm" class="form-grid-4" style="margin-bottom:16px;">
+                    <input type="date" id="holDate" class="form-control" required>
+                    <input type="text" id="holTitle" class="form-control" placeholder="Holiday Name *" required>
+                    <select id="holType" class="form-control"><option value="Public">Public Holiday</option><option value="Company">Company Holiday</option><option value="Optional">Optional</option></select>
+                    <button type="submit" class="btn-lavish btn-lime">Add Holiday</button>
+                </form>
+                <div class="table-scroll"><table class="lavish-table"><thead><tr><th>Date</th><th>Holiday</th><th>Type</th><th>Action</th></tr></thead><tbody id="holidaysBody"></tbody></table></div>
+            </div>
+        </section>
+
+        <!-- PAYROLL & PERFORMANCE & EMP DOCS -->
+        <section id="sec-payroll" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head">
+                    <h3>Monthly Payroll Processing (Policy-Driven Calculation)</h3>
+                    <form id="generatePayrollForm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                        <select id="payMonth" class="form-control" style="width:auto;"></select>
+                        <input type="number" id="payYear" class="form-control" style="width:100px;" min="2024">
+                        <button type="submit" class="btn-lavish btn-lime btn-sm">Generate Monthly Draft</button>
+                    </form>
+                </div>
+                <div class="table-scroll">
+                    <table class="lavish-table">
+                        <thead><tr><th>Period</th><th>Employee</th><th>Present / Unpaid</th><th>OT Hrs</th><th>Gross</th><th>Deductions</th><th>Net Pay</th><th>Status</th><th>Workflow</th></tr></thead>
+                        <tbody id="adminPayrollBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="sec-performance" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head"><h3>Record Employee Performance Review</h3></div>
+                <form id="perfReviewForm" class="form-grid-4">
+                    <select id="perfEmpSelect" class="form-control" required><option value="">Select Employee *</option></select>
+                    <input type="text" id="perfPeriod" class="form-control" placeholder="Period (e.g. Q4 2026) *" required>
+                    <input type="number" id="perfTasks" class="form-control" placeholder="Tasks Completed" min="0">
+                    <input type="number" id="perfRating" class="form-control" placeholder="Rating (1-5)" step="0.1" min="1" max="5" value="4.8">
+                    <input type="text" id="perfRemarks" class="form-control" placeholder="Reviewer Remarks" style="grid-column:span 3;">
+                    <button type="submit" class="btn-lavish btn-lime">Save Review</button>
+                </form>
+            </div>
+            <div class="panel-card">
+                <div class="panel-head"><h3>Employee Output Leaderboard</h3></div>
+                <div class="table-scroll"><table class="lavish-table"><thead><tr><th>Code</th><th>Name</th><th>Department</th><th>Rating</th><th>Completed Services</th><th>Resolved Complaints</th></tr></thead><tbody id="perfLeaderboardBody"></tbody></table></div>
+            </div>
+        </section>
+
+        <section id="sec-emp-docs" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head"><h3>Private Employee Document Vault</h3></div>
+                <p style="color:var(--d-muted);font-size:0.86rem;margin-bottom:12px;">Select an employee from Workforce &rarr; Employees ("Details") or inspect compliance files uploaded by technicians below.</p>
+                <div id="empDocsVaultList"></div>
+            </div>
+        </section>
+
+        <!-- CUSTOMERS, ENQUIRIES, QUOTATIONS, DOCS, FEEDBACK -->
         <section id="sec-customers" class="dash-section">
             <div class="panel-card">
-                <div class="panel-head"><h3>Create Customer Account</h3></div>
+                <div class="panel-head"><h3>Create Customer Account (Auto ID: LAV-CUST-XXXX)</h3></div>
                 <form id="createCustomerForm" class="form-grid-3">
                     <input type="text" id="custName" class="form-control" placeholder="Full Name *" required>
                     <input type="email" id="custEmail" class="form-control" placeholder="Email *" required>
@@ -129,174 +578,157 @@
                         <option value="">All AMC Plans</option>
                         <option value="Active">Active</option>
                         <option value="None">None</option>
-                        <option value="Standard">Standard</option>
-                        <option value="Comprehensive">Comprehensive</option>
                     </select>
                 </div>
                 <div class="table-scroll">
                     <table class="lavish-table" id="customersTable">
                         <thead><tr><th>Code</th><th>Name</th><th>Building</th><th>Email / Phone</th><th>AMC</th><th>Actions</th></tr></thead>
-                        <tbody id="customersTableBody"><tr><td colspan="6"><div class="skeleton-line"></div></td></tr></tbody>
+                        <tbody id="customersTableBody"></tbody>
                     </table>
                 </div>
                 <div class="pagination-bar" id="custPager"></div>
             </div>
         </section>
 
-        <!-- 3. EMPLOYEES -->
-        <section id="sec-employees" class="dash-section">
+        <section id="sec-enquiries" class="dash-section">
             <div class="panel-card">
-                <div class="panel-head"><h3>Provision Employee or Administrator</h3></div>
-                <form id="createEmployeeForm" class="form-grid-3">
-                    <input type="text" id="empName" class="form-control" placeholder="Full Name *" required>
-                    <input type="email" id="empEmail" class="form-control" placeholder="Email *" required>
-                    <input type="text" id="empPhone" class="form-control" placeholder="Phone">
-                    <input type="password" id="empPass" class="form-control" placeholder="Password *" minlength="6" required>
-                    <input type="text" id="empDept" class="form-control" placeholder="Department" value="Field Engineering">
-                    <input type="text" id="empDesig" class="form-control" placeholder="Designation" value="Elevator Engineer">
-                    <select id="empRole" class="form-control">
-                        <option value="Employee">Employee</option>
-                        <option value="Administrator">Administrator</option>
-                    </select>
-                    <input type="number" id="empSalary" class="form-control" placeholder="Monthly Salary (INR)">
-                    <button type="submit" class="btn-lavish btn-lime">Create Staff Account</button>
-                </form>
-            </div>
-            <div class="panel-card">
-                <div class="panel-head"><h3>Staff Directory</h3></div>
-                <div class="table-toolbar">
-                    <input type="search" id="empSearch" class="form-control table-search" placeholder="Search staff name or code...">
-                    <select id="empStatusFilter" class="form-control" style="width:auto;">
-                        <option value="">All Status</option>
-                        <option value="Active">Active</option>
-                        <option value="On Leave">On Leave</option>
-                    </select>
-                </div>
-                <div class="table-scroll">
-                    <table class="lavish-table" id="employeesTable">
-                        <thead><tr><th>Code</th><th>Name</th><th>Department</th><th>Designation</th><th>Status</th><th>Actions</th></tr></thead>
-                        <tbody id="employeesTableBody"><tr><td colspan="6"><div class="skeleton-line"></div></td></tr></tbody>
-                    </table>
-                </div>
-                <div class="pagination-bar" id="empPager"></div>
+                <div class="panel-head"><h3>Customer Enquiries</h3></div>
+                <div class="table-scroll"><table class="lavish-table"><thead><tr><th>Name</th><th>Contact</th><th>Building / Floors</th><th>Lift Category</th><th>Status</th><th>Action</th></tr></thead><tbody id="enquiriesBody"></tbody></table></div>
             </div>
         </section>
 
-        <!-- 4. LIFTS -->
-        <section id="sec-lifts" class="dash-section">
-            <div class="panel-card">
-                <div class="panel-head"><h3>Register Installed Lift</h3></div>
-                <form id="createLiftForm" class="form-grid-3">
-                    <select id="liftCustomerSelect" class="form-control" required><option value="">Select Customer *</option></select>
-                    <select id="liftModelSelect" class="form-control"><option value="">Select Model</option></select>
-                    <select id="liftEmpSelect" class="form-control"><option value="">Assign Engineer</option></select>
-                    <input type="text" id="liftName" class="form-control" placeholder="Lift Name (e.g. Tower A Lift 1) *" required>
-                    <input type="text" id="liftLocation" class="form-control" placeholder="Building / Location">
-                    <input type="number" id="liftFloors" class="form-control" placeholder="Floors" value="6" min="2">
-                    <input type="date" id="liftInstallDate" class="form-control" title="Installation Date">
-                    <input type="date" id="liftWarrantyDate" class="form-control" title="Warranty Expiry">
-                    <button type="submit" class="btn-lavish btn-lime">Add Lift</button>
-                </form>
-            </div>
-            <div class="panel-card">
-                <div class="panel-head"><h3>Installed Lifts</h3></div>
-                <div class="table-toolbar">
-                    <input type="search" id="liftSearch" class="form-control table-search" placeholder="Search lifts or customers...">
-                    <select id="liftStatusFilter" class="form-control" style="width:auto;">
-                        <option value="">All Status</option>
-                        <option value="Active">Active</option>
-                        <option value="Under Maintenance">Under Maintenance</option>
-                        <option value="Fault Reported">Fault Reported</option>
-                    </select>
-                </div>
-                <div class="table-scroll">
-                    <table class="lavish-table" id="liftsTable">
-                        <thead><tr><th>Lift Name</th><th>Model</th><th>Customer</th><th>Floors</th><th>Technician</th><th>Status</th><th>Actions</th></tr></thead>
-                        <tbody id="liftsTableBody"><tr><td colspan="7"><div class="skeleton-line"></div></td></tr></tbody>
-                    </table>
-                </div>
-                <div class="pagination-bar" id="liftPager"></div>
-            </div>
-        </section>
-
-        <!-- 5. ELEVATOR MODELS -->
-        <section id="sec-models" class="dash-section">
-            <div class="panel-card">
-                <div class="panel-head"><h3>Elevator Model Catalogue &amp; Pricing Configuration</h3></div>
-                <div class="table-scroll">
-                    <table class="lavish-table" id="modelsTable">
-                        <thead><tr><th>Model Name</th><th>Category</th><th>Capacity</th><th>Speed</th><th>Base Price (INR)</th><th>Status</th><th>Save</th></tr></thead>
-                        <tbody id="modelsTableBody"><tr><td colspan="7"><div class="skeleton-line"></div></td></tr></tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-        <!-- 6. QUOTATIONS -->
         <section id="sec-quotations" class="dash-section">
             <div class="panel-card">
                 <div class="panel-head"><h3>Quotation Requests</h3></div>
                 <div class="table-toolbar">
                     <input type="search" id="quoteSearch" class="form-control table-search" placeholder="Search quotations...">
                     <select id="quoteStatusFilter" class="form-control" style="width:auto;">
-                        <option value="">All Status</option>
-                        <option value="Pending">Pending</option>
-                        <option value="Under Review">Under Review</option>
-                        <option value="Quoted">Quoted</option>
-                        <option value="Approved">Approved</option>
-                        <option value="Rejected">Rejected</option>
-                        <option value="Converted">Converted</option>
+                        <option value="">All Status</option><option value="Pending">Pending</option><option value="Quoted">Quoted</option><option value="Approved">Approved</option><option value="Converted">Converted</option>
                     </select>
                 </div>
                 <div class="table-scroll">
                     <table class="lavish-table" id="quotationsTable">
                         <thead><tr><th>Ref</th><th>Requester</th><th>Model</th><th>Requirements</th><th>Quoted INR</th><th>Status</th><th>Action</th></tr></thead>
-                        <tbody id="quotationsTableBody"><tr><td colspan="7"><div class="skeleton-line"></div></td></tr></tbody>
+                        <tbody id="quotationsTableBody"></tbody>
                     </table>
                 </div>
                 <div class="pagination-bar" id="quotePager"></div>
             </div>
         </section>
 
-        <!-- 7. COMPLAINTS -->
+        <section id="sec-cust-docs" class="dash-section">
+            <div class="panel-card"><div class="panel-head"><h3>Customer &amp; Compliance Documents</h3></div><div id="custDocsVaultList"></div></div>
+        </section>
+
+        <section id="sec-feedback" class="dash-section">
+            <div class="panel-card"><div class="panel-head"><h3>Customer Feedback &amp; Service Ratings</h3></div><div class="table-scroll"><table class="lavish-table"><thead><tr><th>Customer</th><th>Rating</th><th>Comments</th><th>Date</th></tr></thead><tbody id="feedbackBody"></tbody></table></div></div>
+        </section>
+
+        <!-- ELEVATORS, INSTALLATIONS, WARRANTY, DOCS -->
+        <section id="sec-models" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head"><h3>Elevator Models Catalogue</h3></div>
+                <div class="table-scroll"><table class="lavish-table" id="modelsTable"><thead><tr><th>Model Name</th><th>Category</th><th>Capacity</th><th>Speed</th><th>Base Price (INR)</th><th>Status</th><th>Save</th></tr></thead><tbody id="modelsTableBody"></tbody></table></div>
+            </div>
+        </section>
+
+        <section id="sec-lifts" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head"><h3>Register Installed Elevator (Auto ID: LAV-LIFT-XXXX)</h3></div>
+                <form id="createLiftForm" class="form-grid-3">
+                    <select id="liftCustomerSelect" class="form-control" required><option value="">Select Customer *</option></select>
+                    <select id="liftModelSelect" class="form-control"><option value="">Select Model</option></select>
+                    <select id="liftEmpSelect" class="form-control"><option value="">Assign Engineer</option></select>
+                    <input type="text" id="liftName" class="form-control" placeholder="Lift Name *" required>
+                    <input type="text" id="liftLocation" class="form-control" placeholder="Building / Location">
+                    <input type="number" id="liftFloors" class="form-control" placeholder="Floors" value="6" min="2">
+                    <input type="date" id="liftInstallDate" class="form-control">
+                    <input type="date" id="liftWarrantyDate" class="form-control">
+                    <button type="submit" class="btn-lavish btn-lime">Register Elevator</button>
+                </form>
+            </div>
+            <div class="panel-card">
+                <div class="panel-head"><h3>Registered Elevators</h3></div>
+                <div class="table-toolbar">
+                    <input type="search" id="liftSearch" class="form-control table-search" placeholder="Search lifts...">
+                    <select id="liftStatusFilter" class="form-control" style="width:auto;"><option value="">All Status</option><option value="Active">Active</option><option value="Installing">Installing</option><option value="Under Maintenance">Under Maintenance</option><option value="Fault Reported">Fault Reported</option></select>
+                </div>
+                <div class="table-scroll"><table class="lavish-table" id="liftsTable"><thead><tr><th>Lift Name</th><th>Model</th><th>Customer</th><th>Floors</th><th>Engineer</th><th>Status</th><th>Actions</th></tr></thead><tbody id="liftsTableBody"></tbody></table></div>
+                <div class="pagination-bar" id="liftPager"></div>
+            </div>
+        </section>
+
+        <section id="sec-custom-configs" class="dash-section">
+            <div class="panel-card"><div class="panel-head"><h3>Customer 3D Cabin Customizations</h3></div><div class="table-scroll"><table class="lavish-table"><thead><tr><th>Model</th><th>Requester</th><th>Configuration</th><th>Est. Price</th><th>Status</th></tr></thead><tbody id="customConfigsBody"></tbody></table></div></div>
+        </section>
+
+        <section id="sec-installations" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head"><h3>Initialize Elevator Installation Project</h3></div>
+                <form id="createInstallForm" class="form-grid-4">
+                    <select id="instLiftSelect" class="form-control" required><option value="">Select Lift *</option></select>
+                    <select id="instCustomerSelect" class="form-control" required><option value="">Select Customer *</option></select>
+                    <select id="instLeadSelect" class="form-control"><option value="">Lead Engineer</option></select>
+                    <input type="date" id="instHandoverDate" class="form-control" title="Target Handover Date">
+                    <input type="text" id="instNotes" class="form-control" placeholder="Initial Project Notes" style="grid-column:span 3;">
+                    <button type="submit" class="btn-lavish btn-lime">Start 14-Stage Installation</button>
+                </form>
+            </div>
+            <div class="panel-card"><div class="panel-head"><h3>Active Installation Projects</h3></div><div id="installationsListBox"></div></div>
+        </section>
+
+        <section id="sec-install-progress" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head"><h3>14-Stage Installation Timeline &amp; Safety Certification Control</h3></div>
+                <p class="banner-advisory"><i class="fa-solid fa-shield-halved"></i> Policy Guard: Stage 12 (Authorized Safety Inspection) &amp; certification strictly require an uploaded inspection certificate URL.</p>
+                <div id="installProgressControlBox"></div>
+            </div>
+        </section>
+
+        <section id="sec-warranty" class="dash-section">
+            <div class="panel-card"><div class="panel-head"><h3>Elevator Warranty &amp; Safety Certification Ledger</h3></div><div class="table-scroll"><table class="lavish-table"><thead><tr><th>Code</th><th>Elevator</th><th>Customer</th><th>Installed</th><th>Warranty Expiry</th><th>Safety Certified</th></tr></thead><tbody id="warrantyBody"></tbody></table></div></div>
+        </section>
+
+        <section id="sec-lift-docs" class="dash-section">
+            <div class="panel-card"><div class="panel-head"><h3>Elevator &amp; Inspection Documents</h3></div><div id="liftDocsBox"></div></div>
+        </section>
+
+        <!-- SERVICE MANAGEMENT -->
         <section id="sec-complaints" class="dash-section">
             <div class="panel-card">
-                <div class="panel-head"><h3>Complaint Management</h3></div>
+                <div class="panel-head">
+                    <h3>Complaint Management (10-Stage Workflow)</h3>
+                    <button type="button" class="btn-lavish btn-outline btn-sm" id="btnShowTechRec"><i class="fa-solid fa-user-check"></i> Recommend Available Technicians</button>
+                </div>
+                <div id="techRecommendBanner" style="display:none;margin-bottom:12px;"></div>
                 <div class="table-toolbar">
                     <input type="search" id="cmpSearch" class="form-control table-search" placeholder="Search complaints...">
-                    <select id="cmpStatusFilter" class="form-control" style="width:auto;">
-                        <option value="">All Status</option>
-                        <option value="Pending">Pending</option>
-                        <option value="Assigned">Assigned</option>
-                        <option value="In Progress">In Progress</option>
-                        <option value="Resolved">Resolved</option>
-                        <option value="Closed">Closed</option>
-                    </select>
+                    <select id="cmpStatusFilter" class="form-control" style="width:auto;"><option value="">All Status</option><option value="Registered">Registered</option><option value="Pending">Pending</option><option value="Assigned">Assigned</option><option value="Work In Progress">Work In Progress</option><option value="Resolved">Resolved</option><option value="Closed">Closed</option></select>
                 </div>
                 <div class="table-scroll">
                     <table class="lavish-table" id="complaintsTable">
                         <thead><tr><th>Ref</th><th>Customer</th><th>Title</th><th>Priority</th><th>Assign Technician</th><th>Status</th><th>Save</th></tr></thead>
-                        <tbody id="complaintsTableBody"><tr><td colspan="7"><div class="skeleton-line"></div></td></tr></tbody>
+                        <tbody id="complaintsTableBody"></tbody>
                     </table>
                 </div>
                 <div class="pagination-bar" id="cmpPager"></div>
             </div>
         </section>
 
-        <!-- 8. SERVICES -->
+        <section id="sec-emergency" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head"><h3>Priority Emergency Tickets</h3></div>
+                <div class="table-scroll"><table class="lavish-table"><thead><tr><th>Ref</th><th>Customer</th><th>Issue</th><th>Assigned Tech</th><th>Status</th><th>Created</th></tr></thead><tbody id="emergencyBody"></tbody></table></div>
+            </div>
+        </section>
+
         <section id="sec-services" class="dash-section">
             <div class="panel-card">
-                <div class="panel-head"><h3>Schedule New Service</h3></div>
+                <div class="panel-head"><h3>Schedule New Service Assignment</h3></div>
                 <form id="createServiceForm" class="form-grid-3">
                     <select id="srvCustSelect" class="form-control"><option value="">Select Customer</option></select>
                     <select id="srvEmpSelect" class="form-control"><option value="">Assign Technician</option></select>
-                    <select id="srvTypeSelect" class="form-control">
-                        <option value="Annual Maintenance">Annual Maintenance</option>
-                        <option value="New Installation">New Installation</option>
-                        <option value="Elevator Modernization">Elevator Modernization</option>
-                        <option value="Elevator Inspection">Elevator Inspection</option>
-                        <option value="Elevator Repair">Elevator Repair</option>
-                    </select>
+                    <select id="srvTypeSelect" class="form-control"><option value="Annual Maintenance">Annual Maintenance</option><option value="New Installation">New Installation</option><option value="Elevator Modernization">Elevator Modernization</option><option value="Elevator Inspection">Elevator Inspection</option><option value="Elevator Repair">Elevator Repair</option></select>
                     <input type="datetime-local" id="srvScheduleDate" class="form-control">
                     <input type="text" id="srvNotesInput" class="form-control" placeholder="Service Notes">
                     <button type="submit" class="btn-lavish btn-lime">Schedule Service</button>
@@ -305,189 +737,321 @@
             <div class="panel-card">
                 <div class="panel-head"><h3>Service Requests &amp; Assignments</h3></div>
                 <div class="table-toolbar">
-                    <input type="search" id="srvSearch" class="form-control table-search" placeholder="Search service requests...">
-                    <select id="srvStatusFilter" class="form-control" style="width:auto;">
-                        <option value="">All Status</option>
-                        <option value="Requested">Requested</option>
-                        <option value="Scheduled">Scheduled</option>
-                        <option value="In Progress">In Progress</option>
-                        <option value="Completed">Completed</option>
-                        <option value="Cancelled">Cancelled</option>
-                    </select>
+                    <input type="search" id="srvSearch" class="form-control table-search" placeholder="Search services...">
+                    <select id="srvStatusFilter" class="form-control" style="width:auto;"><option value="">All Status</option><option value="Requested">Requested</option><option value="Scheduled">Scheduled</option><option value="In Progress">In Progress</option><option value="Completed">Completed</option></select>
                 </div>
-                <div class="table-scroll">
-                    <table class="lavish-table" id="servicesTable">
-                        <thead><tr><th>Ref</th><th>Type</th><th>Customer / Requester</th><th>Technician</th><th>Scheduled</th><th>Status</th><th>Save</th></tr></thead>
-                        <tbody id="servicesTableBody"><tr><td colspan="7"><div class="skeleton-line"></div></td></tr></tbody>
-                    </table>
-                </div>
+                <div class="table-scroll"><table class="lavish-table" id="servicesTable"><thead><tr><th>Ref</th><th>Type</th><th>Customer / Requester</th><th>Technician</th><th>Scheduled</th><th>Status</th><th>Save</th></tr></thead><tbody id="servicesTableBody"></tbody></table></div>
                 <div class="pagination-bar" id="srvPager"></div>
             </div>
         </section>
 
-        <!-- 9. ATTENDANCE -->
-        <section id="sec-attendance" class="dash-section">
+        <section id="sec-maint-calendar" class="dash-section">
+            <div class="panel-card"><div class="panel-head"><h3>Preventive Maintenance Schedule &amp; Due Visits</h3></div><div class="table-scroll"><table class="lavish-table"><thead><tr><th>Due Date</th><th>Customer</th><th>Lift</th><th>Technician</th><th>Status</th><th>Update</th></tr></thead><tbody id="maintCalendarBody"></tbody></table></div></div>
+        </section>
+
+        <section id="sec-service-history" class="dash-section">
+            <div class="panel-card"><div class="panel-head"><h3>Completed Service History</h3></div><div class="table-scroll"><table class="lavish-table"><thead><tr><th>Ref</th><th>Type</th><th>Customer</th><th>Technician</th><th>Completed Date</th></tr></thead><tbody id="serviceHistoryBody"></tbody></table></div></div>
+        </section>
+
+        <section id="sec-amc" class="dash-section">
             <div class="panel-card">
-                <div class="panel-head"><h3>Employee Attendance Logs</h3></div>
-                <div class="table-scroll">
-                    <table class="lavish-table" id="attendanceTable">
-                        <thead><tr><th>Date</th><th>Employee</th><th>Check In</th><th>Check Out</th><th>Hours</th><th>Status</th></tr></thead>
-                        <tbody id="attendanceTableBody"><tr><td colspan="6"><div class="skeleton-line"></div></td></tr></tbody>
-                    </table>
+                <div class="panel-head">
+                    <h3>Create Annual Maintenance Contract (Auto ID: LAV-AMC-XXXX)</h3>
+                    <button type="button" class="btn-lavish btn-outline btn-sm" id="btnCheckAmcRenewals"><i class="fa-solid fa-bell"></i> Run Renewal Reminder Scan</button>
                 </div>
+                <form id="createAmcForm" class="form-grid-4">
+                    <select id="amcCust" class="form-control" required><option value="">Customer *</option></select>
+                    <select id="amcLift" class="form-control"><option value="">Lift (Optional)</option></select>
+                    <select id="amcTech" class="form-control"><option value="">Assigned Technician</option></select>
+                    <select id="amcType" class="form-control"><option value="Comprehensive">Comprehensive</option><option value="Standard">Standard</option><option value="Preventive Only">Preventive Only</option></select>
+                    <input type="date" id="amcStart" class="form-control" required>
+                    <input type="date" id="amcExpiry" class="form-control" required>
+                    <input type="number" id="amcValue" class="form-control" placeholder="Contract Value (INR)" min="0">
+                    <button type="submit" class="btn-lavish btn-lime">Activate AMC</button>
+                </form>
+            </div>
+            <div class="panel-card"><div class="panel-head"><h3>AMC Contracts Registry</h3></div><div class="table-scroll"><table class="lavish-table"><thead><tr><th>AMC #</th><th>Customer</th><th>Type</th><th>Value</th><th>Expiry</th><th>Status</th></tr></thead><tbody id="amcRegistryBody"></tbody></table></div></div>
+        </section>
+
+        <section id="sec-tech-reports" class="dash-section">
+            <div class="panel-card"><div class="panel-head"><h3>Technician Field Inspection Reports</h3></div><div class="table-scroll"><table class="lavish-table"><thead><tr><th>Date</th><th>Technician</th><th>Ref</th><th>Findings</th><th>Parts</th><th>Attachment</th></tr></thead><tbody id="techReportsBody"></tbody></table></div></div>
+        </section>
+
+        <!-- INVENTORY -->
+        <section id="sec-inventory" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head"><h3>Add Spare Part / Elevator Component</h3></div>
+                <form id="upsertPartForm" class="form-grid-4">
+                    <input type="text" id="partName" class="form-control" placeholder="Part Name *" required>
+                    <select id="partCat" class="form-control">
+                        <option value="Motors">Motors</option><option value="Controllers">Controllers</option><option value="Cables">Cables</option><option value="Guide Rails">Guide Rails</option><option value="Sensors">Sensors</option><option value="Buttons">Buttons</option><option value="Door Components">Door Components</option><option value="Electrical">Electrical</option><option value="Safety">Safety</option><option value="Display Units">Display Units</option><option value="Other">Other</option>
+                    </select>
+                    <input type="number" id="partQty" class="form-control" placeholder="Initial Stock" value="10" min="0">
+                    <input type="number" id="partMin" class="form-control" placeholder="Min Stock Alert" value="5" min="0">
+                    <input type="number" id="partBuy" class="form-control" placeholder="Purchase Price (INR)" min="0">
+                    <input type="number" id="partSell" class="form-control" placeholder="Selling Price (INR)" min="0">
+                    <input type="text" id="partLoc" class="form-control" placeholder="Warehouse Location">
+                    <button type="submit" class="btn-lavish btn-lime">Add Spare Part</button>
+                </form>
+            </div>
+            <div class="panel-card"><div class="panel-head"><h3>Spare Parts Catalogue &amp; Low-Stock Alerts</h3></div><div class="table-scroll"><table class="lavish-table"><thead><tr><th>Part ID</th><th>Part Name</th><th>Category</th><th>Available</th><th>Min Stock</th><th>Unit Price</th><th>Location</th></tr></thead><tbody id="inventoryPartsBody"></tbody></table></div></div>
+        </section>
+
+        <section id="sec-stock" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head"><h3>Stock Inward / Outward (Atomic Negative-Stock Protected)</h3></div>
+                <form id="stockTxnForm" class="form-grid-4">
+                    <select id="txnPartSelect" class="form-control" required><option value="">Select Spare Part *</option></select>
+                    <select id="txnTypeSelect" class="form-control"><option value="Inward">Stock Inward (+)</option><option value="Outward">Stock Outward (-)</option></select>
+                    <input type="number" id="txnQtyInput" class="form-control" placeholder="Quantity *" min="1" required>
+                    <button type="submit" class="btn-lavish btn-lime">Post Transaction</button>
+                </form>
+                <div class="table-scroll" style="margin-top:16px;"><table class="lavish-table"><thead><tr><th>Time</th><th>Part</th><th>Type</th><th>Qty</th><th>Before &rarr; After</th><th>Actor</th></tr></thead><tbody id="stockTxnsBody"></tbody></table></div>
             </div>
         </section>
 
-        <!-- 10. INVOICES -->
+        <section id="sec-suppliers" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head"><h3>Suppliers Directory</h3></div>
+                <form id="createSupplierForm" class="form-grid-4" style="margin-bottom:14px;">
+                    <input type="text" id="supName" class="form-control" placeholder="Supplier Name *" required>
+                    <input type="text" id="supContact" class="form-control" placeholder="Contact Person">
+                    <input type="text" id="supPhone" class="form-control" placeholder="Phone">
+                    <button type="submit" class="btn-lavish btn-lime">Add Supplier</button>
+                </form>
+                <div class="table-scroll"><table class="lavish-table"><thead><tr><th>Supplier</th><th>Contact</th><th>Phone</th><th>GST</th></tr></thead><tbody id="suppliersBody"></tbody></table></div>
+            </div>
+        </section>
+
+        <section id="sec-purchase-orders" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head"><h3>Create Purchase Order</h3></div>
+                <form id="createPoForm" class="form-grid-4" style="margin-bottom:14px;">
+                    <select id="poSupplierSelect" class="form-control" required><option value="">Select Supplier *</option></select>
+                    <select id="poPartSelect" class="form-control" required><option value="">Select Part *</option></select>
+                    <input type="number" id="poQtyInput" class="form-control" placeholder="Qty *" min="1" required>
+                    <button type="submit" class="btn-lavish btn-lime">Issue Purchase Order</button>
+                </form>
+                <div class="table-scroll"><table class="lavish-table"><thead><tr><th>PO #</th><th>Supplier</th><th>Total Cost</th><th>Status</th><th>Action</th></tr></thead><tbody id="poListBody"></tbody></table></div>
+            </div>
+        </section>
+
+        <section id="sec-material-requests" class="dash-section">
+            <div class="panel-card"><div class="panel-head"><h3>Technician Spare Part Material Requests</h3></div><div class="table-scroll"><table class="lavish-table"><thead><tr><th>MR #</th><th>Technician</th><th>Part</th><th>Requested / Stock</th><th>Status</th><th>Action</th></tr></thead><tbody id="adminMrBody"></tbody></table></div></div>
+        </section>
+
+        <!-- FINANCE -->
         <section id="sec-invoices" class="dash-section">
             <div class="panel-card">
-                <div class="panel-head"><h3>Generate Customer Invoice</h3></div>
+                <div class="panel-head"><h3>Generate Customer Invoice (GST &amp; Discounts Supported)</h3></div>
                 <form id="createInvoiceForm" class="form-grid-3">
                     <select id="invCustomerSelect" class="form-control" required><option value="">Select Customer *</option></select>
-                    <select id="invTypeSelect" class="form-control">
-                        <option value="Service">Service</option>
-                        <option value="AMC">AMC</option>
-                        <option value="Installation">Installation</option>
-                        <option value="Repair">Repair</option>
-                        <option value="Modernization">Modernization</option>
-                    </select>
+                    <select id="invTypeSelect" class="form-control"><option value="Service">Service</option><option value="AMC">AMC</option><option value="Installation">Installation</option><option value="Repair">Repair</option><option value="Modernization">Modernization</option></select>
                     <input type="number" id="invAmount" class="form-control" placeholder="Base Amount (INR) *" required min="1">
                     <input type="number" id="invTax" class="form-control" placeholder="Tax Amount (INR)" value="0" min="0">
+                    <input type="number" id="invDiscount" class="form-control" placeholder="Discount (INR)" value="0" min="0">
                     <input type="date" id="invDueDate" class="form-control" required>
-                    <input type="text" id="invDesc" class="form-control" placeholder="Description">
+                    <input type="text" id="invDesc" class="form-control" placeholder="Line Item Description" style="grid-column:span 2;">
                     <button type="submit" class="btn-lavish btn-lime">Create Invoice</button>
                 </form>
             </div>
             <div class="panel-card">
                 <div class="panel-head"><h3>Invoices</h3></div>
-                <div class="table-toolbar">
-                    <input type="search" id="invSearch" class="form-control table-search" placeholder="Search invoices...">
-                    <select id="invStatusFilter" class="form-control" style="width:auto;">
-                        <option value="">All Status</option>
-                        <option value="Unpaid">Unpaid</option>
-                        <option value="Paid">Paid</option>
-                        <option value="Overdue">Overdue</option>
-                    </select>
-                </div>
-                <div class="table-scroll">
-                    <table class="lavish-table" id="invoicesTable">
-                        <thead><tr><th>Invoice #</th><th>Customer</th><th>Type</th><th>Total (INR)</th><th>Due Date</th><th>Status</th></tr></thead>
-                        <tbody id="invoicesTableBody"><tr><td colspan="6"><div class="skeleton-line"></div></td></tr></tbody>
-                    </table>
-                </div>
+                <div class="table-toolbar"><input type="search" id="invSearch" class="form-control table-search" placeholder="Search invoices..."><select id="invStatusFilter" class="form-control" style="width:auto;"><option value="">All</option><option value="Unpaid">Unpaid</option><option value="Paid">Paid</option><option value="Overdue">Overdue</option></select></div>
+                <div class="table-scroll"><table class="lavish-table" id="invoicesTable"><thead><tr><th>Invoice #</th><th>Customer</th><th>Type</th><th>Total (INR)</th><th>Due Date</th><th>Status</th><th>PDF</th></tr></thead><tbody id="invoicesTableBody"></tbody></table></div>
                 <div class="pagination-bar" id="invPager"></div>
             </div>
         </section>
 
-        <!-- 11. PAYMENTS -->
         <section id="sec-payments" class="dash-section">
+            <div class="panel-card"><div class="panel-head"><h3>Payments History</h3></div><div class="table-toolbar"><input type="search" id="paySearch" class="form-control table-search" placeholder="Search references..."><select id="payStatusFilter" class="form-control" style="width:auto;"><option value="">All</option><option value="Verified">Verified</option><option value="Pending">Pending</option><option value="Failed">Failed</option></select></div><div class="table-scroll"><table class="lavish-table" id="paymentsTable"><thead><tr><th>Ref</th><th>Invoice</th><th>Amount</th><th>Method</th><th>Status</th><th>Date</th></tr></thead><tbody id="paymentsTableBody"></tbody></table></div><div class="pagination-bar" id="payPager"></div></div>
+        </section>
+
+        <section id="sec-outstanding" class="dash-section">
+            <div class="panel-card"><div class="panel-head"><h3>Outstanding Balances &amp; Overdue Aging</h3></div><div class="table-scroll"><table class="lavish-table"><thead><tr><th>Invoice #</th><th>Customer</th><th>Due Date</th><th>Total</th><th>Status</th></tr></thead><tbody id="outstandingBody"></tbody></table></div></div>
+        </section>
+
+        <section id="sec-expenses" class="dash-section">
             <div class="panel-card">
-                <div class="panel-head"><h3>Verified &amp; Pending Payments</h3></div>
-                <div class="table-toolbar">
-                    <input type="search" id="paySearch" class="form-control table-search" placeholder="Search payment references...">
-                    <select id="payStatusFilter" class="form-control" style="width:auto;">
-                        <option value="">All Status</option>
-                        <option value="Verified">Verified</option>
-                        <option value="Pending">Pending</option>
-                        <option value="Failed">Failed</option>
-                    </select>
-                </div>
-                <div class="table-scroll">
-                    <table class="lavish-table" id="paymentsTable">
-                        <thead><tr><th>Ref</th><th>Invoice</th><th>Amount</th><th>Method</th><th>Status</th><th>Date</th></tr></thead>
-                        <tbody id="paymentsTableBody"><tr><td colspan="6"><div class="skeleton-line"></div></td></tr></tbody>
-                    </table>
-                </div>
-                <div class="pagination-bar" id="payPager"></div>
+                <div class="panel-head"><h3>Log Company / Field Expense Claim</h3></div>
+                <form id="adminExpenseForm" class="form-grid-4" style="margin-bottom:14px;">
+                    <input type="text" id="expTitle" class="form-control" placeholder="Expense Description *" required>
+                    <select id="expCat" class="form-control"><option value="Travel">Travel</option><option value="Materials">Site Materials</option><option value="Logistics">Logistics</option><option value="Office">Office Operations</option></select>
+                    <input type="number" id="expAmount" class="form-control" placeholder="Amount (INR) *" min="1" required>
+                    <button type="submit" class="btn-lavish btn-lime">Record Expense</button>
+                </form>
+                <div class="table-scroll"><table class="lavish-table"><thead><tr><th>Ref</th><th>Claimant</th><th>Title</th><th>Category</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead><tbody id="adminExpensesBody"></tbody></table></div>
             </div>
         </section>
 
-        <!-- 12. REPORTS & ANALYTICS -->
+        <section id="sec-payroll-reports" class="dash-section">
+            <div class="panel-card"><div class="panel-head"><h3>Payroll Summary Report</h3><button class="btn-lavish btn-lime btn-sm" id="btnPrintPayrollReport">Export Payroll PDF</button></div><div class="table-scroll"><table class="lavish-table"><thead><tr><th>Period</th><th>Employee</th><th>Gross</th><th>Deductions</th><th>Net Pay</th><th>Status</th></tr></thead><tbody id="payrollReportBody"></tbody></table></div></div>
+        </section>
+
+        <section id="sec-financial-reports" class="dash-section">
+            <div class="panel-card"><div class="panel-head"><h3>Net Financial Summary (Revenue · Expenses · Payroll)</h3></div><div id="financialSummaryGrid" class="kpi-grid"></div></div>
+        </section>
+
+        <!-- COMMUNICATION -->
+        <section id="sec-notifications" class="dash-section">
+            <div class="panel-card"><div class="panel-head"><h3>Notifications</h3><button class="btn-lavish btn-outline btn-sm" id="btnMarkAllRead">Mark All Read</button></div><div id="adminNotifList"></div></div>
+            <div class="panel-card"><div class="panel-head"><h3>Public Website Contact Messages</h3></div><div class="table-scroll"><table class="lavish-table"><thead><tr><th>Name</th><th>Email</th><th>Subject</th><th>Message</th><th>Status</th><th>Action</th></tr></thead><tbody id="contactMsgBody"></tbody></table></div></div>
+        </section>
+
+        <section id="sec-announcements" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head"><h3>Publish Company Announcement</h3></div>
+                <form id="createAnnouncementForm" class="form-grid-3" style="margin-bottom:14px;">
+                    <input type="text" id="annTitle" class="form-control" placeholder="Announcement Headline *" required>
+                    <select id="annAudience" class="form-control"><option value="All">All Users</option><option value="Employees">Employees Only</option><option value="Customers">Customers Only</option><option value="Administrators">Administrators Only</option></select>
+                    <select id="annPriority" class="form-control"><option value="Normal">Normal</option><option value="Important">Important</option><option value="Urgent">Urgent</option></select>
+                    <textarea id="annBody" class="form-control" rows="2" placeholder="Message details *" required style="grid-column:span 2;"></textarea>
+                    <div style="display:flex;flex-direction:column;gap:8px;justify-content:center;">
+                        <label style="font-size:0.8rem;"><input type="checkbox" id="annSendEmail"> Also send email notice</label>
+                        <button type="submit" class="btn-lavish btn-lime">Publish Notice</button>
+                    </div>
+                </form>
+                <div id="announcementsFeed"></div>
+            </div>
+        </section>
+
+        <section id="sec-support-chat" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head"><h3>Customer Support Live Chat Desk</h3></div>
+                <div class="form-grid-2">
+                    <div>
+                        <select id="adminChatCustSelect" class="form-control" style="margin-bottom:10px;"><option value="">Select Customer Conversation *</option></select>
+                        <form id="adminChatReplyForm" style="display:flex;gap:8px;"><input type="text" id="adminChatInput" class="form-control" placeholder="Type support reply..." required><button type="submit" class="btn-lavish btn-lime">Reply</button></form>
+                    </div>
+                    <div id="adminChatThreadBox" style="max-height:320px;overflow-y:auto;padding:12px;border:1px solid var(--d-border);border-radius:10px;"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="sec-email-mgmt" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head"><h3>Branded HTML Email Templates &amp; SMTP Status</h3></div>
+                <p style="font-size:0.86rem;color:var(--d-muted);margin-bottom:12px;">All authentication templates (Confirmation, OTP, Recovery, Email Change, Invitations) reside in <code>emails/</code> and render safely via Supabase Auth &amp; Nodemailer Custom SMTP.</p>
+                <div class="table-scroll"><table class="lavish-table"><thead><tr><th>Template Key</th><th>Channel</th><th>Purpose</th></tr></thead><tbody id="emailTemplatesList"></tbody></table></div>
+            </div>
+        </section>
+
+        <!-- ADMINISTRATION -->
+        <section id="sec-permissions" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head"><h3>Role-Based Access Permission Matrix (Super Administrator Only)</h3></div>
+                <div class="table-scroll"><table class="lavish-table"><thead><tr><th>Role</th><th>Module</th><th>Action</th><th>Allowed</th></tr></thead><tbody id="permissionsMatrixBody"></tbody></table></div>
+            </div>
+        </section>
+
+        <section id="sec-activity-logs" class="dash-section">
+            <div class="panel-card"><div class="panel-head"><h3>Immutable Audit &amp; Activity Logs</h3></div><div class="table-scroll"><table class="lavish-table"><thead><tr><th>Timestamp (IST)</th><th>Actor</th><th>Action</th><th>Entity</th><th>Details</th></tr></thead><tbody id="activityLogBody"></tbody></table></div></div>
+        </section>
+
         <section id="sec-reports" class="dash-section">
             <div class="panel-card">
                 <div class="panel-head">
-                    <h3>Database Reports &amp; Exports</h3>
-                    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+                    <h3>Enterprise Reports &amp; Exports (All 18 Report Modules)</h3>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                        <select id="reportModuleSelect" class="form-control" style="width:auto;">
+                            <option value="employees">1. Employee Master Report</option>
+                            <option value="daily_att">2. Daily Attendance Report</option>
+                            <option value="monthly_att">3. Monthly Attendance Report</option>
+                            <option value="working_hours">4. Employee Working Hours</option>
+                            <option value="overtime">5. Overtime Report</option>
+                            <option value="leave_balances">6. Leave Requests &amp; Balances</option>
+                            <option value="payroll">7. Payroll Report</option>
+                            <option value="customers">8. Customer Master Report</option>
+                            <option value="installations">9. Installation Progress Report</option>
+                            <option value="services">10. Service Performance Report</option>
+                            <option value="complaints">11. Complaint Resolution Report</option>
+                            <option value="amc_expiry">12. AMC Contracts &amp; Expiry Report</option>
+                            <option value="inventory">13. Inventory &amp; Stock Report</option>
+                            <option value="payments">14. Payment Collection Report</option>
+                            <option value="outstanding">15. Outstanding Payments Report</option>
+                            <option value="revenue">16. Revenue Summary Report</option>
+                            <option value="expenses">17. Expense Claims Report</option>
+                            <option value="activity_logs">18. Activity Audit Log Report</option>
+                        </select>
                         <input type="date" id="repStart" class="form-control" style="width:auto;">
                         <input type="date" id="repEnd" class="form-control" style="width:auto;">
-                        <button class="btn-lavish btn-outline btn-sm" id="btnRunReport">Filter</button>
-                        <button class="btn-lavish btn-silver btn-sm" id="btnExportCSV"><i class="fa-solid fa-file-excel"></i> Export Excel/CSV</button>
+                        <button class="btn-lavish btn-outline btn-sm" id="btnRunReport">Run Filter</button>
+                        <button class="btn-lavish btn-silver btn-sm" id="btnExportCSV"><i class="fa-solid fa-file-excel"></i> Export Excel</button>
                         <button class="btn-lavish btn-lime btn-sm" id="btnExportPDF"><i class="fa-solid fa-file-pdf"></i> Export PDF</button>
                     </div>
                 </div>
                 <div id="reportMetricsGrid" class="kpi-grid"></div>
                 <div class="charts-grid-2">
-                    <div class="panel-card" style="margin-bottom:0;">
-                        <div class="panel-head"><h3>Workforce Output</h3></div>
-                        <div class="chart-canvas-wrap"><canvas id="chartReportTeam"></canvas></div>
-                    </div>
-                    <div class="panel-card" style="margin-bottom:0;">
-                        <div class="panel-head"><h3>Completion &amp; Resolution Mix</h3></div>
-                        <div class="chart-canvas-wrap"><canvas id="chartReportStatus"></canvas></div>
-                    </div>
+                    <div class="panel-card" style="margin-bottom:0;"><div class="panel-head"><h3>Workforce Output</h3></div><div class="chart-canvas-wrap"><canvas id="chartReportTeam"></canvas></div></div>
+                    <div class="panel-card" style="margin-bottom:0;"><div class="panel-head"><h3>Resolution &amp; Service Mix</h3></div><div class="chart-canvas-wrap"><canvas id="chartReportStatus"></canvas></div></div>
                 </div>
-                <h4 style="margin:22px 0 10px;">Employee Performance Breakdown</h4>
-                <div class="table-scroll" id="reportTableWrap">
-                    <table class="lavish-table">
-                        <thead><tr><th>Code</th><th>Employee</th><th>Department</th><th>Services Completed</th><th>Complaints Resolved</th><th>Rating</th></tr></thead>
-                        <tbody id="reportPerfBody"><tr><td colspan="6"><div class="skeleton-line"></div></td></tr></tbody>
-                    </table>
-                </div>
+                <div class="table-scroll" id="reportTableWrap" style="margin-top:16px;"><table class="lavish-table"><thead><tr><th>Code</th><th>Employee</th><th>Department</th><th>Services Completed</th><th>Complaints Resolved</th><th>Rating</th></tr></thead><tbody id="reportPerfBody"></tbody></table></div>
             </div>
         </section>
 
-        <!-- 13. NOTIFICATIONS & CONTACT MESSAGES -->
-        <section id="sec-notifications" class="dash-section">
-            <div class="panel-card">
-                <div class="panel-head">
-                    <h3>Notifications</h3>
-                    <button class="btn-lavish btn-outline btn-sm" id="btnMarkAllRead">Mark All Read</button>
-                </div>
-                <div id="adminNotifList"></div>
-            </div>
-            <div class="panel-card">
-                <div class="panel-head"><h3>Public Contact Messages</h3></div>
-                <div class="table-scroll">
-                    <table class="lavish-table">
-                        <thead><tr><th>Name</th><th>Email</th><th>Subject</th><th>Message</th><th>Status</th><th>Action</th></tr></thead>
-                        <tbody id="contactMsgBody"></tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-        <!-- 14. COMPANY SETTINGS & ACTIVITY LOGS -->
         <section id="sec-settings" class="dash-section">
             <div class="panel-card">
-                <div class="panel-head"><h3>Company Settings</h3></div>
+                <div class="panel-head"><h3>Company Profile, Attendance &amp; Payroll Policies</h3></div>
                 <form id="companySettingsForm" class="form-grid-2">
                     <div><label>Company Name</label><input type="text" id="setCompanyName" class="form-control"></div>
                     <div><label>Support Email</label><input type="email" id="setSupportEmail" class="form-control"></div>
                     <div><label>Support Phone</label><input type="text" id="setSupportPhone" class="form-control"></div>
                     <div><label>GST Number</label><input type="text" id="setGst" class="form-control"></div>
-                    <div style="grid-column:1/-1;"><label>Verified Office Address (for Google Maps)</label><input type="text" id="setAddress" class="form-control"></div>
-                    <div><button type="submit" class="btn-lavish btn-lime">Save Settings</button></div>
+                    <div><label>Business Timezone</label><input type="text" id="setTimezone" class="form-control" value="Asia/Kolkata"></div>
+                    <div><label>Location Data Retention (Days)</label><input type="number" id="setRetentionDays" class="form-control" value="90" min="7"></div>
+                    <div style="grid-column:1/-1;"><label>Verified Office Address</label><input type="text" id="setAddress" class="form-control"></div>
+                    <div style="grid-column:1/-1;display:flex;gap:18px;flex-wrap:wrap;padding:10px 0;">
+                        <label><input type="checkbox" id="polReqGpsField"> Require GPS for Field Check-In</label>
+                        <label><input type="checkbox" id="polReqSelfie"> Enable Attendance Selfie Requirement</label>
+                        <label><input type="checkbox" id="polStrictGeofence"> Require Reason Outside Geofence</label>
+                    </div>
+                    <div><button type="submit" class="btn-lavish btn-lime">Save Policies &amp; Settings</button></div>
                 </form>
             </div>
+        </section>
+
+        <section id="sec-security" class="dash-section">
             <div class="panel-card">
-                <div class="panel-head"><h3>Recent Activity Log</h3></div>
-                <div class="table-scroll">
-                    <table class="lavish-table">
-                        <thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Entity</th></tr></thead>
-                        <tbody id="activityLogBody"></tbody>
-                    </table>
+                <div class="panel-head"><h3>Enterprise Security Settings</h3></div>
+                <p style="font-size:0.86rem;color:var(--d-muted);margin-bottom:14px;">Row-Level Security, server-side RBAC permissions, rate limiting, and audit trails are active. Passwords, private tokens, and OTP codes are never logged.</p>
+                <div id="securitySummaryBox" class="kpi-grid">
+                    <div class="kpi-card"><span>Auth Provider</span><strong style="font-size:1.1rem;">Supabase JWT</strong></div>
+                    <div class="kpi-card"><span>RLS Isolation</span><strong style="font-size:1.1rem;">Enforced</strong></div>
+                    <div class="kpi-card"><span>Session Policy</span><strong style="font-size:1.1rem;">24 Hours</strong></div>
+                    <div class="kpi-card"><span>Admin Role Guard</span><strong style="font-size:1.1rem;">Server RBAC</strong></div>
                 </div>
+            </div>
+        </section>
+
+        <section id="sec-profile" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head"><h3>My Administrator Profile</h3></div>
+                <div id="adminProfileCard"></div>
             </div>
         </section>
     </main>
 
+    <!-- Employee Detail & Audit Attendance Edit Modal -->
+    <div class="erp-modal" id="erpGenericModal">
+        <div class="erp-modal-card">
+            <div class="panel-head">
+                <h3 id="erpModalTitle">Details</h3>
+                <button type="button" class="icon-chip-btn" onclick="LavishERP.closeModal('erpGenericModal')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="erpModalBody"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="../../js/main.js"></script>
+    <script src="../../js/erp-shell.js"></script>
     <script src="../../js/supabase.js"></script>
     <script src="../../js/api.js"></script>
     <script src="../../js/auth.js"></script>
     <script src="../../js/notifications.js"></script>
     <script src="../../js/admin.js"></script>
+    <script src="../../js/admin-erp.js"></script>
 </body>
 
 </html>

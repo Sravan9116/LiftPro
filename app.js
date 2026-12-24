@@ -30,6 +30,7 @@ const serviceRoutes = require("./routes/serviceRoutes");
 const attendanceRoutes = require("./routes/attendanceRoutes");
 const notificationRoutes = require("./routes/notificationRoutes");
 const paymentRoutes = require("./routes/paymentRoutes");
+const cronRoutes = require("./routes/cronRoutes");
 
 const app = express();
 app.set("trust proxy", 1);
@@ -116,6 +117,7 @@ app.use("/api/services", serviceRoutes);
 app.use("/api/attendance", attendanceRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/payments", paymentRoutes);
+app.use("/api/cron", cronRoutes);
 
 // Serve static assets from public/ (including legacy /frontend/* alias)
 const publicDir = path.join(__dirname, "public");

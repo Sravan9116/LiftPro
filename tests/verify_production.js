@@ -124,6 +124,7 @@ async function main() {
             "public/pages/verify.html",
             "public/pages/forgot.html",
             "public/pages/brochure.html",
+            "tests/verify_erp.js",
             "DEPLOYMENT.md",
             "SUPABASE_SETUP.md",
             "EMAIL_SETUP.md",
@@ -191,6 +192,53 @@ async function main() {
             process.env.FRONTEND_URL = prevFrontend;
             process.env.VERCEL_PROJECT_PRODUCTION_URL = prevVercelProd;
             process.env.VERCEL = prevVercel;
+        }
+    });
+
+    await test("config/supabase.js supports NEXT_PUBLIC_SUPABASE_* Vercel env names and omits Authorization for opaque sb_* keys", async () => {
+        const supa = require("../config/supabase");
+        const prevUrl = process.env.SUPABASE_URL;
+        const prevNextUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+        const prevPub = process.env.SUPABASE_PUBLISHABLE_KEY;
+        const prevNextPub = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+        const prevSec = process.env.SUPABASE_SECRET_KEY;
+        const origFetch = global.fetch;
+
+        try {
+            delete process.env.SUPABASE_URL;
+            delete process.env.SUPABASE_PUBLISHABLE_KEY;
+            process.env.NEXT_PUBLIC_SUPABASE_URL = "https://example-ref.supabase.co/";
+            process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_demo_opaque_key";
+            process.env.SUPABASE_SECRET_KEY = "sb_secret_demo_opaque_key";
+
+            assert.strictEqual(supa.getSupabaseUrl(), "https://example-ref.supabase.co");
+            assert.strictEqual(supa.getPublishableKey(), "sb_publishable_demo_opaque_key");
+            assert.strictEqual(supa.isAuthConfigured(), true);
+            assert.strictEqual(supa.isConfigured(), true);
+
+            let capturedHeaders = null;
+            global.fetch = async (url, init) => {
+                capturedHeaders = init.headers;
+                return {
+                    ok: true,
+                    status: 200,
+                    text: async () => JSON.stringify({ ok: true })
+                };
+            };
+
+            await supa.supabaseFetch("/auth/v1/signup", { method: "POST", useSecret: false, body: { email: "a@b.com" } });
+            assert.strictEqual(capturedHeaders.apikey, "sb_publishable_demo_opaque_key");
+            assert.strictEqual(capturedHeaders.Authorization, undefined, "Must NOT send opaque sb_publishable_* inside Authorization Bearer header");
+
+            await supa.supabaseFetch("/auth/v1/user", { method: "GET", useSecret: false, accessToken: "eyJ.user.jwt" });
+            assert.strictEqual(capturedHeaders.Authorization, "Bearer eyJ.user.jwt");
+        } finally {
+            global.fetch = origFetch;
+            if (prevUrl === undefined) delete process.env.SUPABASE_URL; else process.env.SUPABASE_URL = prevUrl;
+            if (prevNextUrl === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL; else process.env.NEXT_PUBLIC_SUPABASE_URL = prevNextUrl;
+            if (prevPub === undefined) delete process.env.SUPABASE_PUBLISHABLE_KEY; else process.env.SUPABASE_PUBLISHABLE_KEY = prevPub;
+            if (prevNextPub === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY; else process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = prevNextPub;
+            if (prevSec === undefined) delete process.env.SUPABASE_SECRET_KEY; else process.env.SUPABASE_SECRET_KEY = prevSec;
         }
     });
 
@@ -262,8 +310,8 @@ async function main() {
         }
     });
 
-    // 4. Email Templates & Renderer Validation
-    await test("All 7+ branded LAVISH email templates exist and render safely", () => {
+    // 4. Email Templates & Renderer Validation (All 22 Templates)
+    await test("All 22 branded LAVISH email templates exist and render safely", () => {
         const { renderEmailTemplate } = require("../config/email");
         const supaTemplates = ["confirm.html", "reset.html", "email-change.html", "invitation.html"];
         for (const t of supaTemplates) {
@@ -274,16 +322,25 @@ async function main() {
         const confirmHtml = fs.readFileSync(path.join(ROOT, "emails/confirm.html"), "utf8");
         assert(confirmHtml.includes("{{ .Token }}") && confirmHtml.includes("{{ .Email }}"), "confirm.html missing OTP/Email vars");
 
-        const renderedWelcome = renderEmailTemplate("welcome", {
-            SITE_URL: "https://lavish.vercel.app",
-            FULL_NAME: "Test <Customer>",
-            CUSTOMER_CODE: "CUST-001",
-            PORTAL_URL: "https://lavish.vercel.app/pages/user/user-dashboard.html"
-        });
-        assert(renderedWelcome.includes("Test &lt;Customer&gt;") && renderedWelcome.includes("https://lavish.vercel.app/images/MainLogo.png"));
-        assert(renderEmailTemplate("password-changed", { SITE_URL: "https://lavish.vercel.app", FULL_NAME: "A", EMAIL: "a@b.com", CHANGED_AT: "Now", SUPPORT_URL: "https://lavish.vercel.app/pages/contact.html" }).includes("Password Successfully Changed"));
-        assert(renderEmailTemplate("employee-invitation", { SITE_URL: "https://lavish.vercel.app", FULL_NAME: "B", EMAIL: "b@c.com", EMPLOYEE_CODE: "EMP-1", DEPARTMENT: "Eng", DESIGNATION: "Tech", RESET_URL: "https://lavish.vercel.app/pages/forgot.html" }).includes("EMP-1"));
-        assert(renderEmailTemplate("admin-invitation", { SITE_URL: "https://lavish.vercel.app", FULL_NAME: "C", EMAIL: "c@d.com", LOGIN_URL: "https://lavish.vercel.app/pages/login.html", RESET_URL: "https://lavish.vercel.app/pages/forgot.html" }).includes("Administrator"));
+        const transactional = [
+            "welcome", "password-changed", "employee-invitation", "admin-invitation",
+            "leave-submitted", "leave-approved", "leave-rejected", "payslip-available",
+            "amc-renewal", "company-announcement", "attendance-correction", "task-assignment",
+            "complaint-registered", "technician-assigned", "service-completed",
+            "quotation-generated", "invoice-generated", "payment-confirmation"
+        ];
+        for (const tpl of transactional) {
+            const rendered = renderEmailTemplate(tpl, {
+                SITE_URL: "https://lift-pro-ecru.vercel.app",
+                FULL_NAME: "Test <User>",
+                PORTAL_URL: "https://lift-pro-ecru.vercel.app/pages/login.html",
+                LOGIN_URL: "https://lift-pro-ecru.vercel.app/pages/login.html",
+                RESET_URL: "https://lift-pro-ecru.vercel.app/pages/forgot.html",
+                SUPPORT_URL: "https://lift-pro-ecru.vercel.app/pages/contact.html"
+            });
+            assert(rendered.includes("LAVISH") && rendered.includes("https://lift-pro-ecru.vercel.app/images/MainLogo.png"), `${tpl} render check failed`);
+            assert(!rendered.includes("<User>"), `${tpl} failed HTML escaping`);
+        }
     });
 
     // 5. Ephemeral Local Express App Integration Probe

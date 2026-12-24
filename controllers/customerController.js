@@ -1,5 +1,7 @@
 const supabase = require("../config/supabase");
 
+const CUST_UPLOAD_BUCKETS = new Set(["profile-images", "customer-documents", "complaint-images", "quotation-documents"]);
+
 exports.getDashboard = async (req, res) => {
     try {
         if (!req.customer) {
@@ -7,7 +9,7 @@ exports.getDashboard = async (req, res) => {
         }
         const custId = req.customer.customer_id;
 
-        const [lifts, complaints, services, customizations, quotations, invoices, payments, documents, notifications] = await Promise.all([
+        const [lifts, complaints, services, customizations, quotations, invoices, payments, documents, notifications, installations, instProgress, amcContracts, announcements, feedback] = await Promise.all([
             supabase.rest("lifts", { query: `select=*,employees(employee_code,users(full_name,phone))&customer_id=eq.${encodeURIComponent(custId)}&order=created_at.desc` }),
             supabase.rest("complaints", { query: `select=*,lifts(lift_name,lift_model),employees(employee_code,users(full_name,phone))&customer_id=eq.${encodeURIComponent(custId)}&order=created_at.desc` }),
             supabase.rest("services", { query: `select=*,lifts(lift_name),employees(employee_code,users(full_name,phone))&customer_id=eq.${encodeURIComponent(custId)}&order=created_at.desc` }),
@@ -16,8 +18,18 @@ exports.getDashboard = async (req, res) => {
             supabase.rest("invoices", { query: `select=*,lifts(lift_name)&customer_id=eq.${encodeURIComponent(custId)}&order=created_at.desc` }),
             supabase.rest("payments", { query: `select=*,invoices(invoice_number)&customer_id=eq.${encodeURIComponent(custId)}&order=created_at.desc` }),
             supabase.rest("documents", { query: `select=*&user_id=eq.${encodeURIComponent(req.user.user_id)}&order=uploaded_at.desc` }),
-            supabase.rest("notifications", { query: `select=*&user_id=eq.${encodeURIComponent(req.user.user_id)}&order=created_at.desc&limit=25` })
+            supabase.rest("notifications", { query: `select=*&user_id=eq.${encodeURIComponent(req.user.user_id)}&order=created_at.desc&limit=25` }),
+            supabase.rest("installations", { query: `select=*,lifts(lift_code,lift_name,lift_model,safety_certified,inspection_certificate_url),employees(employee_code,designation,users(full_name,phone))&customer_id=eq.${encodeURIComponent(custId)}&order=updated_at.desc` }).catch(() => []),
+            supabase.rest("installation_progress", { query: "select=*,users(full_name)&order=created_at.desc&limit=200" }).catch(() => []),
+            supabase.rest("amc_contracts", { query: `select=*,lifts(lift_name),employees(employee_code,users(full_name))&customer_id=eq.${encodeURIComponent(custId)}&order=expiry_date.asc` }).catch(() => []),
+            supabase.rest("announcements", { query: "select=*&is_active=eq.true&target_audience=in.(All,Customers)&order=created_at.desc&limit=10" }).catch(() => []),
+            supabase.rest("feedback", { query: `select=*&customer_id=eq.${encodeURIComponent(custId)}&order=created_at.desc` }).catch(() => [])
         ]);
+
+        const instWithTimeline = (installations || []).map((inst) => ({
+            ...inst,
+            timeline: (instProgress || []).filter((p) => p.installation_id === inst.installation_id)
+        }));
 
         return res.status(200).json({
             success: true,
@@ -31,7 +43,11 @@ exports.getDashboard = async (req, res) => {
             invoices: invoices || [],
             payments: payments || [],
             documents: documents || [],
-            notifications: notifications || []
+            notifications: notifications || [],
+            installations: instWithTimeline,
+            amcContracts: amcContracts || [],
+            announcements: announcements || [],
+            feedback: feedback || []
         });
     } catch (err) {
         console.error("customerController.getDashboard error:", err);
@@ -158,7 +174,7 @@ exports.submitQuotation = async (req, res) => {
 exports.submitComplaint = async (req, res) => {
     try {
         if (!req.customer) return res.status(404).json({ success: false, message: "Customer profile not found." });
-        const { lift_id, complaint_title, description, priority } = req.body;
+        const { lift_id, category, complaint_title, description, priority, emergency_advisory_ack } = req.body;
         if (!complaint_title || !description) {
             return res.status(400).json({ success: false, message: "Complaint title and description are required." });
         }
@@ -168,10 +184,12 @@ exports.submitComplaint = async (req, res) => {
             body: {
                 customer_id: req.customer.customer_id,
                 lift_id: lift_id || null,
+                category: category || "Other problems",
                 complaint_title: String(complaint_title).trim(),
                 description: String(description).trim(),
                 priority: priority || "Medium",
-                complaint_status: "Pending"
+                complaint_status: "Registered",
+                emergency_advisory_ack: Boolean(emergency_advisory_ack)
             }
         });
         return res.status(201).json({ success: true, complaint: inserted && inserted[0] });
@@ -262,7 +280,7 @@ exports.signUpload = async (req, res) => {
             return res.status(400).json({ success: false, message: "Unsupported file type. Allowed: JPG, PNG, WEBP, PDF." });
         }
 
-        const bucket = requestedBucket === "profile-images" ? "profile-images" : "customer-documents";
+        const bucket = CUST_UPLOAD_BUCKETS.has(requestedBucket) ? requestedBucket : "customer-documents";
         const ownerPrefix = String(req.user.auth_user_id || req.user.user_id);
         const safeName = `${Date.now()}-${String(fileName).replace(/[^a-zA-Z0-9._-]/g, "_")}`;
         const objectPath = `${ownerPrefix}/${safeName}`;
@@ -284,7 +302,7 @@ exports.completeUpload = async (req, res) => {
         if (!objectPath || !String(objectPath).startsWith(`${ownerPrefix}/`)) {
             return res.status(403).json({ success: false, message: "Invalid storage path ownership." });
         }
-        const bucket = requestedBucket === "profile-images" ? "profile-images" : "customer-documents";
+        const bucket = CUST_UPLOAD_BUCKETS.has(requestedBucket) ? requestedBucket : "customer-documents";
         const signedUrl = await supabase.createSignedUrl(bucket, objectPath, 60 * 60 * 24 * 7);
 
         if (bucket === "profile-images") {
@@ -316,7 +334,7 @@ exports.completeUpload = async (req, res) => {
 exports.uploadDocument = async (req, res) => {
     try {
         if (!req.file) return res.status(400).json({ success: false, message: "No file uploaded." });
-        const bucket = req.body.bucket === "profile-images" ? "profile-images" : "customer-documents";
+        const bucket = CUST_UPLOAD_BUCKETS.has(req.body.bucket) ? req.body.bucket : "customer-documents";
         const safeName = `${Date.now()}-${req.file.originalname.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
         const objectPath = `${req.user.auth_user_id || req.user.user_id}/${safeName}`;
 

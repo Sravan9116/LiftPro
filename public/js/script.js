@@ -61,10 +61,8 @@
             const email = document.getElementById("email").value.trim().toLowerCase();
             try {
                 const password = document.getElementById("password").value;
-                const roleEl = document.getElementById("role");
-                const role = roleEl ? roleEl.value : undefined;
 
-                const data = await LavishAuth.login(email, password, role);
+                const data = await LavishAuth.login(email, password);
                 showBanner(`Welcome, ${data.user.full_name}. Redirecting to your ${data.user.role} dashboard...`, "success");
                 setTimeout(() => {
                     window.location.href = data.redirectTo;
