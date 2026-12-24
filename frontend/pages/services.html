@@ -4,76 +4,230 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Services | Lift Management</title>
-    <link rel="stylesheet" href="../css/info-pages.css">
+    <title>LAVISH | Elevator Services &amp; Maintenance</title>
     <link rel="icon" type="image/png" href="../images/MainLogo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/brochure.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+    <style>
+        .page-banner { padding: 136px 0 56px; background: var(--pearl-white); border-bottom: 1px solid var(--concrete-grey); }
+        .page-banner h1 { font-family: var(--font-display); font-size: clamp(2.1rem, 4vw, 3.4rem); font-weight: 700; margin: 12px 0; }
+        .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; padding: 48px 0 88px; }
+        .service-card { background: var(--pure-white); border: 1px solid var(--concrete-grey); border-radius: var(--radius-md); overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--soft-shadow); transition: transform .25s var(--ease-arch), border-color .25s ease; }
+        .service-card:hover { transform: translateY(-3px); border-color: var(--copper-bronze); }
+        .service-visual { height: 136px; background: var(--pearl-white); display: flex; align-items: center; justify-content: center; border-bottom: 1px solid var(--concrete-grey); }
+        .service-visual i { font-size: 2.5rem; color: var(--midnight-navy); }
+        .service-body { padding: 22px; flex: 1; display: flex; flex-direction: column; gap: 12px; }
+        .service-list { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; color: var(--text-secondary); }
+        .service-list li i { color: var(--copper-bronze); margin-right: 8px; }
+    </style>
 </head>
 
 <body>
-
-    <header>
-        <div class="logo">
-            <img src="../images/MainLogo.png" alt="Logo" class="logo-image">
-            <h1>LAVISH</h1>
-        </div>
-
-        <nav>
-            <ul>
-                <li><a href="MainPage.html">Home</a></li>
+    <header class="lavish-header">
+        <nav class="lavish-nav">
+            <a href="/" class="lavish-brand">
+                <img src="../images/MainLogo.png" alt="LAVISH Logo">
+                <div class="lavish-brand-text">
+                    <strong>LAVISH</strong>
+                    <span>Customized Elevator Solutions</span>
+                </div>
+            </a>
+            <button type="button" class="lavish-nav-toggle" aria-label="Toggle Menu" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+            <ul class="lavish-nav-links">
+                <li><a href="/">Home</a></li>
                 <li><a href="about.html">About</a></li>
-                <li><a href="services.html">Services</a></li>
+                <li><a href="/#floor-2">Elevators</a></li>
+                <li><a href="brochure.html">3D Studio</a></li>
+                <li><a href="services.html" class="active">Services</a></li>
+                <li><a href="/#floor-5">Projects</a></li>
                 <li><a href="contact.html">Contact</a></li>
-                <li><a href="faq.html">FAQ</a></li>
             </ul>
+            <div class="lavish-nav-right">
+                <a href="login.html" class="lavish-nav-login">Login</a>
+                <a href="/#floor-6" class="lavish-nav-cta">Get a Quote</a>
+            </div>
         </nav>
     </header>
 
-    <section class="hero">
-        <h1>Our Services</h1>
-    </section>
-
-    <section class="section">
-
-        <div class="service-grid">
-
-            <div class="service-box">
-                <h3>Instant Lift Booking</h3>
-                <p>Book rides quickly with real-time availability.</p>
-            </div>
-
-            <div class="service-box">
-                <h3>Scheduled Trips</h3>
-                <p>Plan your rides in advance.</p>
-            </div>
-
-            <div class="service-box">
-                <h3>Live Tracking</h3>
-                <p>Track your driver and ride status in real time.</p>
-            </div>
-
-            <div class="service-box">
-                <h3>Secure Payments</h3>
-                <p>Pay safely through integrated payment gateways.</p>
-            </div>
-
-            <div class="service-box">
-                <h3>Driver Verification</h3>
-                <p>Verified drivers for safe and reliable travel.</p>
-            </div>
-
-            <div class="service-box">
-                <h3>24/7 Support</h3>
-                <p>Dedicated support whenever you need assistance.</p>
-            </div>
-
+    <section class="page-banner">
+        <div class="container-max">
+            <span class="eyebrow">Lifecycle Engineering Services</span>
+            <h1>Elevator Solutions Built for Every Stage</h1>
+            <p style="color:var(--text-secondary);max-width:680px;">
+                From bespoke architectural installation and cabin modernization to preventive AMC care and rapid-response technical support—every service request is logged directly into our operations desk.
+            </p>
         </div>
-
     </section>
 
-    <footer>
-        © 2026 LAVISH Lift Management System. All Rights Reserved.
+    <main class="container-max">
+        <div class="services-grid" id="servicesGrid"></div>
+    </main>
+
+    <!-- Request Service Modal -->
+    <div class="lavish-modal" id="serviceRequestModal">
+        <div class="lavish-modal-card">
+            <div class="modal-header">
+                <h3 id="srvModalTitle">Request Service</h3>
+                <button class="modal-close" id="closeSrvModal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="serviceRequestForm">
+                <input type="hidden" id="srvTypeInput">
+                <div class="field-group" style="margin-bottom:12px;">
+                    <label style="font-size:0.84rem;color:var(--text-secondary);">Full Name *</label>
+                    <input type="text" id="srvName" class="form-control" required>
+                </div>
+                <div class="field-group" style="margin-bottom:12px;">
+                    <label style="font-size:0.84rem;color:var(--text-secondary);">Email Address *</label>
+                    <input type="email" id="srvEmail" class="form-control" required>
+                </div>
+                <div class="field-group" style="margin-bottom:12px;">
+                    <label style="font-size:0.84rem;color:var(--text-secondary);">Phone Number</label>
+                    <input type="tel" id="srvPhone" class="form-control">
+                </div>
+                <div class="field-group" style="margin-bottom:12px;">
+                    <label style="font-size:0.84rem;color:var(--text-secondary);">Preferred Schedule Date</label>
+                    <input type="date" id="srvDate" class="form-control">
+                </div>
+                <div class="field-group" style="margin-bottom:16px;">
+                    <label style="font-size:0.84rem;color:var(--text-secondary);">Site Details &amp; Notes</label>
+                    <textarea id="srvNotes" rows="3" class="form-control" placeholder="Building address, number of floors, or issue description..."></textarea>
+                </div>
+                <button type="submit" class="btn-lavish btn-lime" style="width:100%;">Submit Service Request</button>
+            </form>
+        </div>
+    </div>
+
+    <footer class="lavish-footer">
+        <div class="container-max">
+            <div class="footer-bottom" style="border-top:none;padding-top:0;">
+                <span>&copy; 2026 LAVISH — Customized Elevator Solutions.</span>
+                <a href="contact.html" style="color:var(--accent);">Contact Engineering Desk</a>
+            </div>
+        </div>
     </footer>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/main.js"></script>
+    <script src="../js/supabase.js"></script>
+    <script src="../js/api.js"></script>
+    <script>
+        (function () {
+            const SERVICES = [
+                {
+                    title: "New Elevator Installation",
+                    icon: "fa-building",
+                    desc: "End-to-end engineering, shaft assessment, rail alignment, cabin assembly, and safety commissioning for new residential and commercial developments.",
+                    features: ["Laser-guided shaft alignment", "Custom cabin dimensions & finishes", "Load testing & regulatory commissioning"],
+                    benefits: "Seamless handoff from architectural drawings to certified passenger operation."
+                },
+                {
+                    title: "Elevator Modernization",
+                    icon: "fa-wand-magic-sparkles",
+                    desc: "Upgrade aging controllers, traction drives, door operators, and cabin interiors without replacing the core hoistway structure.",
+                    features: ["VVVF regenerative drive retrofit", "LED ceiling & COP panel upgrades", "Reduced energy draw & smoother leveling"],
+                    benefits: "Extends asset lifespan while elevating ride comfort and lobby aesthetics."
+                },
+                {
+                    title: "Annual Maintenance Contracts",
+                    icon: "fa-shield-halved",
+                    desc: "Structured preventive maintenance programs tailored to building usage profiles, ensuring continuous uptime and documented inspection records.",
+                    features: ["Scheduled multi-point preventive visits", "Lubrication, brake & rope diagnostics", "Digital service history in Customer Portal"],
+                    benefits: "Predictable lifecycle budgeting and priority technician support."
+                },
+                {
+                    title: "Elevator Repairs",
+                    icon: "fa-screwdriver-wrench",
+                    desc: "Precision component diagnostics and replacement for door operators, sensors, hoist ropes, relays, and inverter drives.",
+                    features: ["Root-cause fault diagnostics", "OEM-grade replacement assemblies", "Before & after photographic proof"],
+                    benefits: "Restores safe, quiet operation with transparent digital work logs."
+                },
+                {
+                    title: "Emergency Maintenance",
+                    icon: "fa-bolt",
+                    desc: "Rapid-dispatch technical intervention for sudden stoppages, entrapment alarms, door faults, and power-recovery lockouts.",
+                    features: ["Priority emergency ticket escalation", "ARD & rescue system verification", "Direct technician assignment notifications"],
+                    benefits: "Minimizes downtime and restores passenger safety quickly."
+                },
+                {
+                    title: "Elevator Inspection",
+                    icon: "fa-clipboard-check",
+                    desc: "Comprehensive mechanical, electrical, and safety-gear audits covering governor calibration, interlocks, and leveling tolerance.",
+                    features: ["Full hoistway & pit safety audit", "Interlock & overload sensor testing", "Downloadable inspection report"],
+                    benefits: "Clear visibility into system health before compliance renewals."
+                },
+                {
+                    title: "Customized Elevator Solutions",
+                    icon: "fa-compass-drafting",
+                    desc: "Bespoke vertical mobility engineered for non-standard shafts, panoramic glass atriums, luxury villas, and specialized industrial loads.",
+                    features: ["3D cabin & material prototyping", "Special dimensions & bespoke finishes", "Dedicated project engineering lead"],
+                    benefits: "Architectural freedom without compromising safety or ride performance."
+                }
+            ];
+
+            const grid = document.getElementById("servicesGrid");
+            grid.innerHTML = SERVICES.map((s, idx) => `
+                <article class="service-card">
+                    <div class="service-visual"><i class="fa-solid ${s.icon}"></i></div>
+                    <div class="service-body">
+                        <h3>${s.title}</h3>
+                        <p style="color:var(--text-secondary);font-size:0.9rem;">${s.desc}</p>
+                        <ul class="service-list">
+                            ${s.features.map(f => `<li><i class="fa-solid fa-check"></i>${f}</li>`).join("")}
+                        </ul>
+                        <p style="font-size:0.83rem;color:var(--accent);margin-top:auto;"><strong>Benefit:</strong> ${s.benefits}</p>
+                        <button type="button" class="btn-lavish btn-lime btn-req-service" data-idx="${idx}">
+                            <i class="fa-solid fa-calendar-plus"></i> Request Service
+                        </button>
+                    </div>
+                </article>
+            `).join("");
+
+            const modal = document.getElementById("serviceRequestModal");
+            grid.querySelectorAll(".btn-req-service").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const srv = SERVICES[Number(btn.getAttribute("data-idx"))];
+                    document.getElementById("srvModalTitle").textContent = `Request: ${srv.title}`;
+                    document.getElementById("srvTypeInput").value = srv.title;
+                    const user = LavishAPI.getStoredUser();
+                    if (user) {
+                        document.getElementById("srvName").value = user.full_name || "";
+                        document.getElementById("srvEmail").value = user.email || "";
+                        document.getElementById("srvPhone").value = user.phone || "";
+                    }
+                    modal.classList.add("open");
+                });
+            });
+
+            document.getElementById("closeSrvModal").addEventListener("click", () => modal.classList.remove("open"));
+
+            document.getElementById("serviceRequestForm").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const user = LavishAPI.getStoredUser();
+                const payload = {
+                    service_type: document.getElementById("srvTypeInput").value,
+                    requester_name: document.getElementById("srvName").value.trim(),
+                    requester_email: document.getElementById("srvEmail").value.trim(),
+                    requester_phone: document.getElementById("srvPhone").value.trim(),
+                    scheduled_date: document.getElementById("srvDate").value || null,
+                    service_notes: document.getElementById("srvNotes").value.trim()
+                };
+                try {
+                    if (user && user.role === "Customer") {
+                        await LavishAPI.post("/api/customer/services", payload);
+                    } else {
+                        await LavishAPI.post("/api/public/service-request", payload, { auth: false });
+                    }
+                    modal.classList.remove("open");
+                    e.target.reset();
+                    LavishUI.toast("Service request saved! Our operations team has been notified.", "success");
+                } catch (err) {
+                    LavishUI.toast(err.message || "Failed to submit service request.", "error");
+                }
+            });
+        })();
+    </script>
 </body>
 
 </html>

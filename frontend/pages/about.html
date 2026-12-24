@@ -4,68 +4,114 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>About Us | Lift Management</title>
-    <link rel="stylesheet" href="../css/info-pages.css">
+    <title>LAVISH | About Us — Customized Elevator Solutions</title>
     <link rel="icon" type="image/png" href="../images/MainLogo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+    <style>
+        .about-hero { padding: 136px 0 60px; background: var(--pearl-white); border-bottom: 1px solid var(--concrete-grey); }
+        .about-hero h1 { font-family: var(--font-display); font-size: clamp(2.1rem, 4vw, 3.4rem); font-weight: 700; margin: 12px 0; }
+        .about-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; padding: 52px 0; }
+        @media(max-width:860px){ .about-grid{ grid-template-columns:1fr; } }
+    </style>
 </head>
 
 <body>
-
-    <header>
-        <div class="logo">
-            <img src="../images/MainLogo.png" alt="Logo" class="logo-image">
-            <h1>LAVISH</h1>
-        </div>
-
-        <nav>
-            <ul>
-                <li><a href="MainPage.html">Home</a></li>
-                <li><a href="about.html">About</a></li>
+    <header class="lavish-header">
+        <nav class="lavish-nav">
+            <a href="/" class="lavish-brand">
+                <img src="../images/MainLogo.png" alt="LAVISH Logo">
+                <div class="lavish-brand-text">
+                    <strong>LAVISH</strong>
+                    <span>Customized Elevator Solutions</span>
+                </div>
+            </a>
+            <button type="button" class="lavish-nav-toggle" aria-label="Toggle Menu" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+            <ul class="lavish-nav-links">
+                <li><a href="/">Home</a></li>
+                <li><a href="about.html" class="active">About</a></li>
+                <li><a href="/#floor-2">Elevators</a></li>
+                <li><a href="brochure.html">3D Studio</a></li>
                 <li><a href="services.html">Services</a></li>
+                <li><a href="/#floor-5">Projects</a></li>
                 <li><a href="contact.html">Contact</a></li>
-                <li><a href="faq.html">FAQ</a></li>
             </ul>
+            <div class="lavish-nav-right">
+                <a href="login.html" class="lavish-nav-login">Login</a>
+                <a href="/#floor-6" class="lavish-nav-cta">Get a Quote</a>
+            </div>
         </nav>
     </header>
 
-    <section class="hero">
-        <h1>About Us</h1>
-        <p>
-            LAVISH Lift Management System provides secure, efficient and smart
-            transportation booking services for customers, drivers and businesses.
-        </p>
-    </section>
-
-    <section class="section">
-        <div class="card">
-            <h2>Who We Are</h2>
-            <p>
-                We are building a modern lift booking platform that connects users
-                with trusted drivers through a seamless digital experience.
-            </p>
-        </div>
-
-        <div class="card">
-            <h2>Our Mission</h2>
-            <p>
-                To provide safe, affordable and reliable transportation services
-                through innovative technology and customer-focused solutions.
-            </p>
-        </div>
-
-        <div class="card">
-            <h2>Our Vision</h2>
-            <p>
-                To become a leading mobility platform offering exceptional travel
-                experiences across cities and communities.
+    <section class="about-hero">
+        <div class="container-max">
+            <span class="eyebrow">Company Overview</span>
+            <h1>Architectural Vertical Mobility by LAVISH</h1>
+            <p style="color:var(--text-secondary);max-width:740px;font-size:1.05rem;">
+                LAVISH — Customized Elevator Solutions designs, engineers, installs, and maintains tailored passenger, residential, panoramic, healthcare, and industrial elevator systems. Every project unites precision mechanical engineering with refined architectural finishes and transparent digital lifecycle management.
             </p>
         </div>
     </section>
 
-    <footer>
-        © 2026 LAVISH Lift Management System. All Rights Reserved.
+    <main class="container-max">
+        <div class="about-grid">
+            <article class="arch-card">
+                <span class="eyebrow">Vision</span>
+                <h2 style="margin:10px 0;font-family:var(--font-display);">Elevating Every Structure Thoughtfully</h2>
+                <p>To set a benchmark in customized vertical transportation where architectural aesthetics, passenger safety, and intelligent maintenance platforms operate in seamless harmony.</p>
+            </article>
+
+            <article class="arch-card">
+                <span class="eyebrow">Mission</span>
+                <h2 style="margin:10px 0;font-family:var(--font-display);">Precision Engineering &amp; Accountability</h2>
+                <p>To deliver reliable, energy-conscious, and custom-configured elevator systems backed by responsive field engineering and real-time digital transparency for every building owner.</p>
+            </article>
+
+            <article class="arch-card">
+                <span class="eyebrow">Our Expertise</span>
+                <h3 style="margin-top:10px;">Residential, Commercial &amp; Specialized Lifts</h3>
+                <p>From low-headroom hydraulic villas and whisper-quiet MRL towers to deep stretcher hospital elevators, panoramic glass capsules, and heavy-duty freight systems.</p>
+            </article>
+
+            <article class="arch-card">
+                <span class="eyebrow">Safety Standards</span>
+                <h3 style="margin-top:10px;">Multi-Layer Passenger Protection</h3>
+                <p>Every installation is engineered around fail-safe electromagnetic braking, overspeed governors, multi-beam infrared door curtains, overload sensors, and Automatic Rescue Devices (ARD).</p>
+            </article>
+
+            <article class="arch-card">
+                <span class="eyebrow">Engineering Excellence</span>
+                <h3 style="margin-top:10px;">Variable-Frequency Precision</h3>
+                <p>Closed-loop VVVF drive profiles ensure smooth acceleration, floor leveling accuracy, low acoustic output, and minimized mechanical wear across years of continuous service.</p>
+            </article>
+
+            <article class="arch-card">
+                <span class="eyebrow">Why Choose LAVISH</span>
+                <h3 style="margin-top:10px;">Connected Enterprise Platform</h3>
+                <p>Customers, field technicians, and administrators stay aligned through one connected platform covering 3D cabin configuration, AMC schedules, live fault tracking, and verified billing.</p>
+            </article>
+        </div>
+
+        <section class="arch-card" style="margin-bottom:72px;border-left:3px solid var(--accent);">
+            <span class="eyebrow">Our Commitment</span>
+            <h2 style="font-family:var(--font-display);margin:10px 0;">Built Around Comfort, Safety &amp; Long-Term Reliability</h2>
+            <p style="max-width:860px;">
+                We stand behind every elevator from initial shaft consultation through commissioning and annual preventive care. Explore our <a href="brochure.html" style="color:var(--accent);text-decoration:underline;">3D Elevator Showroom</a> or <a href="contact.html" style="color:var(--accent);text-decoration:underline;">schedule an engineering consultation</a>.
+            </p>
+        </section>
+    </main>
+
+    <footer class="lavish-footer">
+        <div class="container-max">
+            <div class="footer-bottom" style="border-top:none;padding-top:0;">
+                <span>&copy; 2026 LAVISH — Customized Elevator Solutions.</span>
+                <a href="services.html" style="color:var(--accent);">Explore Services</a>
+            </div>
+        </div>
     </footer>
 
+    <script src="../js/main.js"></script>
 </body>
 
 </html>

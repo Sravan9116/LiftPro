@@ -1,126 +1,109 @@
-const db = require("../config/db");
-const User = require("../models/userModel");
-const bcrypt = require("bcrypt");
+const supabase = require("../config/supabase");
+const { sendEmail } = require("../config/email");
 
 exports.registerCustomer = async (req, res) => {
-
     try {
-
-        const {
-            full_name,
-            email,
-            phone,
-            password,
-            role
-        } = req.body;
-
-        // ============================
-        // Validate Required Fields
-        // ============================
+        const { full_name, email, phone, password } = req.body;
 
         if (!full_name || !email || !phone || !password) {
-
             return res.status(400).json({
-
                 success: false,
-
-                message: "All fields are required."
-
+                message: "Full name, email, phone number, and password are required."
             });
-
         }
 
-        // ============================
-        // Check Existing User
-        // ============================
-
-        const existingUser = await User.findByEmail(email);
-
-        if (existingUser) {
-
+        if (String(password).length < 6) {
             return res.status(400).json({
-
                 success: false,
-
-                message: "Email already registered."
-
+                message: "Password must be at least 6 characters long."
             });
-
         }
 
-        // ============================
-        // Encrypt Password
-        // ============================
+        const normalizedEmail = String(email).trim().toLowerCase();
 
-        const hashedPassword = await bcrypt.hash(password, 10);
-
-        // ============================
-        // Insert into users table
-        // ============================
-
-        const newUser = await User.create({
-
-            full_name,
-
-            email,
-
-            password: hashedPassword,
-
-            role,
-
-            phone,
-
-            account_status: "Active"
-
+        // Check existing application user
+        const existing = await supabase.rest("users", {
+            query: `select=user_id,email&email=eq.${encodeURIComponent(normalizedEmail)}&limit=1`
         });
 
-        // ============================
-        // Insert into customers table
-        // ============================
+        if (existing && existing.length > 0) {
+            return res.status(409).json({
+                success: false,
+                message: "An account with this email already exists."
+            });
+        }
 
-        await db.query(
+        // Create account in Supabase Auth (always Customer role, never trust client role)
+        const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5000";
+        const signupRes = await supabase.supabaseFetch("/auth/v1/signup", {
+            method: "POST",
+            useSecret: false,
+            body: {
+                email: normalizedEmail,
+                password,
+                data: {
+                    full_name: String(full_name).trim(),
+                    phone: String(phone).trim()
+                },
+                redirect_to: `${frontendUrl}/pages/login.html`
+            }
+        });
 
-            `INSERT INTO customers
-            (
-                user_id
-            )
-            VALUES
-            (
-                $1
-            )`,
+        const authUser = signupRes.user || signupRes;
+        const authUserId = authUser && authUser.id;
 
-            [
+        if (authUserId) {
+            // Ensure profile exists even if DB trigger hasn't been executed yet
+            const checkUser = await supabase.rest("users", {
+                query: `select=user_id&auth_user_id=eq.${encodeURIComponent(authUserId)}&limit=1`
+            });
 
-                newUser.user_id
+            if (!checkUser || checkUser.length === 0) {
+                const insertedUsers = await supabase.rest("users", {
+                    method: "POST",
+                    body: {
+                        auth_user_id: authUserId,
+                        full_name: String(full_name).trim(),
+                        email: normalizedEmail,
+                        phone: String(phone).trim(),
+                        role: "Customer",
+                        account_status: "Active"
+                    }
+                });
+                const newUser = insertedUsers && insertedUsers[0];
+                if (newUser) {
+                    const custCode = `CUST-${newUser.user_id.replace(/-/g, "").slice(0, 6).toUpperCase()}`;
+                    await supabase.rest("customers", {
+                        method: "POST",
+                        body: {
+                            user_id: newUser.user_id,
+                            customer_code: custCode,
+                            contact_person: String(full_name).trim()
+                        }
+                    });
+                }
+            }
+        }
 
-            ]
+        // Optional welcome email via Nodemailer if SMTP is configured
+        await sendEmail({
+            to: normalizedEmail,
+            subject: "Welcome to LAVISH — Customized Elevator Solutions",
+            html: `<h2>Welcome to LAVISH, ${String(full_name).trim()}</h2><p>Your Customer Portal registration has been received. Please verify your email address if prompted by Supabase Auth to sign in.</p>`
+        }).catch(() => {});
 
-        );
-
-        // ============================
-
-        res.status(201).json({
-
+        return res.status(201).json({
             success: true,
-
-            message: "Customer Registered Successfully"
-
+            requiresEmailVerification: !signupRes.access_token,
+            message: signupRes.access_token
+                ? "Customer registered successfully."
+                : "Registration successful! Please check your email to verify your account before logging in."
         });
-
-    }
-
-    catch (err) {
-
-        console.error(err);
-
-        res.status(500).json({
-
+    } catch (err) {
+        console.error("registerCustomer error:", err);
+        return res.status(err.statusCode || 500).json({
             success: false,
-
-            message: "Server Error"
-
+            message: err.message || "Registration failed."
         });
-
     }
-
 };

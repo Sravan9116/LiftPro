@@ -1,0 +1,80 @@
+/* ==========================================================================
+   LAVISH Global Responsive Rules (320px .. 2560px) (responsive.css)
+   ========================================================================== */
+
+@media (max-width: 1200px) {
+    .kpi-grid,
+    .charts-grid-2 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 960px) {
+    .lavish-nav-toggle {
+        display: inline-grid;
+        place-items: center;
+    }
+
+    .lavish-nav-links {
+        display: none;
+        position: fixed;
+        top: calc(var(--header-h) + 20px);
+        left: 14px;
+        right: 14px;
+        background: var(--pure-white);
+        border: 1px solid var(--platinum-silver);
+        border-radius: var(--radius-md);
+        box-shadow: var(--soft-shadow);
+        flex-direction: column;
+        padding: 16px;
+        align-items: stretch;
+        z-index: 1001;
+    }
+
+    .lavish-nav-links.open {
+        display: flex;
+    }
+
+    .auth-container {
+        grid-template-columns: 1fr;
+    }
+
+    .dash-sidebar {
+        transform: translateX(-100%);
+    }
+
+    .dash-sidebar.open {
+        transform: translateX(0);
+    }
+
+    .dash-main,
+    .dash-body.sidebar-collapsed .dash-main {
+        margin-left: 0;
+        padding: 16px 14px 48px;
+    }
+
+    .mobile-sidebar-toggle {
+        display: inline-grid;
+    }
+    .sidebar-collapse-btn {
+        display: none;
+    }
+}
+
+@media (max-width: 640px) {
+    .kpi-grid,
+    .charts-grid-2,
+    .form-grid-2,
+    .form-grid-3,
+    .auth-pillars {
+        grid-template-columns: 1fr;
+    }
+
+    .elevator-card {
+        flex: 0 0 290px;
+    }
+
+    .viewer-canvas-box {
+        height: 360px;
+    }
+}

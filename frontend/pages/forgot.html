@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LAVISH | Account Recovery &amp; Password Reset</title>
+    <link rel="icon" type="image/png" href="../images/MainLogo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/auth.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+</head>
+
+<body class="auth-page">
+    <header class="lavish-header">
+        <nav class="lavish-nav">
+            <a href="/" class="lavish-brand">
+                <img src="../images/MainLogo.png" alt="LAVISH Logo">
+                <div class="lavish-brand-text">
+                    <strong>LAVISH</strong>
+                    <span>Elevator Systems</span>
+                </div>
+            </a>
+            <div class="lavish-nav-right">
+                <a href="/" class="lavish-nav-login">Home</a>
+                <a href="login.html" class="lavish-nav-cta">Back to Login</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="auth-container" style="grid-template-columns:1fr;max-width:520px;">
+        <section class="auth-card">
+            <span class="eyebrow">Account Recovery</span>
+            <h2 id="recoveryTitle" style="font-family:var(--font-display);font-size:2rem;margin:10px 0 8px;">Forgot Password</h2>
+            <p id="recoverySubtitle" style="color:var(--text-secondary);font-size:0.9rem;margin-bottom:22px;">
+                Enter your registered email address and Supabase will send a secure recovery verification link / OTP.
+            </p>
+
+            <div id="recoveryBanner" class="auth-status-banner"></div>
+
+            <form id="forgotRequestForm">
+                <div class="field-group input-icon-wrap float-field">
+                    <i class="fa-solid fa-envelope"></i>
+                    <input type="email" id="recEmail" class="form-control" placeholder=" " required>
+                    <label for="recEmail">Email Address</label>
+                </div>
+                <button type="submit" class="btn-lavish btn-lime" style="width:100%;">
+                    <i class="fa-solid fa-paper-plane"></i> Send Recovery Email
+                </button>
+            </form>
+
+            <form id="resetConfirmForm" style="display:none;">
+                <div class="field-group input-icon-wrap float-field">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="newPassword" class="form-control" minlength="6" placeholder=" " required>
+                    <label for="newPassword">New Password</label>
+                </div>
+                <div class="field-group input-icon-wrap float-field">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="confirmNewPassword" class="form-control" minlength="6" placeholder=" " required>
+                    <label for="confirmNewPassword">Confirm New Password</label>
+                </div>
+                <button type="submit" class="btn-lavish btn-lime" style="width:100%;">
+                    <i class="fa-solid fa-key"></i> Update Password
+                </button>
+            </form>
+        </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/main.js"></script>
+    <script src="../js/supabase.js"></script>
+    <script src="../js/api.js"></script>
+    <script>
+        (function () {
+            const banner = document.getElementById("recoveryBanner");
+            const reqForm = document.getElementById("forgotRequestForm");
+            const resetForm = document.getElementById("resetConfirmForm");
+            let recoveryToken = "";
+
+            function setBanner(msg, type) {
+                banner.textContent = msg;
+                banner.className = `auth-status-banner ${type}`;
+            }
+
+            document.addEventListener("DOMContentLoaded", async () => {
+                const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+                const token = hashParams.get("access_token");
+                const type = hashParams.get("type");
+
+                if (token && type === "recovery") {
+                    recoveryToken = token;
+                } else {
+                    const client = await LavishSupabase.getClient();
+                    if (client) {
+                        const { data } = await client.auth.getSession();
+                        if (data && data.session && window.location.hash.includes("recovery")) {
+                            recoveryToken = data.session.access_token;
+                        }
+                    }
+                }
+
+                if (recoveryToken) {
+                    document.getElementById("recoveryTitle").textContent = "Set New Password";
+                    document.getElementById("recoverySubtitle").textContent = "Enter and confirm your new account password below.";
+                    reqForm.style.display = "none";
+                    resetForm.style.display = "block";
+                }
+            });
+
+            reqForm.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                try {
+                    const res = await LavishAPI.post("/api/auth/forgot-password", {
+                        email: document.getElementById("recEmail").value.trim()
+                    }, { auth: false });
+                    setBanner(res.message, "success");
+                    reqForm.reset();
+                } catch (err) {
+                    setBanner(err.message || "Failed to send recovery email.", "error");
+                }
+            });
+
+            resetForm.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const pw = document.getElementById("newPassword").value;
+                const cpw = document.getElementById("confirmNewPassword").value;
+                if (pw !== cpw) {
+                    setBanner("Passwords do not match.", "error");
+                    return;
+                }
+                try {
+                    const res = await fetch("/api/auth/reset-password", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            Authorization: `Bearer ${recoveryToken}`
+                        },
+                        body: JSON.stringify({ password: pw })
+                    });
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.message);
+                    setBanner(data.message, "success");
+                    setTimeout(() => { window.location.href = "login.html"; }, 1800);
+                } catch (err) {
+                    setBanner(err.message || "Unable to update password.", "error");
+                }
+            });
+        })();
+    </script>
+</body>
+
+</html>

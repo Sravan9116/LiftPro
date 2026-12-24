@@ -1,2145 +1,385 @@
-/*=========================================================
-        LAVISH ENTERPRISE CUSTOMER PORTAL
-                user.js
-                PART - 1
-=========================================================*/
-
-"use strict";
-
-/*=========================================================
-                    GLOBAL VARIABLES
-=========================================================*/
-
-const body = document.body;
-
-const sidebar = document.querySelector(".sidebar");
-
-const menuItems = document.querySelectorAll(".menu li");
-
-const searchInput = document.querySelector(".search-box input");
-
-const cards = document.querySelectorAll(
-".stat-card,.lift-card,.profile-card,.notification-card,.glass-card"
-);
-
-const cursor = document.querySelector(".cursor");
-
-const themeButton = document.querySelector(".theme-toggle");
-
-const sidebarButton = document.querySelector(".sidebar-toggle");
-
-/*=========================================================
-                    PAGE LOADER
-=========================================================*/
-
-window.addEventListener("load", () => {
-
-    body.classList.add("loaded");
-
-});
-
-/*=========================================================
-                ACTIVE SIDEBAR MENU
-=========================================================*/
-
-menuItems.forEach(item => {
-
-    item.addEventListener("click", () => {
-
-        menuItems.forEach(i => i.classList.remove("active"));
-
-        item.classList.add("active");
-
-    });
-
-});
-
-/*=========================================================
-                    SIDEBAR TOGGLE
-=========================================================*/
-
-if(sidebarButton){
-
-    sidebarButton.addEventListener("click",()=>{
-
-        sidebar.classList.toggle("collapsed");
-
-    });
-
-}
-
-/*=========================================================
-                    SEARCH FILTER
-=========================================================*/
-
-if(searchInput){
-
-searchInput.addEventListener("keyup",function(){
-
-const value=this.value.toLowerCase();
-
-cards.forEach(card=>{
-
-const text=card.innerText.toLowerCase();
-
-card.style.display=text.includes(value)?"block":"none";
-
-});
-
-});
-
-}
-
-/*=========================================================
-                    DARK MODE
-=========================================================*/
-
-const currentTheme=localStorage.getItem("lavish-theme");
-
-if(currentTheme==="dark"){
-
-body.classList.add("dark");
-
-}
-
-if(themeButton){
-
-themeButton.addEventListener("click",()=>{
-
-body.classList.toggle("dark");
-
-const theme=
-
-body.classList.contains("dark")
-
-?
-
-"dark"
-
-:
-
-"light";
-
-localStorage.setItem(
-
-"lavish-theme",
-
-theme
-
-);
-
-});
-
-}
-
-/*=========================================================
-                    CUSTOM CURSOR
-=========================================================*/
-
-if(cursor){
-
-document.addEventListener(
-
-"mousemove",
-
-e=>{
-
-cursor.style.left=e.clientX+"px";
-
-cursor.style.top=e.clientY+"px";
-
-}
-
-);
-
-}
-
-/*=========================================================
-                RIPPLE BUTTON EFFECT
-=========================================================*/
-
-const buttons=
-
-document.querySelectorAll(
-
-".primary-btn,.secondary-btn,.btn-gradient"
-
-);
-
-buttons.forEach(button=>{
-
-button.addEventListener(
-
-"click",
-
-function(e){
-
-const circle=document.createElement("span");
-
-const diameter=Math.max(
-
-button.clientWidth,
-
-button.clientHeight
-
-);
-
-const radius=diameter/2;
-
-circle.style.width=
-
-circle.style.height=
-
-`${diameter}px`;
-
-circle.style.left=
-
-`${e.clientX-
-
-button.offsetLeft-
-
-radius}px`;
-
-circle.style.top=
-
-`${e.clientY-
-
-button.offsetTop-
-
-radius}px`;
-
-circle.classList.add("ripple");
-
-const ripple=
-
-button.getElementsByClassName(
-
-"ripple"
-
-)[0];
-
-if(ripple){
-
-ripple.remove();
-
-}
-
-button.appendChild(circle);
-
-}
-
-);
-
-});
-
-/*=========================================================
-                SCROLL ANIMATION
-=========================================================*/
-
-const observer=
-
-new IntersectionObserver(
-
-entries=>{
-
-entries.forEach(entry=>{
-
-if(entry.isIntersecting){
-
-entry.target.classList.add(
-
-"fade-up"
-
-);
-
-}
-
-});
-
-},
-
-{
-
-threshold:.15
-
-}
-
-);
-
-cards.forEach(card=>{
-
-observer.observe(card);
-
-});
-
-/*=========================================================
-                SMOOTH SCROLL
-=========================================================*/
-
-document.querySelectorAll(
-
-'a[href^="#"]'
-
-)
-
-.forEach(anchor=>{
-
-anchor.addEventListener(
-
-"click",
-
-function(e){
-
-e.preventDefault();
-
-const target=
-
-document.querySelector(
-
-this.getAttribute("href")
-
-);
-
-if(target){
-
-target.scrollIntoView({
-
-behavior:"smooth"
-
-});
-
-}
-
-});
-
-});
-
-/*=========================================================
-                CURRENT DATE
-=========================================================*/
-
-const dateContainer=
-
-document.querySelector(".current-date");
-
-if(dateContainer){
-
-const today=new Date();
-
-dateContainer.innerHTML=
-
-today.toDateString();
-
-}
-
-/*=========================================================
-                WINDOW SCROLL
-=========================================================*/
-
-window.addEventListener(
-
-"scroll",
-
-()=>{
-
-if(window.scrollY>120){
-
-body.classList.add(
-
-"scrolled"
-
-);
-
-}
-
-else{
-
-body.classList.remove(
-
-"scrolled"
-
-);
-
-}
-
-});
-
-function copyText(text){
-
-navigator.clipboard.writeText(text)
-
-.then(()=>{
-
-showToast(
-
-"Copied Successfully",
-
-"success"
-
-);
-
-});
-
-}
-
-/*=========================================================
-                TOAST
-=========================================================*/
-
-function showToast(message,type="success"){
-
-const toast=
-
-document.createElement("div");
-
-toast.className=
-
-`toast ${type}`;
-
-toast.innerHTML=
-
-message;
-
-document.body.appendChild(toast);
-
-setTimeout(()=>{
-
-toast.classList.add("show");
-
-},100);
-
-setTimeout(()=>{
-
-toast.remove();
-
-},3000);
-
-}
-
-function generateID(prefix){
-
-return prefix+
-
-Math.floor(
-
-100000+
-
-Math.random()*900000
-
-);
-
-}
-
-function formatDate(){
-
-const date=new Date();
-
-return date.toLocaleDateString(
-
-"en-IN"
-
-);
-
-}
-
-
-console.log(
-
-"%cLAVISH Customer Portal Loaded",
-
-"color:#2563EB;font-size:18px;font-weight:bold;"
-
-);
-
-
-/*=========================================================
-        LAVISH ENTERPRISE CUSTOMER PORTAL
-                user.js
-                PART - 2
-=========================================================*/
-
-
-/*=========================================================
-                COUNTER ANIMATION
-=========================================================*/
-
-const counters = document.querySelectorAll(".stat-card h2");
-
-function animateCounter(counter){
-
-    const target = parseInt(counter.innerText.replace(/\D/g,""));
-
-    if(isNaN(target)) return;
-
-    let current = 0;
-
-    const speed = Math.max(1, Math.ceil(target / 80));
-
-    const update = () =>{
-
-        current += speed;
-
-        if(current >= target){
-
-            counter.innerText = target;
-
-            return;
-
-        }
-
-        counter.innerText = current;
-
-        requestAnimationFrame(update);
-
-    }
-
-    update();
-
-}
-
-counters.forEach(counter=>{
-
-    animateCounter(counter);
-
-});
-
-
-/*=========================================================
-                CARD FADE ANIMATION
-=========================================================*/
-
-const dashboardCards = document.querySelectorAll(
-
-".stat-card,.lift-card,.invoice-card,.payment-box,.notification-card"
-
-);
-
-dashboardCards.forEach((card,index)=>{
-
-    card.style.opacity="0";
-
-    card.style.transform="translateY(40px)";
-
-    setTimeout(()=>{
-
-        card.style.transition=".6s ease";
-
-        card.style.opacity="1";
-
-        card.style.transform="translateY(0)";
-
-    },index*120);
-
-});
-
-
-/*=========================================================
-                WELCOME CARD
-=========================================================*/
-
-const welcomeCard=document.querySelector(".welcome-card");
-
-if(welcomeCard){
-
-    welcomeCard.style.opacity="0";
-
-    welcomeCard.style.transform="translateY(30px)";
-
-    setTimeout(()=>{
-
-        welcomeCard.style.transition=".8s ease";
-
-        welcomeCard.style.opacity="1";
-
-        welcomeCard.style.transform="translateY(0)";
-
-    },300);
-
-}
-
-
-/*=========================================================
-                PROGRESS BAR
-=========================================================*/
-
-const progressBars=document.querySelectorAll(".progress-bar");
-
-progressBars.forEach(bar=>{
-
-    const width=bar.dataset.progress;
-
-    if(width){
-
-        bar.style.width="0%";
-
-        setTimeout(()=>{
-
-            bar.style.transition="1.5s ease";
-
-            bar.style.width=width+"%";
-
-        },300);
-
-    }
-
-});
-
-
-/*=========================================================
-                FLOATING CARD EFFECT
-=========================================================*/
-
-dashboardCards.forEach(card=>{
-
-    card.addEventListener("mouseenter",()=>{
-
-        card.style.transform="translateY(-10px)";
-
-    });
-
-    card.addEventListener("mouseleave",()=>{
-
-        card.style.transform="translateY(0px)";
-
-    });
-
-});
-
-
-/*=========================================================
-                QUICK ACTIONS
-=========================================================*/
-
-const quickCards=document.querySelectorAll(".quick-card");
-
-quickCards.forEach(card=>{
-
-    card.addEventListener("click",()=>{
-
-        const page=card.dataset.page;
-
-        if(page){
-
-            window.location.href=page;
-
-        }
-
-    });
-
-});
-
-
-/*=========================================================
-                ACTIVE CARD
-=========================================================*/
-
-dashboardCards.forEach(card=>{
-
-    card.addEventListener("click",()=>{
-
-        dashboardCards.forEach(c=>{
-
-            c.classList.remove("selected-card");
-
+/**
+ * LAVISH Customer Portal Dashboard Controller (user.js)
+ */
+(function (global) {
+    let portalData = null;
+
+    function switchSection(name) {
+        document.querySelectorAll("#custMenu button[data-section]").forEach(b => {
+            b.classList.toggle("active", b.getAttribute("data-section") === name);
         });
+        document.querySelectorAll(".dash-section").forEach(sec => {
+            sec.classList.toggle("active", sec.id === `sec-${name}`);
+        });
+        document.getElementById("custSidebar").classList.remove("open");
+    }
 
-        card.classList.add("selected-card");
+    async function loadDashboard() {
+        const res = await LavishAPI.get("/api/customer/dashboard");
+        portalData = res;
+        const user = res.user || {};
+        const cust = res.customer || {};
 
+        document.getElementById("custName").textContent = user.full_name || "Customer";
+        document.getElementById("custCode").textContent = cust.customer_code || "CUST";
+        document.getElementById("custAvatar").textContent = (user.full_name || "C")[0].toUpperCase();
+        document.getElementById("custWelcomeSub").textContent = cust.building_name ? `${cust.building_name} — ${cust.customer_type}` : "LAVISH Customer Portal";
+
+        const amcPill = document.getElementById("custAmcPill");
+        amcPill.textContent = `AMC: ${cust.amc_status || "None"}`;
+        amcPill.className = `status-pill ${cust.amc_status || ""}`;
+
+        // KPIs
+        document.getElementById("kpiCustLifts").textContent = (res.lifts || []).length;
+        document.getElementById("kpiCustComplaints").textContent = (res.complaints || []).filter(c => !["Resolved", "Closed"].includes(c.complaint_status)).length;
+        document.getElementById("kpiCustServices").textContent = (res.services || []).length;
+        document.getElementById("kpiCustInvoices").textContent = (res.invoices || []).filter(i => i.payment_status !== "Paid").length;
+
+        // Populate lift selects
+        const liftOpts = `<option value="">Select Lift</option>` + (res.lifts || []).map(l =>
+            `<option value="${l.lift_id}">${LavishUI.escapeHtml(l.lift_name)} (${LavishUI.escapeHtml(l.lift_model)})</option>`
+        ).join("");
+        document.getElementById("csLiftId").innerHTML = liftOpts;
+        document.getElementById("cmpLiftId").innerHTML = liftOpts;
+
+        // Overview lifts
+        document.getElementById("custOverviewLifts").innerHTML = (res.lifts || []).length
+            ? res.lifts.map(l => `
+                <tr>
+                    <td>${LavishUI.escapeHtml(l.lift_name)}</td>
+                    <td>${LavishUI.escapeHtml(l.lift_model)}</td>
+                    <td>${l.floors}</td>
+                    <td>${LavishUI.escapeHtml(l.employees && l.employees.users ? l.employees.users.full_name : "Unassigned")}</td>
+                    <td><span class="status-pill ${l.lift_status}">${LavishUI.escapeHtml(l.lift_status)}</span></td>
+                </tr>`).join("")
+            : `<tr><td colspan="5" class="empty-state">No lifts linked to your account yet.</td></tr>`;
+
+        // Detailed lifts
+        document.getElementById("custLiftsBody").innerHTML = (res.lifts || []).length
+            ? res.lifts.map(l => `
+                <tr>
+                    <td>${LavishUI.escapeHtml(l.lift_name)}</td>
+                    <td>${LavishUI.escapeHtml(l.lift_model)} (${LavishUI.escapeHtml(l.lift_type)})</td>
+                    <td>${LavishUI.escapeHtml(l.capacity)} / ${LavishUI.escapeHtml(l.speed)}</td>
+                    <td>${l.floors}</td>
+                    <td>${LavishUI.formatDate(l.installation_date)}</td>
+                    <td>${LavishUI.formatDate(l.warranty_expiry)}</td>
+                    <td><span class="status-pill ${l.lift_status}">${LavishUI.escapeHtml(l.lift_status)}</span></td>
+                </tr>`).join("")
+            : `<tr><td colspan="7" class="empty-state">No lifts installed yet.</td></tr>`;
+
+        // Services
+        document.getElementById("custServicesBody").innerHTML = (res.services || []).length
+            ? res.services.map(s => `
+                <tr>
+                    <td>${LavishUI.escapeHtml(s.service_number || "—")}</td>
+                    <td>${LavishUI.escapeHtml(s.service_type)}</td>
+                    <td>${LavishUI.escapeHtml(s.lifts ? s.lifts.lift_name : "—")}</td>
+                    <td>${LavishUI.escapeHtml(s.employees && s.employees.users ? s.employees.users.full_name : "Pending")}</td>
+                    <td>${LavishUI.formatDate(s.scheduled_date)}</td>
+                    <td><span class="status-pill ${s.service_status}">${LavishUI.escapeHtml(s.service_status)}</span></td>
+                    <td>${s.report_url ? `<a href="${LavishUI.escapeHtml(s.report_url)}" target="_blank" style="color:var(--accent);">View</a>` : "—"}</td>
+                </tr>`).join("")
+            : `<tr><td colspan="7" class="empty-state">No service history yet.</td></tr>`;
+        LavishUI.enhanceTable({ tableId: "custServicesTable", searchInputId: "custSrvSearch", filterSelectId: "custSrvStatus", filterColIndex: 5, paginationId: "custSrvPager" });
+
+        // Complaints
+        document.getElementById("custComplaintsBody").innerHTML = (res.complaints || []).length
+            ? res.complaints.map(c => `
+                <tr>
+                    <td>${LavishUI.escapeHtml(c.complaint_number || "—")}</td>
+                    <td>${LavishUI.escapeHtml(c.complaint_title)}</td>
+                    <td>${LavishUI.escapeHtml(c.lifts ? c.lifts.lift_name : "—")}</td>
+                    <td><span class="status-pill ${c.priority}">${LavishUI.escapeHtml(c.priority)}</span></td>
+                    <td>${LavishUI.escapeHtml(c.employees && c.employees.users ? c.employees.users.full_name : "Pending")}</td>
+                    <td><span class="status-pill ${c.complaint_status}">${LavishUI.escapeHtml(c.complaint_status)}</span></td>
+                    <td>${LavishUI.formatDate(c.created_at)}</td>
+                </tr>`).join("")
+            : `<tr><td colspan="7" class="empty-state">No complaints raised.</td></tr>`;
+        LavishUI.enhanceTable({ tableId: "custComplaintsTable", searchInputId: "custCmpSearch", filterSelectId: "custCmpStatus", filterColIndex: 5, paginationId: "custCmpPager" });
+
+        // Customizations
+        document.getElementById("custCustomBody").innerHTML = (res.customizations || []).length
+            ? res.customizations.map(cu => {
+                const cfg = cu.configuration || {};
+                return `<tr>
+                    <td>${LavishUI.escapeHtml(cu.lift_models ? cu.lift_models.model_name : (cfg.model_name || "Custom"))}</td>
+                    <td>${LavishUI.escapeHtml(cfg.wall || cfg.exterior || "—")} / ${LavishUI.escapeHtml(cfg.interior || cfg.flooring || "—")}</td>
+                    <td>${LavishUI.escapeHtml(cfg.lighting || "—")} / ${LavishUI.escapeHtml(cfg.flooring || "—")}</td>
+                    <td>${LavishUI.escapeHtml(cfg.capacity || "—")} (${LavishUI.escapeHtml(cfg.doorType || "—")})</td>
+                    <td>${cu.estimated_price ? LavishUI.formatCurrency(cu.estimated_price) : "Contact for Quotation"}</td>
+                    <td style="display:flex;gap:6px;">
+                        <a href="../brochure.html?customizationId=${encodeURIComponent(cu.customization_id)}" class="btn-lavish btn-outline btn-sm">Edit 3D</a>
+                        <button class="btn-lavish btn-lime btn-sm" onclick="CustApp.quoteCustom('${cu.model_id}', '${cu.customization_id}')">Quote</button>
+                    </td>
+                </tr>`;
+            }).join("")
+            : `<tr><td colspan="6" class="empty-state">No saved customizations yet. Visit the 3D Studio to design yours.</td></tr>`;
+
+        // Quotations
+        document.getElementById("custQuotesBody").innerHTML = (res.quotations || []).length
+            ? res.quotations.map(q => `
+                <tr>
+                    <td>${LavishUI.escapeHtml(q.quotation_number || "—")}</td>
+                    <td>${LavishUI.escapeHtml(q.lift_models ? q.lift_models.model_name : "Custom")}</td>
+                    <td>${q.quoted_amount ? LavishUI.formatCurrency(q.quoted_amount) : "Awaiting Review"}</td>
+                    <td><span class="status-pill ${q.quotation_status}">${LavishUI.escapeHtml(q.quotation_status)}</span></td>
+                    <td>${LavishUI.escapeHtml(q.admin_notes || "—")}</td>
+                    <td>${LavishUI.formatDate(q.created_at)}</td>
+                </tr>`).join("")
+            : `<tr><td colspan="6" class="empty-state">No quotation requests yet.</td></tr>`;
+
+        // AMC
+        document.getElementById("amcPlanVal").textContent = cust.amc_plan || "None";
+        document.getElementById("amcStatusVal").textContent = cust.amc_status || "None";
+        document.getElementById("amcExpiryVal").textContent = LavishUI.formatDate(cust.amc_expiry);
+
+        // Invoices & Payments
+        document.getElementById("custInvoicesBody").innerHTML = (res.invoices || []).length
+            ? res.invoices.map(i => `
+                <tr>
+                    <td>${LavishUI.escapeHtml(i.invoice_number)}</td>
+                    <td>${LavishUI.escapeHtml(i.invoice_type)}</td>
+                    <td>${LavishUI.escapeHtml(i.description || "—")}</td>
+                    <td>${LavishUI.formatCurrency(i.total_amount)}</td>
+                    <td>${LavishUI.formatDate(i.due_date)}</td>
+                    <td><span class="status-pill ${i.payment_status}">${LavishUI.escapeHtml(i.payment_status)}</span></td>
+                    <td>${i.payment_status !== "Paid"
+                        ? `<button class="btn-lavish btn-lime btn-sm" onclick="CustApp.payInvoice('${i.invoice_id}')">Pay Now</button>`
+                        : `<span style="color:var(--accent);">Settled</span>`}</td>
+                </tr>`).join("")
+            : `<tr><td colspan="7" class="empty-state">No invoices available.</td></tr>`;
+        LavishUI.enhanceTable({ tableId: "custInvoicesTable", searchInputId: "custInvSearch", filterSelectId: "custInvStatus", filterColIndex: 5, paginationId: "custInvPager" });
+
+        document.getElementById("custPaymentsBody").innerHTML = (res.payments || []).length
+            ? res.payments.map(p => `
+                <tr>
+                    <td>${LavishUI.escapeHtml(p.transaction_reference || p.payment_id.slice(0, 8))}</td>
+                    <td>${LavishUI.escapeHtml(p.invoices ? p.invoices.invoice_number : "—")}</td>
+                    <td>${LavishUI.formatCurrency(p.amount)}</td>
+                    <td>${LavishUI.escapeHtml(p.payment_method)}</td>
+                    <td><span class="status-pill ${p.payment_status}">${LavishUI.escapeHtml(p.payment_status)}</span></td>
+                    <td>${LavishUI.formatDate(p.verified_at || p.created_at)}</td>
+                    <td>${p.payment_status === "Verified" ? `<button class="btn-lavish btn-outline btn-sm" onclick="CustApp.printReceipt('${p.payment_id}')">Receipt</button>` : "—"}</td>
+                </tr>`).join("")
+            : `<tr><td colspan="7" class="empty-state">No payment history yet.</td></tr>`;
+        LavishUI.enhanceTable({ tableId: "custPaymentsTable", searchInputId: "custPaySearch", paginationId: "custPayPager" });
+
+        // Documents
+        document.getElementById("custDocsBody").innerHTML = (res.documents || []).length
+            ? res.documents.map(d => `
+                <tr>
+                    <td>${LavishUI.escapeHtml(d.document_name)}</td>
+                    <td>${LavishUI.escapeHtml(d.document_type)}</td>
+                    <td>${LavishUI.formatDate(d.uploaded_at)}</td>
+                    <td><a href="${LavishUI.escapeHtml(d.document_url)}" target="_blank" style="color:var(--accent);">Open</a></td>
+                </tr>`).join("")
+            : `<tr><td colspan="4" class="empty-state">No documents uploaded.</td></tr>`;
+
+        // Profile form
+        document.getElementById("cpName").value = user.full_name || "";
+        document.getElementById("cpPhone").value = user.phone || "";
+        document.getElementById("cpCompany").value = cust.company_name || "";
+        document.getElementById("cpBuilding").value = cust.building_name || "";
+        document.getElementById("cpGst").value = cust.gst_number || "";
+        document.getElementById("cpType").value = cust.customer_type || "Residential";
+        document.getElementById("cpAddress").value = cust.installation_address || cust.address || "";
+        document.getElementById("cpCity").value = cust.city || "";
+        document.getElementById("cpStatePin").value = [cust.state, cust.pincode].filter(Boolean).join(" - ");
+
+        await loadSupportChat();
+    }
+
+    async function loadSupportChat() {
+        try {
+            const res = await LavishAPI.get("/api/customer/support-messages");
+            const box = document.getElementById("chatMessagesBox");
+            const msgs = res.messages || [];
+            box.innerHTML = msgs.length ? msgs.map(m => `
+                <div style="margin-bottom:10px;padding:10px 14px;border-radius:12px;border:1px solid var(--metal-border);background:${m.sender_role === "Customer" ? "#EFF6FF" : "#FFFFFF"};">
+                    <small style="color:var(--accent);font-weight:600;">${LavishUI.escapeHtml(m.users ? m.users.full_name : m.sender_role)} (${LavishUI.escapeHtml(m.sender_role)})</small>
+                    <p style="margin-top:4px;font-size:0.9rem;">${LavishUI.escapeHtml(m.message)}</p>
+                </div>`).join("") : '<div class="empty-state">Start a conversation with LAVISH Support.</div>';
+            box.scrollTop = box.scrollHeight;
+        } catch {}
+    }
+
+    // Bindings
+    document.querySelectorAll("#custMenu button[data-section]").forEach(b => {
+        b.addEventListener("click", () => switchSection(b.getAttribute("data-section")));
     });
+    document.getElementById("custNotifBtn").addEventListener("click", () => switchSection("notifications"));
+    document.getElementById("custLogoutBtn").addEventListener("click", () => LavishAuth.logout());
 
-});
-
-
-/*=========================================================
-                LIVE CLOCK
-=========================================================*/
-
-const liveClock=document.querySelector(".live-clock");
-
-function updateClock(){
-
-    if(!liveClock) return;
-
-    const now=new Date();
-
-    liveClock.innerHTML=now.toLocaleTimeString();
-
-}
-
-setInterval(updateClock,1000);
-
-updateClock();
-
-
-/*=========================================================
-                LIVE DATE
-=========================================================*/
-
-const liveDate=document.querySelector(".live-date");
-
-function updateDate(){
-
-    if(!liveDate) return;
-
-    const now=new Date();
-
-    liveDate.innerHTML=now.toLocaleDateString(
-
-        "en-IN",
-
-        {
-
-            weekday:"long",
-
-            day:"numeric",
-
-            month:"long",
-
-            year:"numeric"
-
-        }
-
-    );
-
-}
-
-updateDate();
-
-
-/*=========================================================
-                RANDOM GREETING
-=========================================================*/
-
-const greeting=document.querySelector(".greeting");
-
-if(greeting){
-
-    const hour=new Date().getHours();
-
-    let text="";
-
-    if(hour<12){
-
-        text="Good Morning ☀️";
-
-    }
-
-    else if(hour<17){
-
-        text="Good Afternoon 🌤️";
-
-    }
-
-    else{
-
-        text="Good Evening 🌙";
-
-    }
-
-    greeting.innerHTML=text;
-
-}
-
-
-/*=========================================================
-                SERVICE STATUS
-=========================================================*/
-
-const statusBadges=document.querySelectorAll(".status");
-
-statusBadges.forEach(status=>{
-
-    const value=status.innerText.toLowerCase();
-
-    if(value.includes("active")){
-
-        status.classList.add("operational");
-
-    }
-
-    if(value.includes("completed")){
-
-        status.classList.add("operational");
-
-    }
-
-    if(value.includes("maintenance")){
-
-        status.classList.add("maintenance");
-
-    }
-
-    if(value.includes("pending")){
-
-        status.classList.add("warning");
-
-    }
-
-});
-
-
-/*=========================================================
-                AUTO REFRESH TIMER
-=========================================================*/
-
-let refreshSeconds=300;
-
-const refreshLabel=document.querySelector(".refresh-timer");
-
-if(refreshLabel){
-
-    setInterval(()=>{
-
-        refreshSeconds--;
-
-        refreshLabel.innerHTML=
-
-        `Refreshing in ${refreshSeconds}s`;
-
-        if(refreshSeconds<=0){
-
-            location.reload();
-
-        }
-
-    },1000);
-
-}
-
-
-/*=========================================================
-                DASHBOARD SUMMARY
-=========================================================*/
-
-function updateDashboardSummary(){
-
-    const totalCards=document.querySelectorAll(".lift-card").length;
-
-    const summary=document.querySelector(".dashboard-summary");
-
-    if(summary){
-
-        summary.innerHTML=
-
-        `Total Lift Records : ${totalCards}`;
-
-    }
-
-}
-
-updateDashboardSummary();
-
-/*=========================================================
-        LAVISH ENTERPRISE CUSTOMER PORTAL
-                user.js
-                PART - 3
-=========================================================*/
-
-
-/*=========================================================
-            COMPLAINT FORM VALIDATION
-=========================================================*/
-
-const complaintForm = document.querySelector("#complaintForm");
-
-if (complaintForm) {
-
-    complaintForm.addEventListener("submit", function (e) {
-
+    document.getElementById("custServiceForm").addEventListener("submit", async (e) => {
         e.preventDefault();
-
-        const liftID =
-            document.querySelector("#liftId").value.trim();
-
-        const title =
-            document.querySelector("#issueTitle").value.trim();
-
-        const description =
-            document.querySelector("#issueDescription").value.trim();
-
-        if (
-            liftID === "" ||
-            title === "" ||
-            description === ""
-        ) {
-
-            showToast(
-                "Please fill all complaint details",
-                "error"
-            );
-
-            return;
-        }
-
-        const ticketID =
-            generateID("CMP-");
-
-        alert(
-            "Complaint Registered Successfully\n\nTicket : " +
-            ticketID
-        );
-
-        complaintForm.reset();
-
+        try {
+            await LavishAPI.post("/api/customer/services", {
+                lift_id: document.getElementById("csLiftId").value || null,
+                service_type: document.getElementById("csType").value,
+                scheduled_date: document.getElementById("csDate").value || null,
+                service_notes: document.getElementById("csNotes").value.trim()
+            });
+            e.target.reset();
+            LavishUI.toast("Service request submitted.", "success");
+            loadDashboard();
+        } catch (err) { LavishUI.toast(err.message, "error"); }
     });
 
-}
-
-
-/*=========================================================
-            PROFILE FORM VALIDATION
-=========================================================*/
-
-const profileForm = document.querySelector("#profileForm");
-
-if (profileForm) {
-
-    profileForm.addEventListener("submit", function (e) {
-
+    document.getElementById("custComplaintForm").addEventListener("submit", async (e) => {
         e.preventDefault();
-
-        const email =
-            document.querySelector("#email");
-
-        const phone =
-            document.querySelector("#phone");
-
-        const emailRegex =
-            /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-        if (!emailRegex.test(email.value)) {
-
-            showToast(
-                "Invalid Email Address",
-                "error"
-            );
-
-            return;
-
-        }
-
-        if (phone.value.length < 10) {
-
-            showToast(
-                "Invalid Phone Number",
-                "error"
-            );
-
-            return;
-
-        }
-
-        showToast(
-            "Profile Updated Successfully"
-        );
-
+        try {
+            await LavishAPI.post("/api/customer/complaints", {
+                lift_id: document.getElementById("cmpLiftId").value || null,
+                priority: document.getElementById("cmpPriority").value,
+                complaint_title: document.getElementById("cmpTitle").value.trim(),
+                description: document.getElementById("cmpDesc").value.trim()
+            });
+            e.target.reset();
+            LavishUI.toast("Complaint raised & support notified.", "success");
+            loadDashboard();
+        } catch (err) { LavishUI.toast(err.message, "error"); }
     });
 
-}
-
-
-/*=========================================================
-            PASSWORD VALIDATION
-=========================================================*/
-
-const passwordForm =
-document.querySelector("#passwordForm");
-
-if (passwordForm) {
-
-passwordForm.addEventListener(
-
-"submit",
-
-function(e){
-
-e.preventDefault();
-
-const newPass=
-document.querySelector("#newPassword").value;
-
-const confirmPass=
-document.querySelector("#confirmPassword").value;
-
-if(newPass!==confirmPass){
-
-showToast(
-"Passwords do not match",
-"error"
-);
-
-return;
-
-}
-
-showToast(
-"Password Updated Successfully"
-);
-
-});
-
-}
-
-
-/*=========================================================
-            IMAGE PREVIEW
-=========================================================*/
-
-const profileImage =
-document.querySelector("#profileImage");
-
-const preview =
-document.querySelector("#previewImage");
-
-if(profileImage && preview){
-
-profileImage.addEventListener(
-
-"change",
-
-function(){
-
-const file=this.files[0];
-
-if(file){
-
-preview.src=
-URL.createObjectURL(file);
-
-}
-
-});
-
-}
-
-
-/*=========================================================
-            FILE VALIDATION
-=========================================================*/
-
-const complaintFile =
-document.querySelector("#complaintImage");
-
-if(complaintFile){
-
-complaintFile.addEventListener(
-
-"change",
-
-function(){
-
-const file=this.files[0];
-
-if(!file) return;
-
-if(file.size>
-
-5*1024*1024){
-
-showToast(
-"Maximum file size is 5MB",
-"error"
-);
-
-this.value="";
-
-}
-
-});
-
-}
-
-
-/*=========================================================
-            DOWNLOAD INVOICE
-=========================================================*/
-
-const invoiceButtons=
-document.querySelectorAll(".download-btn");
-
-invoiceButtons.forEach(button=>{
-
-button.addEventListener(
-
-"click",
-
-()=>{
-
-showToast(
-
-"Invoice Download Started"
-
-);
-
-setTimeout(()=>{
-
-alert(
-
-"Invoice Download Completed"
-
-);
-
-},1200);
-
-});
-
-});
-
-
-/*=========================================================
-            PAYMENT BUTTON
-=========================================================*/
-
-const paymentButton=
-document.querySelector("#payNow");
-
-if(paymentButton){
-
-paymentButton.addEventListener(
-
-"click",
-
-()=>{
-
-const confirmPayment=
-
-confirm(
-
-"Proceed to Payment?"
-
-);
-
-if(confirmPayment){
-
-showToast(
-
-"Redirecting to Payment Gateway"
-
-);
-
-}
-
-});
-
-}
-
-
-/*=========================================================
-            PAYMENT METHOD
-=========================================================*/
-
-const paymentMethods=
-document.querySelectorAll(".payment-method");
-
-paymentMethods.forEach(method=>{
-
-method.addEventListener(
-
-"click",
-
-()=>{
-
-paymentMethods.forEach(item=>{
-
-item.classList.remove("selected");
-
-});
-
-method.classList.add("selected");
-
-});
-
-});
-
-
-/*=========================================================
-            CHAT SYSTEM
-=========================================================*/
-
-const sendButton=
-document.querySelector("#sendMessage");
-
-const messageInput=
-document.querySelector("#chatInput");
-
-const chatMessages=
-document.querySelector(".chat-messages");
-
-if(sendButton){
-
-sendButton.addEventListener(
-
-"click",
-
-sendChatMessage
-
-);
-
-}
-
-if(messageInput){
-
-messageInput.addEventListener(
-
-"keypress",
-
-e=>{
-
-if(e.key==="Enter"){
-
-sendChatMessage();
-
-}
-
-});
-
-}
-
-function sendChatMessage(){
-
-if(!messageInput||
-
-!chatMessages) return;
-
-const text=
-messageInput.value.trim();
-
-if(text==="") return;
-
-const message=
-
-document.createElement("div");
-
-message.className=
-
-"message user-message";
-
-message.innerHTML=
-
-`
-
-<div class="message-content">
-
-${text}
-
-</div>
-
-`;
-
-chatMessages.appendChild(message);
-
-messageInput.value="";
-
-chatMessages.scrollTop=
-
-chatMessages.scrollHeight;
-
-setTimeout(
-
-()=>{
-
-autoReply();
-
-},
-
-1200
-
-);
-
-}
-
-
-/*=========================================================
-            AUTO REPLY
-=========================================================*/
-
-function autoReply(){
-
-if(!chatMessages) return;
-
-const reply=
-
-document.createElement("div");
-
-reply.className=
-
-"message support-message";
-
-reply.innerHTML=
-
-`
-
-<div class="message-content">
-
-Thank you for contacting LAVISH Support.
-
-Our executive will assist you shortly.
-
-</div>
-
-`;
-
-chatMessages.appendChild(reply);
-
-chatMessages.scrollTop=
-
-chatMessages.scrollHeight;
-
-}
-
-
-/*=========================================================
-            SEARCH PAYMENT
-=========================================================*/
-
-const paymentSearch=
-document.querySelector("#paymentSearch");
-
-if(paymentSearch){
-
-paymentSearch.addEventListener(
-
-"keyup",
-
-function(){
-
-const value=
-
-this.value.toLowerCase();
-
-const cards=
-
-document.querySelectorAll(
-
-".billing-card"
-
-);
-
-cards.forEach(card=>{
-
-const text=
-
-card.innerText.toLowerCase();
-
-card.style.display=
-
-text.includes(value)
-
-?
-
-"flex"
-
-:
-
-"none";
-
-});
-
-});
-
-}
-
-function playSuccess(){
-
-const audio=
-
-new Audio(
-
-"../sounds/success.mp3"
-
-);
-
-audio.play();
-
-}
-
-/*=========================================================
-        LAVISH ENTERPRISE CUSTOMER PORTAL
-                user.js
-                PART - 4
-=========================================================*/
-
-
-/*=========================================================
-                TOAST NOTIFICATION
-=========================================================*/
-
-function showToast(message, type = "success") {
-
-    const toast = document.createElement("div");
-
-    toast.className = `toast ${type}`;
-
-    toast.innerHTML = `
-        <span>${message}</span>
-    `;
-
-    document.body.appendChild(toast);
-
-    setTimeout(() => {
-
-        toast.classList.add("show");
-
-    }, 100);
-
-    setTimeout(() => {
-
-        toast.classList.remove("show");
-
-        setTimeout(() => {
-
-            toast.remove();
-
-        }, 300);
-
-    }, 3000);
-
-}
-
-
-/*=========================================================
-                NOTIFICATION COUNTER
-=========================================================*/
-
-const badge = document.querySelector(".badge");
-
-const notificationCards = document.querySelectorAll(".notification-card");
-
-function updateNotificationCount() {
-
-    if (!badge) return;
-
-    const unread = document.querySelectorAll(".notification-card.unread");
-
-    badge.innerText = unread.length;
-
-}
-
-updateNotificationCount();
-
-
-/*=========================================================
-                MARK AS READ
-=========================================================*/
-
-notificationCards.forEach(card => {
-
-    card.addEventListener("click", () => {
-
-        card.classList.remove("unread");
-
-        updateNotificationCount();
-
+    document.getElementById("btnRequestAmcRenewal").addEventListener("click", async () => {
+        try {
+            await LavishAPI.post("/api/customer/services", {
+                service_type: "Annual Maintenance Renewal",
+                service_notes: "Customer requested AMC plan renewal / upgrade."
+            });
+            LavishUI.toast("AMC renewal request sent to LAVISH Administration.", "success");
+            loadDashboard();
+        } catch (err) { LavishUI.toast(err.message, "error"); }
     });
 
-});
-
-
-/*=========================================================
-                DELETE NOTIFICATION
-=========================================================*/
-
-document.querySelectorAll(".delete-notification")
-
-.forEach(button => {
-
-    button.addEventListener("click", function () {
-
-        const card = this.closest(".notification-card");
-
-        if (card) {
-
-            card.remove();
-
-            updateNotificationCount();
-
-            showToast("Notification Deleted");
-
-        }
-
+    document.getElementById("custUploadForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const file = document.getElementById("docFileInput").files[0];
+        if (!file) return;
+        const fd = new FormData();
+        fd.append("file", file);
+        fd.append("bucket", "customer-documents");
+        fd.append("document_type", document.getElementById("docTypeInput").value.trim());
+        try {
+            await LavishAPI.upload("/api/customer/upload", fd);
+            e.target.reset();
+            LavishUI.toast("Document uploaded.", "success");
+            loadDashboard();
+        } catch (err) { LavishUI.toast(err.message, "error"); }
     });
 
-});
-
-
-/*=========================================================
-                TECHNICIAN TRACKING
-=========================================================*/
-
-const eta = document.querySelector(".eta-time");
-
-if (eta) {
-
-    let minutes = 25;
-
-    setInterval(() => {
-
-        if (minutes > 0) {
-
-            minutes--;
-
-            eta.innerText = minutes + " Minutes";
-
-        }
-
-    }, 60000);
-
-}
-
-
-/*=========================================================
-                LIVE LOCATION
-=========================================================*/
-
-const technicianLocation = document.querySelector(".tech-location");
-
-if (technicianLocation) {
-
-    const locations = [
-
-        "Technician left service center",
-
-        "Technician reached Highway",
-
-        "Technician near your area",
-
-        "Technician arriving shortly"
-
-    ];
-
-    let index = 0;
-
-    setInterval(() => {
-
-        technicianLocation.innerText = locations[index];
-
-        index++;
-
-        if (index >= locations.length)
-
-            index = locations.length - 1;
-
-    }, 10000);
-
-}
-
-
-/*=========================================================
-                LOADING SPINNER
-=========================================================*/
-
-function showLoader() {
-
-    const loader = document.querySelector(".loader");
-
-    if (loader)
-
-        loader.style.display = "flex";
-
-}
-
-function hideLoader() {
-
-    const loader = document.querySelector(".loader");
-
-    if (loader)
-
-        loader.style.display = "none";
-
-}
-
-
-/*=========================================================
-                MODAL POPUP
-=========================================================*/
-
-const modal = document.querySelector(".modal");
-
-const openModal = document.querySelectorAll("[data-modal]");
-
-const closeModal = document.querySelector(".close-modal");
-
-openModal.forEach(btn => {
-
-    btn.addEventListener("click", () => {
-
-        if (modal)
-
-            modal.classList.add("active");
-
+    document.getElementById("chatForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const input = document.getElementById("chatInput");
+        try {
+            await LavishAPI.post("/api/customer/support-messages", { message: input.value.trim() });
+            input.value = "";
+            loadSupportChat();
+        } catch (err) { LavishUI.toast(err.message, "error"); }
     });
 
-});
-
-if (closeModal) {
-
-    closeModal.addEventListener("click", () => {
-
-        modal.classList.remove("active");
-
+    document.getElementById("custProfileForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const sp = document.getElementById("cpStatePin").value.split("-").map(s => s.trim());
+        try {
+            await LavishAPI.put("/api/customer/profile", {
+                full_name: document.getElementById("cpName").value.trim(),
+                phone: document.getElementById("cpPhone").value.trim(),
+                company_name: document.getElementById("cpCompany").value.trim(),
+                building_name: document.getElementById("cpBuilding").value.trim(),
+                gst_number: document.getElementById("cpGst").value.trim(),
+                customer_type: document.getElementById("cpType").value,
+                installation_address: document.getElementById("cpAddress").value.trim(),
+                city: document.getElementById("cpCity").value.trim(),
+                state: sp[0] || "",
+                pincode: sp[1] || ""
+            });
+            LavishUI.toast("Profile updated.", "success");
+            loadDashboard();
+        } catch (err) { LavishUI.toast(err.message, "error"); }
     });
 
-}
-
-window.addEventListener("click", e => {
-
-    if (e.target === modal) {
-
-        modal.classList.remove("active");
-
-    }
-
-});
-
-
-/*=========================================================
-                DARK MODE
-=========================================================*/
-
-const darkSwitch = document.querySelector(".theme-toggle");
-
-if (darkSwitch) {
-
-    darkSwitch.addEventListener("click", () => {
-
-        document.body.classList.toggle("dark");
-
-        localStorage.setItem(
-
-            "lavishTheme",
-
-            document.body.classList.contains("dark")
-
-                ? "dark"
-
-                : "light"
-
-        );
-
+    document.getElementById("custMarkAllRead").addEventListener("click", async () => {
+        await LavishNotifications.markAllRead();
+        LavishUI.toast("All notifications marked read.", "success");
     });
 
-}
-
-window.addEventListener("load", () => {
-
-    const theme = localStorage.getItem("lavishTheme");
-
-    if (theme === "dark") {
-
-        document.body.classList.add("dark");
-
-    }
-
-});
-
-
-/*=========================================================
-                AUTO SAVE
-=========================================================*/
-
-const inputs = document.querySelectorAll(
-
-"input,textarea,select"
-
-);
-
-inputs.forEach(input => {
-
-    const key = input.id;
-
-    if (!key) return;
-
-    const value = localStorage.getItem(key);
-
-    if (value)
-
-        input.value = value;
-
-    input.addEventListener("input", () => {
-
-        localStorage.setItem(
-
-            key,
-
-            input.value
-
-        );
-
-    });
-
-});
-
-
-/*=========================================================
-                CLEAR STORAGE
-=========================================================*/
-
-function clearSavedData() {
-
-    localStorage.clear();
-
-    showToast("Saved Data Cleared");
-
-}
-
-
-/*=========================================================
-                ONLINE / OFFLINE
-=========================================================*/
-
-window.addEventListener("online", () => {
-
-    showToast(
-
-        "Internet Connected"
-
-    );
-
-});
-
-window.addEventListener("offline", () => {
-
-    showToast(
-
-        "Internet Disconnected",
-
-        "error"
-
-    );
-
-});
-
-
-/*=========================================================
-                END OF PART 4
-=========================================================*/
-
-
-/*=========================================================
-        LAVISH ENTERPRISE CUSTOMER PORTAL
-                user.js
-                PART - 5 (FINAL)
-=========================================================*/
-
-
-/*=========================================================
-                MONTHLY SERVICE CHART
-=========================================================*/
-
-const serviceCanvas = document.getElementById("serviceChart");
-
-if (serviceCanvas && typeof Chart !== "undefined") {
-
-    new Chart(serviceCanvas, {
-
-        type: "line",
-
-        data: {
-
-            labels: [
-
-                "Jan",
-
-                "Feb",
-
-                "Mar",
-
-                "Apr",
-
-                "May",
-
-                "Jun"
-
-            ],
-
-            datasets: [
-
-                {
-
-                    label: "Services",
-
-                    data: [12,18,16,25,22,30],
-
-                    borderColor: "#2563EB",
-
-                    backgroundColor: "rgba(37,99,235,.15)",
-
-                    fill: true,
-
-                    tension: .4
-
-                }
-
-            ]
-
+    global.CustApp = {
+        switchSection,
+        quoteCustom: async (modelId, custId) => {
+            try {
+                await LavishAPI.post("/api/customer/quotations", {
+                    model_id: modelId,
+                    customization_id: custId,
+                    requirements: { source: "Saved Customer Configuration" }
+                });
+                LavishUI.toast("Quotation request submitted.", "success");
+                loadDashboard();
+            } catch (err) { LavishUI.toast(err.message, "error"); }
         },
-
-        options: {
-
-            responsive: true,
-
-            maintainAspectRatio: false
-
-        }
-
-    });
-
-}
-
-
-/*=========================================================
-                REVENUE CHART
-=========================================================*/
-
-const revenueCanvas = document.getElementById("revenueChart");
-
-if (revenueCanvas && typeof Chart !== "undefined") {
-
-    new Chart(revenueCanvas, {
-
-        type: "bar",
-
-        data: {
-
-            labels: [
-
-                "Jan",
-
-                "Feb",
-
-                "Mar",
-
-                "Apr",
-
-                "May",
-
-                "Jun"
-
-            ],
-
-            datasets: [
-
-                {
-
-                    label: "Revenue",
-
-                    data: [
-
-                        12000,
-
-                        18000,
-
-                        15000,
-
-                        25000,
-
-                        22000,
-
-                        28000
-
-                    ],
-
-                    backgroundColor: "#2563EB"
-
+        payInvoice: async (invoiceId) => {
+            try {
+                const orderRes = await LavishAPI.post("/api/payments/create-order", { invoice_id: invoiceId });
+                if (typeof Razorpay === "undefined") {
+                    LavishUI.toast("Razorpay Checkout script failed to load.", "error");
+                    return;
                 }
-
-            ]
-
+                const rzp = new Razorpay({
+                    key: orderRes.keyId,
+                    amount: orderRes.order.amount,
+                    currency: orderRes.order.currency,
+                    name: "LAVISH Elevators",
+                    description: `Invoice ${orderRes.order.receipt}`,
+                    order_id: orderRes.order.id,
+                    prefill: {
+                        name: portalData.user.full_name,
+                        email: portalData.user.email,
+                        contact: portalData.user.phone || ""
+                    },
+                    handler: async (response) => {
+                        try {
+                            await LavishAPI.post("/api/payments/verify", response);
+                            LavishUI.toast("Payment verified & invoice settled!", "success");
+                            loadDashboard();
+                        } catch (err) {
+                            LavishUI.toast(err.message || "Payment verification failed.", "error");
+                        }
+                    }
+                });
+                rzp.open();
+            } catch (err) {
+                LavishUI.toast(err.message || "Payment gateway unavailable.", "error");
+            }
         },
-
-        options: {
-
-            responsive: true,
-
-            maintainAspectRatio: false
-
+        printReceipt: (paymentId) => {
+            const p = (portalData.payments || []).find(x => x.payment_id === paymentId);
+            if (!p) return;
+            LavishUI.printSectionPDF("Payment Receipt", `
+                <p><strong>Customer:</strong> ${LavishUI.escapeHtml(portalData.user.full_name)}</p>
+                <p><strong>Transaction Ref:</strong> ${LavishUI.escapeHtml(p.transaction_reference || p.payment_id)}</p>
+                <p><strong>Invoice #:</strong> ${LavishUI.escapeHtml(p.invoices ? p.invoices.invoice_number : "—")}</p>
+                <p><strong>Amount Paid:</strong> ${LavishUI.formatCurrency(p.amount)}</p>
+                <p><strong>Status:</strong> ${LavishUI.escapeHtml(p.payment_status)}</p>
+            `);
         }
+    };
 
+    document.addEventListener("DOMContentLoaded", async () => {
+        const session = await LavishAuth.requireAuth(["Customer"]);
+        if (!session) return;
+        await LavishNotifications.init(session.user, (list) => {
+            const unread = list.filter(n => !n.is_read).length;
+            document.getElementById("custNotifBadge").textContent = unread;
+            document.getElementById("custNotifList").innerHTML = list.length ? list.map(n => `
+                <div style="padding:12px;border-bottom:1px solid var(--glass-border);display:flex;justify-content:space-between;">
+                    <div><strong>${LavishUI.escapeHtml(n.title)}</strong><p style="font-size:0.86rem;color:var(--text-secondary);">${LavishUI.escapeHtml(n.message)}</p></div>
+                    <small style="color:var(--text-secondary);">${LavishUI.formatDate(n.created_at)}</small>
+                </div>`).join("") : '<div class="empty-state">No notifications.</div>';
+        });
+        await loadDashboard().catch(err => LavishUI.toast(err.message, "error"));
+        if (window.location.hash) {
+            const target = window.location.hash.replace("#", "");
+            if (document.getElementById(`sec-${target}`)) switchSection(target);
+        }
     });
-
-}
-
-
-/*=========================================================
-                LIVE CLOCK
-=========================================================*/
-
-const liveClock = document.querySelector(".live-clock");
-
-function updateLiveClock() {
-
-    if (!liveClock) return;
-
-    const now = new Date();
-
-    liveClock.innerHTML = now.toLocaleTimeString();
-
-}
-
-setInterval(updateLiveClock,1000);
-
-updateLiveClock();
-
-
-/*=========================================================
-                LIVE DATE
-=========================================================*/
-
-const liveDate = document.querySelector(".live-date");
-
-function updateLiveDate(){
-
-    if(!liveDate) return;
-
-    liveDate.innerHTML =
-
-    new Date().toLocaleDateString(
-
-        "en-IN",
-
-        {
-
-            weekday:"long",
-
-            day:"numeric",
-
-            month:"long",
-
-            year:"numeric"
-
-        }
-
-    );
-
-}
-
-updateLiveDate();
-
-
-/*=========================================================
-                RANDOM GREETING
-=========================================================*/
-
-const greeting = document.querySelector(".greeting");
-
-if(greeting){
-
-    const hour = new Date().getHours();
-
-    if(hour<12){
-
-        greeting.innerHTML="Good Morning ☀️";
-
-    }
-
-    else if(hour<17){
-
-        greeting.innerHTML="Good Afternoon 🌤️";
-
-    }
-
-    else{
-
-        greeting.innerHTML="Good Evening 🌙";
-
-    }
-
-}
-
-
-/*=========================================================
-                AUTO DASHBOARD UPDATE
-=========================================================*/
-
-setInterval(()=>{
-
-    document.querySelectorAll(".live-value")
-
-    .forEach(value=>{
-
-        const current = parseInt(value.innerText);
-
-        if(!isNaN(current)){
-
-            value.innerText =
-
-            current +
-
-            Math.floor(Math.random()*3);
-
-        }
-
-    });
-
-},10000);
-
-
-/*=========================================================
-                KEYBOARD SHORTCUTS
-=========================================================*/
-
-document.addEventListener(
-
-"keydown",
-
-e=>{
-
-if(e.ctrlKey && e.key==="k"){
-
-e.preventDefault();
-
-const search=document.querySelector(".search-box input");
-
-if(search){
-
-search.focus();
-
-}
-
-}
-
-if(e.key==="Escape"){
-
-document.querySelectorAll(".modal.active")
-
-.forEach(modal=>{
-
-modal.classList.remove("active");
-
-});
-
-}
-
-});
-
-
-/*=========================================================
-                REFRESH BUTTON
-=========================================================*/
-
-const refreshButton = document.querySelector(".refresh-btn");
-
-if(refreshButton){
-
-refreshButton.addEventListener(
-
-"click",
-
-()=>{
-
-location.reload();
-
-});
-
-}
-
-
-/*=========================================================
-                DASHBOARD SUMMARY
-=========================================================*/
-
-function dashboardSummary(){
-
-const lifts=document.querySelectorAll(".lift-card").length;
-
-const notifications=document.querySelectorAll(".notification-card").length;
-
-const invoices=document.querySelectorAll(".invoice-card").length;
-
-console.log(
-
-`Dashboard Loaded
-
-Lifts : ${lifts}
-
-Notifications : ${notifications}
-
-Invoices : ${invoices}`
-
-);
-
-}
-
-dashboardSummary();
-
-
-/*=========================================================
-                AUTO SAVE TIME
-=========================================================*/
-
-const saveTime=document.querySelector(".save-time");
-
-if(saveTime){
-
-saveTime.innerHTML=
-
-"Last Updated : "+
-
-new Date().toLocaleTimeString();
-
-}
-
-
-/*=========================================================
-                SYSTEM INFORMATION
-=========================================================*/
-
-console.log(
-
-"%cLAVISH Enterprise Lift Management",
-
-"font-size:20px;color:#2563EB;font-weight:bold"
-
-);
-
-console.log(
-
-"Customer Portal Ready"
-
-);
-
-console.log(
-
-"Version : 1.0"
-
-);
-
-console.log(
-
-"Status : Running"
-
-);
-
-
-/*=========================================================
-                APPLICATION INIT
-=========================================================*/
-
-function initializeApp(){
-
-console.log(
-
-"Initializing Dashboard..."
-
-);
-
-updateLiveDate();
-
-updateLiveClock();
-
-dashboardSummary();
-
-}
-
-window.addEventListener(
-
-"DOMContentLoaded",
-
-initializeApp
-
-);
-
-
-/*=========================================================
-                END OF USER.JS
-=========================================================*/
+})(window);

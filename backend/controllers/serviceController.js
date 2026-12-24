@@ -1,28 +1,16 @@
-const Service = require("../models/serviceModel");
+const supabase = require("../config/supabase");
 
 exports.getServices = async (req, res) => {
-
     try {
-
-        const services = await Service.getEmployeeServices(req.user.id);
-
-        res.status(200).json({
-
-            success: true,
-
-            services
-
-        });
-
+        let query = "select=*,customers(customer_code,building_name,users(full_name)),lifts(lift_name,lift_model)&order=created_at.desc";
+        if (req.user.role === "Customer" && req.customer) {
+            query += `&customer_id=eq.${encodeURIComponent(req.customer.customer_id)}`;
+        } else if (req.user.role === "Employee" && req.employee) {
+            query += `&employee_id=eq.${encodeURIComponent(req.employee.employee_id)}`;
+        }
+        const services = await supabase.rest("services", { query });
+        return res.status(200).json({ success: true, services: services || [] });
+    } catch (err) {
+        return res.status(err.statusCode || 500).json({ success: false, message: err.message });
     }
-
-    catch (err) {
-        // Log the error for debugging/monitoring and return a generic message
-        console.error(err);
-        res.status(500).json({
-            success: false,
-            message: "Server Error"
-        });
-    }
-
 };

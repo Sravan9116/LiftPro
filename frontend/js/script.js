@@ -1,285 +1,147 @@
-// ==========================
-// Custom Cursor
-// ==========================
+/**
+ * LAVISH Login & Registration Page Controller (script.js)
+ */
+(function () {
+    const loginForm = document.getElementById("loginForm");
+    const registerForm = document.getElementById("registerForm");
+    const tabSignIn = document.getElementById("tabSignIn");
+    const tabRegister = document.getElementById("tabRegister");
+    const banner = document.getElementById("authBanner");
 
-const cursor = document.querySelector(".cursor");
-
-document.addEventListener("mousemove", (e) => {
-
-    if (cursor) {
-
-        cursor.style.left = e.clientX + "px";
-        cursor.style.top = e.clientY + "px";
-
+    function showBanner(msg, type) {
+        if (!banner) return;
+        banner.textContent = msg;
+        banner.className = `auth-status-banner ${type}`;
     }
 
-});
+    function clearBanner() {
+        if (!banner) return;
+        banner.textContent = "";
+        banner.className = "auth-status-banner";
+    }
 
-const showRegister = document.getElementById("showRegister");
-const showLogin = document.getElementById("showLogin");
-const registerForm = document.getElementById("registerForm");
-// ==========================
-// Login Form
-// ==========================
-const loginForm = document.getElementById("loginForm");
+    function switchTab(mode) {
+        clearBanner();
+        if (mode === "register") {
+            loginForm.style.display = "none";
+            registerForm.style.display = "block";
+            tabRegister.classList.add("active");
+            tabSignIn.classList.remove("active");
+        } else {
+            registerForm.style.display = "none";
+            loginForm.style.display = "block";
+            tabSignIn.classList.add("active");
+            tabRegister.classList.remove("active");
+        }
+    }
 
-if (loginForm) {
+    if (tabSignIn) tabSignIn.addEventListener("click", () => switchTab("login"));
+    if (tabRegister) tabRegister.addEventListener("click", () => switchTab("register"));
 
-    loginForm.addEventListener("submit", async function (e) {
+    const togglePwBtn = document.getElementById("togglePasswordBtn");
+    if (togglePwBtn) {
+        togglePwBtn.addEventListener("click", () => {
+            const pwInput = document.getElementById("password");
+            const isHidden = pwInput.type === "password";
+            pwInput.type = isHidden ? "text" : "password";
+            togglePwBtn.innerHTML = isHidden
+                ? '<i class="fa-solid fa-eye-slash" style="position:static;transform:none;"></i>'
+                : '<i class="fa-solid fa-eye" style="position:static;transform:none;"></i>';
+        });
+    }
 
-        e.preventDefault();
+    if (loginForm) {
+        loginForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            clearBanner();
+            const btn = document.getElementById("loginSubmitBtn");
+            btn.disabled = true;
+            btn.textContent = "Authenticating...";
 
-        const email = document.getElementById("email").value.trim();
+            try {
+                const email = document.getElementById("email").value.trim();
+                const password = document.getElementById("password").value;
+                const roleEl = document.getElementById("role");
+                const role = roleEl ? roleEl.value : undefined;
 
-        const password = document.getElementById("password").value.trim();
+                const data = await LavishAuth.login(email, password, role);
+                showBanner(`Welcome, ${data.user.full_name}. Redirecting to your ${data.user.role} dashboard...`, "success");
+                setTimeout(() => {
+                    window.location.href = data.redirectTo;
+                }, 450);
+            } catch (err) {
+                showBanner(err.message || "Sign in failed.", "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Sign In to Portal';
+            }
+        });
+    }
 
-        const role = document.getElementById("role").value;
+    if (registerForm) {
+        registerForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            clearBanner();
+            const full_name = document.getElementById("registerName").value.trim();
+            const email = document.getElementById("registerEmail").value.trim();
+            const phone = document.getElementById("registerPhone").value.trim();
+            const password = document.getElementById("registerPassword").value;
+            const confirm = document.getElementById("confirmPassword").value;
 
-        try {
-
-            const response = await fetch("http://localhost:5000/api/auth/login", {
-
-                method: "POST",
-
-                headers: {
-
-                    "Content-Type": "application/json"
-
-                },
-
-                body: JSON.stringify({
-
-                    email,
-
-                    password,
-
-                    role
-
-                })
-
-            });
-
-            const data = await response.json();
-
-            if (data.success) {
-
-                localStorage.setItem("token", data.token);
-
-                localStorage.setItem("user", JSON.stringify(data.user));
-
-                alert("Login Successful!");
-
-                switch (data.user.role) {
-
-                    case "Administrator":
-
-                        window.location.href = "../pages/admin/admin-dashboard.html";
-
-                        break;
-
-                    case "Employee":
-
-                        window.location.href = "../pages/employee/employee-dashboard.html";
-
-                        break;
-
-                    case "Customer":
-
-                        window.location.href = "../pages/user/user-dashboard.html";
-
-                        break;
-
-                    default:
-
-                        alert("Unknown User Role");
-
-                }
-
+            if (password !== confirm) {
+                showBanner("Passwords do not match.", "error");
+                return;
             }
 
-            else {
-
-                alert(data.message);
-
-            }
-
-        }
-
-        catch (error) {
-
-            console.error(error);
-
-            alert("Unable to connect to the server.");
-
-        }
-
-    });
-
-}
-
-
-// ==========================
-// Feature Card Animation
-// ==========================
-
-const cards = document.querySelectorAll(".feature-card");
-
-cards.forEach(card => {
-
-    card.addEventListener("mouseenter", () => {
-
-        card.style.transform = "translateY(-8px) scale(1.03)";
-
-    });
-
-    card.addEventListener("mouseleave", () => {
-
-        card.style.transform = "translateY(0px) scale(1)";
-
-    });
-
-});
-
-
-// ==========================
-// Loader
-// ==========================
-
-window.addEventListener("load", () => {
-
-    const loader = document.getElementById("loader");
-
-    if (!loader) return;
-
-    setTimeout(() => {
-
-        loader.style.opacity = "0";
-
-        setTimeout(() => {
-
-            loader.remove();
-
-        }, 1000);
-
-    }, 5000);
-
-});
-
-if (showRegister) {
-
-    showRegister.addEventListener("click", function (e) {
-
-        e.preventDefault();
-
-        loginForm.style.display = "none";
-        registerForm.style.display = "block";
-
-    });
-
-}
-
-if (showLogin) {
-
-    showLogin.addEventListener("click", function (e) {
-
-        e.preventDefault();
-
-        registerForm.style.display = "none";
-        loginForm.style.display = "block";
-
-    });
-
-}
-
-if (registerForm) {
-
-    registerForm.addEventListener("submit", async function (e) {
-
-        e.preventDefault();
-
-        const full_name = document.getElementById("registerName").value;
-
-        const email = document.getElementById("registerEmail").value;
-
-        const phone = document.getElementById("registerPhone").value;
-
-        const password = document.getElementById("registerPassword").value;
-
-        const confirm = document.getElementById("confirmPassword").value;
-
-        if (password !== confirm) {
-
-            alert("Passwords do not match");
-
-            return;
-
-        }
-
-        try {
-
-            const response = await fetch("http://localhost:5000/api/auth/register", {
-
-                method: "POST",
-
-                headers: {
-
-                    "Content-Type": "application/json"
-
-                },
-
-                body: JSON.stringify({
-
-                    full_name,
-
-                    email,
-
-                    phone,
-
-                    password,
-
-                    role: "Customer"
-
-                })
-
-            });
-
-            const data = await response.json();
-
-            if (data.success) {
-
-                alert("Registration Successful");
-
+            const btn = document.getElementById("registerSubmitBtn");
+            btn.disabled = true;
+            btn.textContent = "Creating Account...";
+
+            try {
+                const res = await LavishAuth.registerCustomer({ full_name, email, phone, password });
+                showBanner(res.message, "success");
                 registerForm.reset();
-
-                registerForm.style.display = "none";
-
-                loginForm.style.display = "block";
-
+                if (!res.requiresEmailVerification) {
+                    const loginData = await LavishAuth.login(email, password, "Customer");
+                    window.location.href = loginData.redirectTo;
+                } else {
+                    setTimeout(() => switchTab("login"), 2000);
+                }
+            } catch (err) {
+                showBanner(err.message || "Registration failed.", "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-user-plus"></i> Create Customer Account';
             }
+        });
+    }
 
-            else {
-
-                alert(data.message);
-
+    const googleBtn = document.getElementById("googleLoginBtn");
+    if (googleBtn) {
+        googleBtn.addEventListener("click", async () => {
+            clearBanner();
+            try {
+                await LavishAuth.loginWithGoogle();
+            } catch (err) {
+                showBanner(err.message || "Google authentication unavailable.", "error");
             }
+        });
+    }
 
+    // Handle OAuth callback or restore active session
+    document.addEventListener("DOMContentLoaded", async () => {
+        try {
+            const oauth = await LavishAuth.handleOAuthCallbackIfPresent();
+            if (oauth && oauth.redirectTo) {
+                window.location.href = oauth.redirectTo;
+                return;
+            }
+            const existing = await LavishAuth.restoreSession();
+            if (existing && existing.redirectTo) {
+                window.location.href = existing.redirectTo;
+            }
+        } catch (err) {
+            showBanner(err.message || "Unable to complete authentication.", "error");
         }
-
-        catch (error) {
-
-            console.error(error);
-
-            alert("Unable to connect to the server.");
-
-        }
-
     });
-
-}
-
-document.getElementById("googleLoginBtn").addEventListener("click", () => {
-
-    window.location.href =
-        "http://localhost:5000/api/auth/google";
-
-});
+})();

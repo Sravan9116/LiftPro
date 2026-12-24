@@ -1,13 +1,11 @@
 const express = require("express");
-
 const router = express.Router();
-
 const auth = require("../middleware/auth");
+const c = require("../controllers/paymentController");
 
-const {
-    getPayments
-} = require("../controllers/paymentController");
-
-router.get("/", auth, getPayments);
+router.use(auth);
+router.get("/", c.getPayments);
+router.post("/create-order", c.createOrder);
+router.post("/verify", c.verifyPayment);
 
 module.exports = router;

@@ -2,1389 +2,339 @@
 <html lang="en">
 
 <head>
-
     <meta charset="UTF-8">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>LAVISH | Customer Dashboard</title>
-
-    <link rel="stylesheet" href="../../css/user.css">
-
+    <title>LAVISH | Customer Portal</title>
     <link rel="icon" type="image/png" href="../../images/MainLogo.png">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
-        rel="stylesheet">
-
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../css/dashboard.css">
+    <link rel="stylesheet" href="../../css/responsive.css">
 </head>
 
-<body>
-
-    <!-- Cursor -->
-
-    <div class="cursor"></div>
-
-    <!-- ==========================
-            SIDEBAR
-    =========================== -->
-
-    <aside class="sidebar">
-
-        <div class="logo">
-
-            <i class="fa-solid fa-elevator"></i>
-
-            <h2>LAVISH</h2>
-
-            <p>Customer Portal</p>
-
+<body class="dash-body">
+    <aside class="dash-sidebar sidebar" id="custSidebar">
+        <div class="dash-logo">
+            <img src="../../images/MainLogo.png" alt="LAVISH">
+            <div>
+                <strong>LAVISH</strong>
+                <span>Customer Portal</span>
+            </div>
         </div>
-
-        <ul class="menu">
-
-            <li class="active">
-                <a href="user-dashboard.html">
-                    <i class="fa-solid fa-house"></i>
-                    <span>Dashboard</span>
-                </a>
-            </li>
-
-            <li>
-                <a href="my-lifts.html">
-                    <i class="fa-solid fa-building"></i>
-                    <span>My Lifts</span>
-                </a>
-            </li>
-
-            <li>
-                <a href="register-complaint.html">
-                    <i class="fa-solid fa-triangle-exclamation"></i>
-                    <span>Register Complaint</span>
-                </a>
-            </li>
-
-            <li>
-                <a href="service-history.html">
-                    <i class="fa-solid fa-clock-rotate-left"></i>
-                    <span>Service History</span>
-                </a>
-            </li>
-
-            <li>
-                <a href="amc-status.html">
-                    <i class="fa-solid fa-shield-halved"></i>
-                    <span>AMC Status</span>
-                </a>
-            </li>
-
-            <li>
-                <a href="track-technician.html">
-                    <i class="fa-solid fa-location-dot"></i>
-                    <span>Track Technician</span>
-                </a>
-            </li>
-
-            <li>
-                <a href="invoices.html">
-                    <i class="fa-solid fa-file-invoice"></i>
-                    <span>Invoices</span>
-                </a>
-            </li>
-
-            <li>
-                <a href="payments.html">
-                    <i class="fa-solid fa-credit-card"></i>
-                    <span>Payments</span>
-                </a>
-            </li>
-
-            <li>
-                <a href="support-chat.html">
-                    <i class="fa-solid fa-comments"></i>
-                    <span>Support Chat</span>
-                </a>
-            </li>
-
-            <li>
-                <a href="notifications.html">
-                    <i class="fa-solid fa-bell"></i>
-                    <span>Notifications</span>
-                </a>
-            </li>
-
-            <li>
-                <a href="profile.html">
-                    <i class="fa-solid fa-user"></i>
-                    <span>Profile</span>
-                </a>
-            </li>
-
-            <li>
-                <a href="../../index.html">
-                    <i class="fa-solid fa-right-from-bracket"></i>
-                    <span>Logout</span>
-                </a>
-            </li>
-
+        <ul class="dash-nav" id="custMenu">
+            <li><button class="active" data-section="overview"><i class="fa-solid fa-house"></i> <span class="nav-lbl">Overview</span></button></li>
+            <li><button data-section="lifts"><i class="fa-solid fa-elevator"></i> <span class="nav-lbl">My Lifts</span></button></li>
+            <li><button data-section="services"><i class="fa-solid fa-clock-rotate-left"></i> <span class="nav-lbl">Service History</span></button></li>
+            <li><button data-section="complaints"><i class="fa-solid fa-triangle-exclamation"></i> <span class="nav-lbl">Raise &amp; Track Complaints</span></button></li>
+            <li><button data-section="customizations"><i class="fa-solid fa-cubes"></i> <span class="nav-lbl">Customizations &amp; Quotes</span></button></li>
+            <li><button data-section="amc"><i class="fa-solid fa-shield-halved"></i> <span class="nav-lbl">AMC Information</span></button></li>
+            <li><button data-section="invoices"><i class="fa-solid fa-file-invoice"></i> <span class="nav-lbl">Invoices &amp; Payments</span></button></li>
+            <li><button data-section="documents"><i class="fa-solid fa-folder-open"></i> <span class="nav-lbl">Documents</span></button></li>
+            <li><button data-section="chat"><i class="fa-solid fa-comments"></i> <span class="nav-lbl">Support Chat</span></button></li>
+            <li><button data-section="notifications"><i class="fa-solid fa-bell"></i> <span class="nav-lbl">Notifications</span></button></li>
+            <li><button data-section="profile"><i class="fa-solid fa-user"></i> <span class="nav-lbl">My Profile</span></button></li>
+            <li><a href="../brochure.html"><i class="fa-solid fa-compass-drafting"></i> <span class="nav-lbl">3D Elevator Studio</span></a></li>
+            <li><button id="custLogoutBtn"><i class="fa-solid fa-right-from-bracket"></i> <span class="nav-lbl">Logout</span></button></li>
         </ul>
-
     </aside>
 
-    <!-- ==========================
-            MAIN CONTENT
-    =========================== -->
-
-    <main class="main-content">
-
-        <!-- ==========================
-                TOPBAR
-        =========================== -->
-
-        <header class="topbar">
-
-            <div class="search-box">
-
-                <i class="fa-solid fa-magnifying-glass"></i>
-
-                <input type="text" placeholder="Search lifts, invoices, complaints...">
-
-            </div>
-
-            <div class="top-right">
-
-                <div class="notification">
-
-                    <i class="fa-solid fa-bell"></i>
-
-                    <span class="badge">5</span>
-
+    <main class="dash-main">
+        <header class="dash-topbar">
+            <div class="dash-topbar-left">
+                <button type="button" class="sidebar-collapse-btn" aria-label="Collapse Sidebar" title="Collapse Sidebar"><i class="fa-solid fa-angles-left"></i></button>
+                <button type="button" class="mobile-sidebar-toggle" aria-label="Toggle Sidebar"><i class="fa-solid fa-bars"></i></button>
+                <div>
+                    <h1 id="custPageTitle" style="font-family:var(--font-display);font-size:clamp(1.25rem,2.2vw,1.6rem);">Customer Overview</h1>
+                    <small id="custWelcomeSub" style="color:var(--text-secondary);">LAVISH Customized Elevator Solutions</small>
                 </div>
-
-                <div class="profile">
-
-                    <img src="https://i.pravatar.cc/100?img=15" alt="Customer">
-
+            </div>
+            <div class="dash-topbar-right">
+                <span class="status-pill" id="custAmcPill">AMC: Checking...</span>
+                <button class="notif-trigger" id="custNotifBtn"><i class="fa-solid fa-bell"></i><span class="notif-badge" id="custNotifBadge">0</span></button>
+                <div class="user-chip">
+                    <div class="user-avatar" id="custAvatar">C</div>
                     <div>
-
-                        <h4>Sravan</h4>
-
-                        <p>CUST-1025</p>
-
+                        <strong id="custName" style="display:block;font-size:0.86rem;">Customer</strong>
+                        <small id="custCode" style="color:var(--accent);font-size:0.74rem;">CUST</small>
                     </div>
-
                 </div>
-
             </div>
-
         </header>
 
-        <!-- ==========================
-                WELCOME HERO
-        =========================== -->
-
-        <section class="welcome-card">
-
-            <div>
-
-                <h1>
-
-                    Welcome Back,
-                    Sravan 👋
-
-                </h1>
-
-                <p>
-
-                    Monitor your lifts, complaints,
-                    AMC plans, invoices and technician
-                    activities from one dashboard.
-
-                </p>
-
+        <!-- OVERVIEW -->
+        <section id="sec-overview" class="dash-section active">
+            <div class="kpi-grid">
+                <div class="kpi-card"><span>My Lifts</span><strong id="kpiCustLifts">0</strong></div>
+                <div class="kpi-card"><span>Open Complaints</span><strong id="kpiCustComplaints">0</strong></div>
+                <div class="kpi-card"><span>Service Visits</span><strong id="kpiCustServices">0</strong></div>
+                <div class="kpi-card"><span>Unpaid Invoices</span><strong id="kpiCustInvoices">0</strong></div>
             </div>
 
-            <div class="status-badge">
-
-                <span class="active-amc">
-
-                    AMC ACTIVE
-
-                </span>
-
+            <div class="panel-card">
+                <div class="panel-head">
+                    <h3>Quick Actions</h3>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                        <a href="../brochure.html" class="btn-lavish btn-lime btn-sm"><i class="fa-solid fa-cubes"></i> Design New Elevator</a>
+                        <button class="btn-lavish btn-outline btn-sm" onclick="CustApp.switchSection('complaints')">Raise Complaint</button>
+                        <button class="btn-lavish btn-silver btn-sm" onclick="CustApp.switchSection('invoices')">Pay Invoices</button>
+                    </div>
+                </div>
+                <div class="table-scroll">
+                    <table class="lavish-table">
+                        <thead><tr><th>Lift Name</th><th>Model</th><th>Floors</th><th>Technician</th><th>Status</th></tr></thead>
+                        <tbody id="custOverviewLifts"><tr><td colspan="5"><div class="skeleton-line"></div></td></tr></tbody>
+                    </table>
+                </div>
             </div>
-
         </section>
 
-        <!-- ==========================
-                KPI CARDS
-        =========================== -->
-
-        <section class="stats-grid">
-
-            <div class="stat-card">
-
-                <i class="fa-solid fa-building"></i>
-
-                <h3>Total Lifts</h3>
-
-                <h2>6</h2>
-
+        <!-- MY LIFTS -->
+        <section id="sec-lifts" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head"><h3>My Installed Elevators</h3></div>
+                <div class="table-scroll">
+                    <table class="lavish-table">
+                        <thead><tr><th>Lift Name</th><th>Model / Type</th><th>Capacity &amp; Speed</th><th>Floors</th><th>Installed</th><th>Warranty Expiry</th><th>Status</th></tr></thead>
+                        <tbody id="custLiftsBody"><tr><td colspan="7"><div class="skeleton-line"></div></td></tr></tbody>
+                    </table>
+                </div>
             </div>
-
-            <div class="stat-card">
-
-                <i class="fa-solid fa-screwdriver-wrench"></i>
-
-                <h3>Service Requests</h3>
-
-                <h2>18</h2>
-
-            </div>
-
-            <div class="stat-card">
-
-                <i class="fa-solid fa-circle-check"></i>
-
-                <h3>Resolved</h3>
-
-                <h2>15</h2>
-
-            </div>
-
-            <div class="stat-card">
-
-                <i class="fa-solid fa-wallet"></i>
-
-                <h3>Total Payments</h3>
-
-                <h2>₹85,000</h2>
-
-            </div>
-
         </section>
 
-        <section class="quick-actions">
-
-            <div class="quick-card" onclick="location.href='register-complaint.html'">
-
-                <i class="fa-solid fa-triangle-exclamation"></i>
-
-                <h3>Register Complaint</h3>
-
-                <p>Create a new service complaint instantly.</p>
-
+        <!-- SERVICES -->
+        <section id="sec-services" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head"><h3>Request Preventive or Repair Service</h3></div>
+                <form id="custServiceForm" class="form-grid-3">
+                    <select id="csLiftId" class="form-control"><option value="">Select Lift (Optional)</option></select>
+                    <select id="csType" class="form-control">
+                        <option value="Annual Maintenance">Annual Maintenance</option>
+                        <option value="Elevator Inspection">Elevator Inspection</option>
+                        <option value="Elevator Repair">Elevator Repair</option>
+                        <option value="Emergency Maintenance">Emergency Maintenance</option>
+                        <option value="Elevator Modernization">Elevator Modernization</option>
+                    </select>
+                    <input type="date" id="csDate" class="form-control">
+                    <input type="text" id="csNotes" class="form-control" placeholder="Describe requirement" style="grid-column:span 2;">
+                    <button type="submit" class="btn-lavish btn-lime">Submit Service Request</button>
+                </form>
             </div>
-
-            <div class="quick-card" onclick="location.href='track-technician.html'">
-
-                <i class="fa-solid fa-location-dot"></i>
-
-                <h3>Track Technician</h3>
-
-                <p>View technician live status and ETA.</p>
-
+            <div class="panel-card">
+                <div class="panel-head"><h3>Service History</h3></div>
+                <div class="table-toolbar">
+                    <input type="search" id="custSrvSearch" class="form-control table-search" placeholder="Search service history...">
+                    <select id="custSrvStatus" class="form-control" style="width:auto;">
+                        <option value="">All Status</option>
+                        <option value="Requested">Requested</option>
+                        <option value="Scheduled">Scheduled</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Completed">Completed</option>
+                    </select>
+                </div>
+                <div class="table-scroll">
+                    <table class="lavish-table" id="custServicesTable">
+                        <thead><tr><th>Ref</th><th>Type</th><th>Lift</th><th>Technician</th><th>Scheduled</th><th>Status</th><th>Report</th></tr></thead>
+                        <tbody id="custServicesBody"><tr><td colspan="7"><div class="skeleton-line"></div></td></tr></tbody>
+                    </table>
+                </div>
+                <div class="pagination-bar" id="custSrvPager"></div>
             </div>
-
-            <div class="quick-card" onclick="location.href='payments.html'">
-
-                <i class="fa-solid fa-credit-card"></i>
-
-                <h3>Make Payment</h3>
-
-                <p>Pay invoices securely online.</p>
-
-            </div>
-
-            <div class="quick-card" onclick="location.href='support-chat.html'">
-
-                <i class="fa-solid fa-headset"></i>
-
-                <h3>Support</h3>
-
-                <p>Contact our support team anytime.</p>
-
-            </div>
-
         </section>
 
-
-        <!-- ==========================
-                                MY LIFTS
-                        =========================== -->
-
-        <section class="lift-section">
-
-            <div class="section-header">
-
-                <h2>
-
-                    My Lift Installations
-
-                </h2>
-
-                <a href="my-lifts.html" class="primary-btn">
-
-                    View All
-
-                </a>
-
+        <!-- COMPLAINTS -->
+        <section id="sec-complaints" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head"><h3>Raise a Complaint</h3></div>
+                <form id="custComplaintForm" class="form-grid-2">
+                    <select id="cmpLiftId" class="form-control"><option value="">Select Lift</option></select>
+                    <select id="cmpPriority" class="form-control">
+                        <option value="Low">Low</option>
+                        <option value="Medium" selected>Medium</option>
+                        <option value="High">High</option>
+                        <option value="Emergency">Emergency</option>
+                    </select>
+                    <input type="text" id="cmpTitle" class="form-control" placeholder="Issue Summary *" required style="grid-column:1/-1;">
+                    <textarea id="cmpDesc" rows="3" class="form-control" placeholder="Detailed description of the issue *" required style="grid-column:1/-1;"></textarea>
+                    <div><button type="submit" class="btn-lavish btn-lime">Submit Complaint</button></div>
+                </form>
             </div>
-
-            <div class="lift-grid">
-
-                <div class="lift-card">
-
-                    <div class="icon-box">
-
-                        <i class="fa-solid fa-building"></i>
-
-                    </div>
-
-                    <h3>Passenger Lift</h3>
-
-                    <div class="lift-details">
-
-                        <p>
-
-                            <strong>Lift ID</strong>
-
-                            <span>LP001</span>
-
-                        </p>
-
-                        <p>
-
-                            <strong>Capacity</strong>
-
-                            <span>8 Persons</span>
-
-                        </p>
-
-                        <p>
-
-                            <strong>Floors</strong>
-
-                            <span>G + 5</span>
-
-                        </p>
-
-                        <p>
-
-                            <strong>Status</strong>
-
-                            <span class="status operational">
-
-                                Operational
-
-                            </span>
-
-                        </p>
-
-                    </div>
-
+            <div class="panel-card">
+                <div class="panel-head"><h3>Complaint Tracking</h3></div>
+                <div class="table-toolbar">
+                    <input type="search" id="custCmpSearch" class="form-control table-search" placeholder="Search complaints...">
+                    <select id="custCmpStatus" class="form-control" style="width:auto;">
+                        <option value="">All Status</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Assigned">Assigned</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Resolved">Resolved</option>
+                        <option value="Closed">Closed</option>
+                    </select>
                 </div>
-
-                <div class="lift-card">
-
-                    <div class="icon-box">
-
-                        <i class="fa-solid fa-hospital"></i>
-
-                    </div>
-
-                    <h3>Hospital Lift</h3>
-
-                    <div class="lift-details">
-
-                        <p>
-
-                            <strong>Lift ID</strong>
-
-                            <span>LP002</span>
-
-                        </p>
-
-                        <p>
-
-                            <strong>Capacity</strong>
-
-                            <span>20 Persons</span>
-
-                        </p>
-
-                        <p>
-
-                            <strong>Floors</strong>
-
-                            <span>G + 8</span>
-
-                        </p>
-
-                        <p>
-
-                            <strong>Status</strong>
-
-                            <span class="status operational">
-
-                                Operational
-
-                            </span>
-
-                        </p>
-
-                    </div>
-
+                <div class="table-scroll">
+                    <table class="lavish-table" id="custComplaintsTable">
+                        <thead><tr><th>Ref</th><th>Title</th><th>Lift</th><th>Priority</th><th>Assigned Tech</th><th>Status</th><th>Created</th></tr></thead>
+                        <tbody id="custComplaintsBody"><tr><td colspan="7"><div class="skeleton-line"></div></td></tr></tbody>
+                    </table>
                 </div>
-
-                <div class="lift-card">
-
-                    <div class="icon-box">
-
-                        <i class="fa-solid fa-truck"></i>
-
-                    </div>
-
-                    <h3>Freight Lift</h3>
-
-                    <div class="lift-details">
-
-                        <p>
-
-                            <strong>Lift ID</strong>
-
-                            <span>LP003</span>
-
-                        </p>
-
-                        <p>
-
-                            <strong>Capacity</strong>
-
-                            <span>2000 KG</span>
-
-                        </p>
-
-                        <p>
-
-                            <strong>Floors</strong>
-
-                            <span>G + 2</span>
-
-                        </p>
-
-                        <p>
-
-                            <strong>Status</strong>
-
-                            <span class="status maintenance">
-
-                                Maintenance Due
-
-                            </span>
-
-                        </p>
-
-                    </div>
-
-                </div>
-
+                <div class="pagination-bar" id="custCmpPager"></div>
             </div>
-
         </section>
 
-
-        <!-- ==========================
-                                RECENT COMPLAINTS
-                        =========================== -->
-
-        <section class="glass-card">
-
-            <div class="section-header">
-
-                <h2>
-
-                    Recent Complaints
-
-                </h2>
-
-                <a href="register-complaint.html" class="primary-btn">
-
-                    New Complaint
-
-                </a>
-
+        <!-- CUSTOMIZATIONS & QUOTATIONS -->
+        <section id="sec-customizations" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head">
+                    <h3>Saved Elevator Customizations</h3>
+                    <a href="../brochure.html" class="btn-lavish btn-lime btn-sm">Open 3D Studio</a>
+                </div>
+                <div class="table-scroll">
+                    <table class="lavish-table">
+                        <thead><tr><th>Model</th><th>Exterior / Interior</th><th>Lighting / Flooring</th><th>Capacity / Doors</th><th>Est. Price</th><th>Action</th></tr></thead>
+                        <tbody id="custCustomBody"><tr><td colspan="6"><div class="skeleton-line"></div></td></tr></tbody>
+                    </table>
+                </div>
             </div>
-
-            <div class="timeline">
-
-                <div class="timeline-item">
-
-                    <h4>
-
-                        Lift LP003 stopped unexpectedly
-
-                    </h4>
-
-                    <p>
-
-                        Reported on 10 July 2026
-
-                    </p>
-
+            <div class="panel-card">
+                <div class="panel-head"><h3>My Quotation Requests</h3></div>
+                <div class="table-scroll">
+                    <table class="lavish-table">
+                        <thead><tr><th>Ref</th><th>Model</th><th>Quoted Amount</th><th>Status</th><th>Admin Notes</th><th>Date</th></tr></thead>
+                        <tbody id="custQuotesBody"><tr><td colspan="6"><div class="skeleton-line"></div></td></tr></tbody>
+                    </table>
                 </div>
-
-                <div class="timeline-item">
-
-                    <h4>
-
-                        Door Sensor Issue
-
-                    </h4>
-
-                    <p>
-
-                        Technician Assigned
-
-                    </p>
-
-                </div>
-
-                <div class="timeline-item">
-
-                    <h4>
-
-                        Emergency Alarm Testing
-
-                    </h4>
-
-                    <p>
-
-                        Completed Successfully
-
-                    </p>
-
-                </div>
-
             </div>
-
         </section>
 
-
-        <section class="table-section">
-
-            <div class="section-header">
-
-                <h2>
-
-                    Recent Service History
-
-                </h2>
-
-                <a href="service-history.html" class="primary-btn">
-
-                    View History
-
-                </a>
-
+        <!-- AMC -->
+        <section id="sec-amc" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head"><h3>Annual Maintenance Contract (AMC)</h3></div>
+                <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);">
+                    <div class="kpi-card"><span>Current Plan</span><strong id="amcPlanVal" style="font-size:1.3rem;">—</strong></div>
+                    <div class="kpi-card"><span>AMC Status</span><strong id="amcStatusVal" style="font-size:1.3rem;">—</strong></div>
+                    <div class="kpi-card"><span>Expiry Date</span><strong id="amcExpiryVal" style="font-size:1.3rem;">—</strong></div>
+                </div>
+                <button class="btn-lavish btn-lime" id="btnRequestAmcRenewal">Request AMC Renewal / Upgrade</button>
             </div>
-
-            <div class="table-container">
-
-                <table>
-
-                    <thead>
-
-                        <tr>
-
-                            <th>Date</th>
-
-                            <th>Lift ID</th>
-
-                            <th>Technician</th>
-
-                            <th>Service</th>
-
-                            <th>Status</th>
-
-                        </tr>
-
-                    </thead>
-
-                    <tbody>
-
-                        <tr>
-
-                            <td>10 Jul 2026</td>
-
-                            <td>LP001</td>
-
-                            <td>Ravi Kumar</td>
-
-                            <td>Periodic Maintenance</td>
-
-                            <td>
-
-                                <span class="status operational">
-
-                                    Completed
-
-                                </span>
-
-                            </td>
-
-                        </tr>
-
-                        <tr>
-
-                            <td>06 Jul 2026</td>
-
-                            <td>LP002</td>
-
-                            <td>Prakash</td>
-
-                            <td>Repair</td>
-
-                            <td>
-
-                                <span class="status maintenance">
-
-                                    In Progress
-
-                                </span>
-
-                            </td>
-
-                        </tr>
-
-                        <tr>
-
-                            <td>02 Jul 2026</td>
-
-                            <td>LP003</td>
-
-                            <td>Arun</td>
-
-                            <td>Inspection</td>
-
-                            <td>
-
-                                <span class="status operational">
-
-                                    Completed
-
-                                </span>
-
-                            </td>
-
-                        </tr>
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
         </section>
 
-        <!-- ==========================
-                                QUICK ACTIONS
-                        =========================== -->
-
-        <section class="quick-actions">
-
-            <div class="quick-card" onclick="location.href='register-complaint.html'">
-
-                <i class="fa-solid fa-triangle-exclamation"></i>
-
-                <h3>Register Complaint</h3>
-
-                <p>Create a new service complaint instantly.</p>
-
+        <!-- INVOICES & PAYMENTS -->
+        <section id="sec-invoices" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head"><h3>Invoices</h3></div>
+                <div class="table-toolbar">
+                    <input type="search" id="custInvSearch" class="form-control table-search" placeholder="Search invoices...">
+                    <select id="custInvStatus" class="form-control" style="width:auto;">
+                        <option value="">All Status</option>
+                        <option value="Unpaid">Unpaid</option>
+                        <option value="Paid">Paid</option>
+                        <option value="Overdue">Overdue</option>
+                    </select>
+                </div>
+                <div class="table-scroll">
+                    <table class="lavish-table" id="custInvoicesTable">
+                        <thead><tr><th>Invoice #</th><th>Type</th><th>Description</th><th>Total (INR)</th><th>Due Date</th><th>Status</th><th>Action</th></tr></thead>
+                        <tbody id="custInvoicesBody"><tr><td colspan="7"><div class="skeleton-line"></div></td></tr></tbody>
+                    </table>
+                </div>
+                <div class="pagination-bar" id="custInvPager"></div>
             </div>
-
-            <div class="quick-card" onclick="location.href='track-technician.html'">
-
-                <i class="fa-solid fa-location-dot"></i>
-
-                <h3>Track Technician</h3>
-
-                <p>View technician live status and ETA.</p>
-
+            <div class="panel-card">
+                <div class="panel-head"><h3>Payment History &amp; Receipts</h3></div>
+                <div class="table-toolbar">
+                    <input type="search" id="custPaySearch" class="form-control table-search" placeholder="Search payments...">
+                </div>
+                <div class="table-scroll">
+                    <table class="lavish-table" id="custPaymentsTable">
+                        <thead><tr><th>Transaction Ref</th><th>Invoice #</th><th>Amount</th><th>Method</th><th>Status</th><th>Date</th><th>Receipt</th></tr></thead>
+                        <tbody id="custPaymentsBody"><tr><td colspan="7"><div class="skeleton-line"></div></td></tr></tbody>
+                    </table>
+                </div>
+                <div class="pagination-bar" id="custPayPager"></div>
             </div>
-
-            <div class="quick-card" onclick="location.href='payments.html'">
-
-                <i class="fa-solid fa-credit-card"></i>
-
-                <h3>Make Payment</h3>
-
-                <p>Pay invoices securely online.</p>
-
-            </div>
-
-            <div class="quick-card" onclick="location.href='support-chat.html'">
-
-                <i class="fa-solid fa-headset"></i>
-
-                <h3>Support</h3>
-
-                <p>Contact our support team anytime.</p>
-
-            </div>
-
         </section>
 
-
-        <!-- ==========================
-                                MY LIFTS
-                        =========================== -->
-
-        <section class="lift-section">
-
-            <div class="section-header">
-
-                <h2>
-
-                    My Lift Installations
-
-                </h2>
-
-                <a href="my-lifts.html" class="primary-btn">
-
-                    View All
-
-                </a>
-
+        <!-- DOCUMENTS -->
+        <section id="sec-documents" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head"><h3>Upload Building / Compliance Document</h3></div>
+                <form id="custUploadForm" class="form-grid-3">
+                    <input type="text" id="docTypeInput" class="form-control" placeholder="Document Type (e.g. Shaft Drawing)" required>
+                    <input type="file" id="docFileInput" class="form-control" required>
+                    <button type="submit" class="btn-lavish btn-lime">Upload Document</button>
+                </form>
             </div>
+            <div class="panel-card">
+                <div class="panel-head"><h3>My Documents</h3></div>
+                <div class="table-scroll">
+                    <table class="lavish-table">
+                        <thead><tr><th>Document Name</th><th>Type</th><th>Uploaded</th><th>Link</th></tr></thead>
+                        <tbody id="custDocsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
 
-            <div class="lift-grid">
+        <!-- SUPPORT CHAT -->
+        <section id="sec-chat" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head"><h3>LAVISH Customer Support Chat</h3></div>
+                <div id="chatMessagesBox" style="max-height:360px;overflow-y:auto;padding:12px;background:var(--frost-white);border:1px solid var(--metal-border);border-radius:12px;margin-bottom:14px;"></div>
+                <form id="chatForm" style="display:flex;gap:10px;">
+                    <input type="text" id="chatInput" class="form-control" placeholder="Type your message to LAVISH support..." required>
+                    <button type="submit" class="btn-lavish btn-lime">Send</button>
+                </form>
+            </div>
+        </section>
 
-                <div class="lift-card">
+        <!-- NOTIFICATIONS -->
+        <section id="sec-notifications" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head">
+                    <h3>Notifications</h3>
+                    <button class="btn-lavish btn-outline btn-sm" id="custMarkAllRead">Mark All Read</button>
+                </div>
+                <div id="custNotifList"></div>
+            </div>
+        </section>
 
-                    <div class="icon-box">
-
-                        <i class="fa-solid fa-building"></i>
-
+        <!-- PROFILE -->
+        <section id="sec-profile" class="dash-section">
+            <div class="panel-card">
+                <div class="panel-head"><h3>My Profile &amp; Building Details</h3></div>
+                <form id="custProfileForm" class="form-grid-2">
+                    <div><label>Full Name</label><input type="text" id="cpName" class="form-control" required></div>
+                    <div><label>Phone</label><input type="text" id="cpPhone" class="form-control"></div>
+                    <div><label>Company Name</label><input type="text" id="cpCompany" class="form-control"></div>
+                    <div><label>Building Name</label><input type="text" id="cpBuilding" class="form-control"></div>
+                    <div><label>GST Number</label><input type="text" id="cpGst" class="form-control"></div>
+                    <div><label>Customer Type</label>
+                        <select id="cpType" class="form-control">
+                            <option value="Residential">Residential</option>
+                            <option value="Commercial">Commercial</option>
+                            <option value="Industrial">Industrial</option>
+                            <option value="Hospitality">Hospitality</option>
+                            <option value="Healthcare">Healthcare</option>
+                        </select>
                     </div>
-
-                    <h3>Passenger Lift</h3>
-
-                    <div class="lift-details">
-
-                        <p>
-
-                            <strong>Lift ID</strong>
-
-                            <span>LP001</span>
-
-                        </p>
-
-                        <p>
-
-                            <strong>Capacity</strong>
-
-                            <span>8 Persons</span>
-
-                        </p>
-
-                        <p>
-
-                            <strong>Floors</strong>
-
-                            <span>G + 5</span>
-
-                        </p>
-
-                        <p>
-
-                            <strong>Status</strong>
-
-                            <span class="status operational">
-
-                                Operational
-
-                            </span>
-
-                        </p>
-
-                    </div>
-
-                </div>
-
-                <div class="lift-card">
-
-                    <div class="icon-box">
-
-                        <i class="fa-solid fa-hospital"></i>
-
-                    </div>
-
-                    <h3>Hospital Lift</h3>
-
-                    <div class="lift-details">
-
-                        <p>
-
-                            <strong>Lift ID</strong>
-
-                            <span>LP002</span>
-
-                        </p>
-
-                        <p>
-
-                            <strong>Capacity</strong>
-
-                            <span>20 Persons</span>
-
-                        </p>
-
-                        <p>
-
-                            <strong>Floors</strong>
-
-                            <span>G + 8</span>
-
-                        </p>
-
-                        <p>
-
-                            <strong>Status</strong>
-
-                            <span class="status operational">
-
-                                Operational
-
-                            </span>
-
-                        </p>
-
-                    </div>
-
-                </div>
-
-                <div class="lift-card">
-
-                    <div class="icon-box">
-
-                        <i class="fa-solid fa-truck"></i>
-
-                    </div>
-
-                    <h3>Freight Lift</h3>
-
-                    <div class="lift-details">
-
-                        <p>
-
-                            <strong>Lift ID</strong>
-
-                            <span>LP003</span>
-
-                        </p>
-
-                        <p>
-
-                            <strong>Capacity</strong>
-
-                            <span>2000 KG</span>
-
-                        </p>
-
-                        <p>
-
-                            <strong>Floors</strong>
-
-                            <span>G + 2</span>
-
-                        </p>
-
-                        <p>
-
-                            <strong>Status</strong>
-
-                            <span class="status maintenance">
-
-                                Maintenance Due
-
-                            </span>
-
-                        </p>
-
-                    </div>
-
-                </div>
-
+                    <div style="grid-column:1/-1;"><label>Installation Address</label><input type="text" id="cpAddress" class="form-control"></div>
+                    <div><label>City</label><input type="text" id="cpCity" class="form-control"></div>
+                    <div><label>State / Pincode</label><input type="text" id="cpStatePin" class="form-control" placeholder="State - Pincode"></div>
+                    <div><button type="submit" class="btn-lavish btn-lime">Save Profile</button></div>
+                </form>
             </div>
-
         </section>
-
-
-        <!-- ==========================
-                                RECENT COMPLAINTS
-                        =========================== -->
-
-        <section class="glass-card">
-
-            <div class="section-header">
-
-                <h2>
-
-                    Recent Complaints
-
-                </h2>
-
-                <a href="register-complaint.html" class="primary-btn">
-
-                    New Complaint
-
-                </a>
-
-            </div>
-
-            <div class="timeline">
-
-                <div class="timeline-item">
-
-                    <h4>
-
-                        Lift LP003 stopped unexpectedly
-
-                    </h4>
-
-                    <p>
-
-                        Reported on 10 July 2026
-
-                    </p>
-
-                </div>
-
-                <div class="timeline-item">
-
-                    <h4>
-
-                        Door Sensor Issue
-
-                    </h4>
-
-                    <p>
-
-                        Technician Assigned
-
-                    </p>
-
-                </div>
-
-                <div class="timeline-item">
-
-                    <h4>
-
-                        Emergency Alarm Testing
-
-                    </h4>
-
-                    <p>
-
-                        Completed Successfully
-
-                    </p>
-
-                </div>
-
-            </div>
-
-        </section>
-
-
-        <!-- ==========================
-                                SERVICE HISTORY
-                        =========================== -->
-
-        <section class="table-section">
-
-            <div class="section-header">
-
-                <h2>
-
-                    Recent Service History
-
-                </h2>
-
-                <a href="service-history.html" class="primary-btn">
-
-                    View History
-
-                </a>
-
-            </div>
-
-            <div class="table-container">
-
-                <table>
-
-                    <thead>
-
-                        <tr>
-
-                            <th>Date</th>
-
-                            <th>Lift ID</th>
-
-                            <th>Technician</th>
-
-                            <th>Service</th>
-
-                            <th>Status</th>
-
-                        </tr>
-
-                    </thead>
-
-                    <tbody>
-
-                        <tr>
-
-                            <td>10 Jul 2026</td>
-
-                            <td>LP001</td>
-
-                            <td>Ravi Kumar</td>
-
-                            <td>Periodic Maintenance</td>
-
-                            <td>
-
-                                <span class="status operational">
-
-                                    Completed
-
-                                </span>
-
-                            </td>
-
-                        </tr>
-
-                        <tr>
-
-                            <td>06 Jul 2026</td>
-
-                            <td>LP002</td>
-
-                            <td>Prakash</td>
-
-                            <td>Repair</td>
-
-                            <td>
-
-                                <span class="status maintenance">
-
-                                    In Progress
-
-                                </span>
-
-                            </td>
-
-                        </tr>
-
-                        <tr>
-
-                            <td>02 Jul 2026</td>
-
-                            <td>LP003</td>
-
-                            <td>Arun</td>
-
-                            <td>Inspection</td>
-
-                            <td>
-
-                                <span class="status operational">
-
-                                    Completed
-
-                                </span>
-
-                            </td>
-
-                        </tr>
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
-        </section>
-
-        <!-- ==========================
-                                SUPPORT CHAT
-                        =========================== -->
-
-        <section class="glass-card">
-
-            <div class="section-header">
-
-                <h2>
-                    Live Support Chat
-                </h2>
-
-                <a href="support-chat.html" class="primary-btn">
-                    Open Chat
-                </a>
-
-            </div>
-
-            <div class="chat-widget">
-
-                <div class="chat-message support">
-
-                    <img src="https://i.pravatar.cc/50?img=30" alt="Support">
-
-                    <div>
-
-                        <h4>LAVISH Support</h4>
-
-                        <p>
-                            Hello! How can we help you today?
-                        </p>
-
-                    </div>
-
-                </div>
-
-                <div class="chat-message customer">
-
-                    <img src="https://i.pravatar.cc/50?img=15" alt="Customer">
-
-                    <div>
-
-                        <h4>You</h4>
-
-                        <p>
-                            My lift stopped between floors.
-                        </p>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </section>
-
-
-        <!-- ==========================
-                                UPCOMING SERVICES
-                        =========================== -->
-
-        <section class="glass-card">
-
-            <div class="section-header">
-
-                <h2>
-
-                    Upcoming Service Schedule
-
-                </h2>
-
-            </div>
-
-            <div class="schedule-grid">
-
-                <div class="schedule-card">
-
-                    <h3>Passenger Lift</h3>
-
-                    <p>15 July 2026</p>
-
-                    <span class="status operational">
-                        Scheduled
-                    </span>
-
-                </div>
-
-                <div class="schedule-card">
-
-                    <h3>Hospital Lift</h3>
-
-                    <p>20 July 2026</p>
-
-                    <span class="status operational">
-                        Scheduled
-                    </span>
-
-                </div>
-
-                <div class="schedule-card">
-
-                    <h3>Freight Lift</h3>
-
-                    <p>28 July 2026</p>
-
-                    <span class="status maintenance">
-                        Pending
-                    </span>
-
-                </div>
-
-            </div>
-
-        </section>
-
-
-        <!-- ==========================
-                                CUSTOMER FEEDBACK
-                        =========================== -->
-
-        <section class="glass-card">
-
-            <div class="section-header">
-
-                <h2>
-
-                    Customer Feedback
-
-                </h2>
-
-            </div>
-
-            <div class="feedback-grid">
-
-                <div class="feedback-card">
-
-                    <i class="fa-solid fa-star"></i>
-
-                    <i class="fa-solid fa-star"></i>
-
-                    <i class="fa-solid fa-star"></i>
-
-                    <i class="fa-solid fa-star"></i>
-
-                    <i class="fa-solid fa-star"></i>
-
-                    <p>
-
-                        Excellent installation service.
-                        Very professional technicians.
-
-                    </p>
-
-                    <h4>
-
-                        - Rajesh Kumar
-
-                    </h4>
-
-                </div>
-
-                <div class="feedback-card">
-
-                    <i class="fa-solid fa-star"></i>
-
-                    <i class="fa-solid fa-star"></i>
-
-                    <i class="fa-solid fa-star"></i>
-
-                    <i class="fa-solid fa-star"></i>
-
-                    <i class="fa-regular fa-star"></i>
-
-                    <p>
-
-                        Fast complaint resolution and
-                        good customer support.
-
-                    </p>
-
-                    <h4>
-
-                        - Priya Sharma
-
-                    </h4>
-
-                </div>
-
-            </div>
-
-        </section>
-
-
-        <!-- ==========================
-                                EMERGENCY CONTACT
-                        =========================== -->
-
-        <section class="glass-card emergency-card">
-
-            <div>
-
-                <h2>
-
-                    Emergency Support
-
-                </h2>
-
-                <p>
-
-                    Need immediate assistance?
-
-                </p>
-
-            </div>
-
-            <div class="emergency-buttons">
-
-                <a href="tel:+919876543210" class="primary-btn">
-
-                    <i class="fa-solid fa-phone"></i>
-
-                    Call Now
-
-                </a>
-
-                <a href="support-chat.html" class="secondary-btn">
-
-                    <i class="fa-solid fa-comments"></i>
-
-                    Live Chat
-
-                </a>
-
-            </div>
-
-        </section>
-
-
-        <!-- ==========================
-                                FOOTER
-                        =========================== -->
-
-        <footer class="dashboard-footer">
-
-            <p>
-
-                © 2026 LAVISH Customized Elevator Solutions.
-
-                All Rights Reserved.
-
-            </p>
-
-        </footer>
-
     </main>
 
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-    <!-- USER JS -->
-
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../../js/main.js"></script>
+    <script src="../../js/supabase.js"></script>
+    <script src="../../js/api.js"></script>
+    <script src="../../js/auth.js"></script>
+    <script src="../../js/notifications.js"></script>
     <script src="../../js/user.js"></script>
-
 </body>
 
 </html>
