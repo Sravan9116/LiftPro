@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LAVISH | Field Engineer Onboarding</title>
+</head>
+<body style="margin:0;padding:0;background-color:#F3F4F6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#121820;">
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color:#F3F4F6;padding:32px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" style="max-width:600px;width:100%;background-color:#FFFFFF;border:1px solid #DDE3E9;border-radius:14px;overflow:hidden;">
+          <tr>
+            <td style="background-color:#102A43;padding:26px 32px;text-align:center;border-bottom:4px solid #B87345;">
+              <img src="{{SITE_URL}}/images/MainLogo.png" alt="LAVISH Elevator Systems" width="52" height="52" style="display:block;margin:0 auto 10px auto;border:0;border-radius:10px;background-color:#FFFFFF;padding:6px;">
+              <div style="font-size:20px;font-weight:700;letter-spacing:4px;color:#FFFFFF;">LAVISH</div>
+              <div style="font-size:11px;letter-spacing:2.4px;color:#DDE3E9;margin-top:4px;text-transform:uppercase;">FIELD ENGINEERING PORTAL</div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:32px;">
+              <h1 style="margin:0 0 12px 0;font-size:22px;color:#102A43;font-weight:700;">Welcome to the LAVISH Engineering Team</h1>
+              <p style="margin:0 0 14px 0;font-size:15px;line-height:1.65;color:#343D46;">Hello {{FULL_NAME}},</p>
+              <p style="margin:0 0 18px 0;font-size:15px;line-height:1.65;color:#343D46;">
+                Your employee account for the LAVISH Field Dashboard has been provisioned by administration.
+              </p>
+
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color:#F3F4F6;border:1px solid #DDE3E9;border-left:4px solid #B87345;border-radius:8px;margin-bottom:22px;">
+                <tr>
+                  <td style="padding:16px 20px;font-size:13.5px;line-height:1.7;color:#343D46;">
+                    <div><strong>Employee ID:</strong> {{EMPLOYEE_CODE}}</div>
+                    <div><strong>Email:</strong> {{EMAIL}}</div>
+                    <div><strong>Department:</strong> {{DEPARTMENT}}</div>
+                    <div><strong>Designation:</strong> {{DESIGNATION}}</div>
+                  </td>
+                </tr>
+              </table>
+
+              <p style="margin:0 0 22px 0;font-size:14px;line-height:1.6;color:#343D46;">
+                Please set your private password or sign in securely using the links below. Never share portal credentials with third parties.
+              </p>
+
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-bottom:18px;">
+                <tr>
+                  <td align="center">
+                    <a href="{{RESET_URL}}" target="_blank" style="display:inline-block;background-color:#102A43;color:#FFFFFF;text-decoration:none;font-size:14px;font-weight:600;padding:14px 26px;border-radius:8px;">SET PASSWORD / SIGN IN</a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color:#F3F4F6;padding:18px 32px;border-top:1px solid #DDE3E9;text-align:center;">
+              <p style="margin:0;font-size:12px;color:#343D46;">&copy; {{YEAR}} LAVISH Elevator Systems &middot; <a href="{{SITE_URL}}" style="color:#102A43;text-decoration:none;">{{SITE_URL}}</a></p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

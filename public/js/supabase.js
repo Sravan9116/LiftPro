@@ -10,13 +10,13 @@
     async function loadConfig() {
         if (cachedConfig) return cachedConfig;
 
-        // Allow static deployment override via window.LAVISH_ENV if present
         if (global.LAVISH_ENV && global.LAVISH_ENV.SUPABASE_URL && global.LAVISH_ENV.SUPABASE_PUBLISHABLE_KEY) {
             cachedConfig = {
                 supabaseConfigured: true,
                 supabaseUrl: global.LAVISH_ENV.SUPABASE_URL,
                 supabasePublishableKey: global.LAVISH_ENV.SUPABASE_PUBLISHABLE_KEY,
-                razorpayKeyId: global.LAVISH_ENV.RAZORPAY_KEY_ID || ""
+                razorpayKeyId: global.LAVISH_ENV.RAZORPAY_KEY_ID || "",
+                siteUrl: window.location.origin
             };
             return cachedConfig;
         }
@@ -35,7 +35,8 @@
             supabaseConfigured: false,
             supabaseUrl: "",
             supabasePublishableKey: "",
-            razorpayKeyId: ""
+            razorpayKeyId: "",
+            siteUrl: ""
         };
         return cachedConfig;
     }

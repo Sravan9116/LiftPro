@@ -638,6 +638,21 @@
         });
 
         await loadAll().catch(err => LavishUI.toast(err.message, "error"));
+        if (window.LavishRealtime) {
+            window.LavishRealtime.subscribeTables(
+                "lavish-admin-live-ops",
+                [
+                    { table: "complaints" },
+                    { table: "services" },
+                    { table: "quotation_requests" },
+                    { table: "contact_messages" },
+                    { table: "payments" }
+                ],
+                () => {
+                    loadOverview();
+                }
+            );
+        }
         if (window.location.hash) {
             const target = window.location.hash.replace("#", "");
             if (document.getElementById(`sec-${target}`)) switchSection(target);

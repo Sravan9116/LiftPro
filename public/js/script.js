@@ -58,8 +58,8 @@
             btn.disabled = true;
             btn.textContent = "Authenticating...";
 
+            const email = document.getElementById("email").value.trim().toLowerCase();
             try {
-                const email = document.getElementById("email").value.trim();
                 const password = document.getElementById("password").value;
                 const roleEl = document.getElementById("role");
                 const role = roleEl ? roleEl.value : undefined;
@@ -70,7 +70,15 @@
                     window.location.href = data.redirectTo;
                 }, 450);
             } catch (err) {
-                showBanner(err.message || "Sign in failed.", "error");
+                if (err.code === "EMAIL_NOT_CONFIRMED" || /not verified|not confirmed/i.test(err.message || "")) {
+                    sessionStorage.setItem("lavish_pending_verify_email", email);
+                    showBanner(`${err.message} Redirecting to verification page...`, "error");
+                    setTimeout(() => {
+                        window.location.href = `/pages/verify.html?email=${encodeURIComponent(email)}`;
+                    }, 900);
+                } else {
+                    showBanner(err.message || "Sign in failed.", "error");
+                }
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Sign In to Portal';
@@ -83,7 +91,7 @@
             e.preventDefault();
             clearBanner();
             const full_name = document.getElementById("registerName").value.trim();
-            const email = document.getElementById("registerEmail").value.trim();
+            const email = document.getElementById("registerEmail").value.trim().toLowerCase();
             const phone = document.getElementById("registerPhone").value.trim();
             const password = document.getElementById("registerPassword").value;
             const confirm = document.getElementById("confirmPassword").value;
@@ -105,7 +113,10 @@
                     const loginData = await LavishAuth.login(email, password, "Customer");
                     window.location.href = loginData.redirectTo;
                 } else {
-                    setTimeout(() => switchTab("login"), 2000);
+                    sessionStorage.setItem("lavish_pending_verify_email", email);
+                    setTimeout(() => {
+                        window.location.href = `/pages/verify.html?email=${encodeURIComponent(email)}&sent=1`;
+                    }, 750);
                 }
             } catch (err) {
                 showBanner(err.message || "Registration failed.", "error");
@@ -128,9 +139,19 @@
         });
     }
 
-    // Handle OAuth callback or restore active session
     document.addEventListener("DOMContentLoaded", async () => {
+        if (window.location.hash === "#register") {
+            switchTab("register");
+        }
         try {
+            const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+            const searchParams = new URLSearchParams(window.location.search);
+            const oauthErr = hashParams.get("error_description") || searchParams.get("error_description");
+            if (oauthErr) {
+                showBanner(oauthErr, "error");
+                return;
+            }
+
             const oauth = await LavishAuth.handleOAuthCallbackIfPresent();
             if (oauth && oauth.redirectTo) {
                 window.location.href = oauth.redirectTo;

@@ -1,5 +1,6 @@
 const supabase = require("../config/supabase");
 const { sendEmail } = require("../config/email");
+const { getPublicSiteUrl, isProductionRuntime } = require("../config/publicSite");
 
 exports.getPublicConfig = (req, res) => {
     res.status(200).json({
@@ -7,7 +8,9 @@ exports.getPublicConfig = (req, res) => {
         supabaseConfigured: supabase.isConfigured(),
         supabaseUrl: supabase.SUPABASE_URL || "",
         supabasePublishableKey: supabase.SUPABASE_PUBLISHABLE_KEY || "",
-        razorpayKeyId: process.env.RAZORPAY_KEY_ID || ""
+        razorpayKeyId: process.env.RAZORPAY_KEY_ID || "",
+        siteUrl: getPublicSiteUrl(req, { required: false }) || "",
+        environment: isProductionRuntime() ? "production" : "development"
     });
 };
 
@@ -17,7 +20,7 @@ exports.getLiftModels = async (req, res) => {
             return res.status(503).json({
                 success: false,
                 code: "SUPABASE_NOT_CONFIGURED",
-                message: "Supabase URL is not configured yet in backend/.env."
+                message: "Supabase URL is not configured in environment variables."
             });
         }
         const models = await supabase.rest("lift_models", {

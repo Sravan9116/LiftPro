@@ -203,3 +203,125 @@
     border: 1px solid #BFDBFE;
     color: #1E40AF;
 }
+
+/* Verification & OTP Card Extensions */
+.verify-logo-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+.verify-logo-head img {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    border-radius: 10px;
+    border: 1px solid var(--metal-border);
+    padding: 4px;
+    background: var(--pure-white);
+}
+
+.verify-logo-head h1 {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    color: var(--midnight-graphite);
+    margin: 4px 0 0;
+}
+
+.verify-lead {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    line-height: 1.6;
+    margin-bottom: 16px;
+}
+
+.verify-email-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: var(--pearl-white);
+    border: 1px solid var(--concrete-grey);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-size: 0.84rem;
+    color: var(--midnight-navy);
+    margin-bottom: 14px;
+}
+
+.verify-email-pill i {
+    color: var(--copper-bronze);
+    margin-right: 6px;
+}
+
+.btn-link-inline {
+    background: none;
+    border: none;
+    color: var(--metallic-blue);
+    font-weight: 600;
+    font-size: 0.8rem;
+    cursor: pointer;
+    padding: 2px 4px;
+    text-decoration: underline;
+}
+
+.change-email-wrap {
+    background: var(--pearl-white);
+    border: 1px solid var(--metal-border);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    margin-bottom: 16px;
+}
+
+.otp-input-group {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    margin: 18px 0 20px;
+}
+
+.otp-digit {
+    width: 100%;
+    height: 54px;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--midnight-navy);
+    background: var(--pure-white);
+    border: 1.5px solid var(--concrete-grey);
+    border-radius: var(--radius-sm);
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.otp-digit:focus {
+    outline: none;
+    border-color: var(--midnight-navy);
+    box-shadow: 0 0 0 3px rgba(16, 42, 67, 0.14);
+}
+
+.verify-actions-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--metal-border);
+}
+
+.verify-back-link {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--midnight-navy);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.verify-back-link:hover {
+    color: var(--copper-bronze);
+}

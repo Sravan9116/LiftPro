@@ -141,12 +141,11 @@
         e.preventDefault();
         const file = document.getElementById("empFileInput").files[0];
         if (!file) return;
-        const fd = new FormData();
-        fd.append("file", file);
-        fd.append("bucket", "service-reports");
-        fd.append("document_type", document.getElementById("uploadType").value);
         try {
-            const up = await LavishAPI.upload("/api/employee/upload", fd);
+            const up = await LavishAPI.uploadDirectToStorage("/api/employee/upload", file, {
+                bucket: "service-reports",
+                document_type: document.getElementById("uploadType").value
+            });
             const srvId = document.getElementById("uploadServiceId").value;
             const kind = document.getElementById("uploadType").value;
             if (srvId && up.url) {
@@ -207,5 +206,17 @@
                 </div>`).join("") : '<div class="empty-state">No notifications.</div>';
         });
         await loadDashboard().catch(err => LavishUI.toast(err.message, "error"));
+        if (window.LavishRealtime && session.employee && session.employee.employee_id) {
+            const eid = session.employee.employee_id;
+            window.LavishRealtime.subscribeTables(
+                `lavish-emp-live-${eid}`,
+                [
+                    { table: "complaints", filter: `assigned_employee=eq.${eid}` },
+                    { table: "services", filter: `employee_id=eq.${eid}` },
+                    { table: "attendance", filter: `employee_id=eq.${eid}` }
+                ],
+                () => loadDashboard()
+            );
+        }
     });
 })(window);

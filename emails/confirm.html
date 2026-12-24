@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome to LAVISH | Verify Your Email Address</title>
+</head>
+<body style="margin:0;padding:0;background-color:#F3F4F6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#121820;">
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color:#F3F4F6;padding:32px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" style="max-width:600px;width:100%;background-color:#FFFFFF;border:1px solid #DDE3E9;border-radius:14px;overflow:hidden;">
+          <tr>
+            <td style="background-color:#102A43;padding:28px 32px;text-align:center;border-bottom:4px solid #B87345;">
+              <img src="{{ .SiteURL }}/images/MainLogo.png" alt="LAVISH Elevator Systems" width="54" height="54" style="display:block;margin:0 auto 12px auto;border:0;border-radius:10px;background-color:#FFFFFF;padding:6px;">
+              <div style="font-size:22px;font-weight:700;letter-spacing:4px;color:#FFFFFF;margin:0;">LAVISH</div>
+              <div style="font-size:11px;letter-spacing:2.5px;color:#DDE3E9;margin-top:4px;text-transform:uppercase;">ELEVATOR SYSTEMS</div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:34px 32px 24px 32px;">
+              <h1 style="margin:0 0 14px 0;font-size:24px;line-height:1.25;color:#102A43;font-weight:700;">Welcome to LAVISH!</h1>
+              <p style="margin:0 0 14px 0;font-size:15px;line-height:1.65;color:#343D46;">Dear Customer,</p>
+              <p style="margin:0 0 14px 0;font-size:15px;line-height:1.65;color:#343D46;">
+                Thank you for registering with <strong>LAVISH Elevator Systems</strong>.
+              </p>
+              <p style="margin:0 0 24px 0;font-size:15px;line-height:1.65;color:#343D46;">
+                Your customer account has been successfully created. Please verify your email address to activate your account and access our digital services.
+              </p>
+
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:0 0 26px 0;">
+                <tr>
+                  <td align="center">
+                    <a href="{{ .ConfirmationURL }}" target="_blank" style="display:inline-block;background-color:#102A43;color:#FFFFFF;text-decoration:none;font-size:14px;font-weight:600;letter-spacing:0.8px;padding:15px 30px;border-radius:8px;border:1px solid #102A43;">VERIFY MY EMAIL ADDRESS</a>
+                  </td>
+                </tr>
+              </table>
+
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color:#F3F4F6;border:1px solid #DDE3E9;border-left:4px solid #B87345;border-radius:8px;margin-bottom:24px;">
+                <tr>
+                  <td style="padding:20px 22px;text-align:center;">
+                    <p style="margin:0 0 10px 0;font-size:13px;line-height:1.5;color:#343D46;">
+                      Alternatively, enter the following one-time verification code on the verification page:
+                    </p>
+                    <div style="display:inline-block;background-color:#FFFFFF;border:1px solid #DDE3E9;border-radius:6px;padding:12px 24px;font-family:'Courier New',Courier,monospace;font-size:26px;font-weight:700;letter-spacing:6px;color:#102A43;">{{ .Token }}</div>
+                  </td>
+                </tr>
+              </table>
+
+              <p style="margin:0 0 10px 0;font-size:14px;font-weight:600;color:#102A43;">Once verified, you can:</p>
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:0 0 24px 0;">
+                <tr><td style="padding:3px 0;font-size:14px;color:#343D46;">&#8226;&nbsp; Manage your elevators</td></tr>
+                <tr><td style="padding:3px 0;font-size:14px;color:#343D46;">&#8226;&nbsp; Track installation progress</td></tr>
+                <tr><td style="padding:3px 0;font-size:14px;color:#343D46;">&#8226;&nbsp; Register service requests</td></tr>
+                <tr><td style="padding:3px 0;font-size:14px;color:#343D46;">&#8226;&nbsp; Monitor maintenance schedules</td></tr>
+                <tr><td style="padding:3px 0;font-size:14px;color:#343D46;">&#8226;&nbsp; Access invoices and payments</td></tr>
+                <tr><td style="padding:3px 0;font-size:14px;color:#343D46;">&#8226;&nbsp; Contact technical support</td></tr>
+              </table>
+
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-top:1px solid #DDE3E9;padding-top:18px;margin-bottom:20px;">
+                <tr>
+                  <td>
+                    <div style="font-size:11px;font-weight:700;letter-spacing:1.4px;color:#B87345;text-transform:uppercase;margin-bottom:6px;">SECURITY NOTICE</div>
+                    <p style="margin:0 0 8px 0;font-size:13px;line-height:1.55;color:#343D46;">Never share your verification code or confirmation link with anyone.</p>
+                    <p style="margin:0;font-size:13px;line-height:1.55;color:#343D46;">If you did not create this account ({{ .Email }}), please ignore this email.</p>
+                  </td>
+                </tr>
+              </table>
+
+              <p style="margin:0;font-size:14px;line-height:1.65;color:#102A43;">
+                Warm regards,<br>
+                <strong>Team LAVISH</strong><br>
+                <span style="color:#343D46;font-size:13px;">Elevator Systems</span>
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color:#F3F4F6;padding:18px 32px;border-top:1px solid #DDE3E9;text-align:center;">
+              <p style="margin:0 0 4px 0;font-size:12px;color:#343D46;font-weight:600;">LAVISH Elevator Systems</p>
+              <p style="margin:0;font-size:11px;color:#343D46;">
+                <a href="{{ .SiteURL }}" style="color:#102A43;text-decoration:none;">{{ .SiteURL }}</a>
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

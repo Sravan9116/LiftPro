@@ -240,6 +240,79 @@ exports.postSupportMessage = async (req, res) => {
     }
 };
 
+const ALLOWED_DIRECT_MIMES = new Set([
+    "image/jpeg",
+    "image/jpg",
+    "image/png",
+    "image/webp",
+    "application/pdf"
+]);
+const MAX_DIRECT_BYTES = 10 * 1024 * 1024; // 10 MB direct browser-to-Supabase Storage
+
+exports.signUpload = async (req, res) => {
+    try {
+        const { fileName, mimeType, sizeBytes, bucket: requestedBucket } = req.body;
+        if (!fileName) {
+            return res.status(400).json({ success: false, message: "File name is required." });
+        }
+        if (sizeBytes && Number(sizeBytes) > MAX_DIRECT_BYTES) {
+            return res.status(413).json({ success: false, message: "File exceeds the 10 MB upload limit." });
+        }
+        if (mimeType && !ALLOWED_DIRECT_MIMES.has(String(mimeType).toLowerCase())) {
+            return res.status(400).json({ success: false, message: "Unsupported file type. Allowed: JPG, PNG, WEBP, PDF." });
+        }
+
+        const bucket = requestedBucket === "profile-images" ? "profile-images" : "customer-documents";
+        const ownerPrefix = String(req.user.auth_user_id || req.user.user_id);
+        const safeName = `${Date.now()}-${String(fileName).replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+        const objectPath = `${ownerPrefix}/${safeName}`;
+
+        const signed = await supabase.createSignedUploadUrl(bucket, objectPath);
+        return res.status(200).json({
+            success: true,
+            ...signed
+        });
+    } catch (err) {
+        return res.status(err.statusCode || 500).json({ success: false, message: err.message });
+    }
+};
+
+exports.completeUpload = async (req, res) => {
+    try {
+        const { bucket: requestedBucket, path: objectPath, fileName, document_type, lift_id } = req.body;
+        const ownerPrefix = String(req.user.auth_user_id || req.user.user_id);
+        if (!objectPath || !String(objectPath).startsWith(`${ownerPrefix}/`)) {
+            return res.status(403).json({ success: false, message: "Invalid storage path ownership." });
+        }
+        const bucket = requestedBucket === "profile-images" ? "profile-images" : "customer-documents";
+        const signedUrl = await supabase.createSignedUrl(bucket, objectPath, 60 * 60 * 24 * 7);
+
+        if (bucket === "profile-images") {
+            await supabase.rest("users", {
+                method: "PATCH",
+                query: `user_id=eq.${encodeURIComponent(req.user.user_id)}`,
+                body: { profile_image: signedUrl || objectPath }
+            });
+        }
+
+        const doc = await supabase.rest("documents", {
+            method: "POST",
+            body: {
+                user_id: req.user.user_id,
+                lift_id: lift_id || null,
+                document_name: fileName || objectPath.split("/").pop(),
+                document_url: signedUrl || objectPath,
+                storage_bucket: bucket,
+                storage_path: objectPath,
+                document_type: document_type || "Customer Document"
+            }
+        });
+        return res.status(201).json({ success: true, url: signedUrl, document: doc && doc[0] });
+    } catch (err) {
+        return res.status(err.statusCode || 500).json({ success: false, message: err.message });
+    }
+};
+
 exports.uploadDocument = async (req, res) => {
     try {
         if (!req.file) return res.status(400).json({ success: false, message: "No file uploaded." });

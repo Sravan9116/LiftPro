@@ -17,6 +17,8 @@ router.post("/complaints", c.submitComplaint);
 router.post("/services", c.requestService);
 router.get("/support-messages", c.getSupportMessages);
 router.post("/support-messages", c.postSupportMessage);
+router.post("/upload/sign", c.signUpload);
+router.post("/upload/complete", c.completeUpload);
 router.post("/upload", upload.single("file"), c.uploadDocument);
 
 module.exports = router;

@@ -256,14 +256,13 @@
         e.preventDefault();
         const file = document.getElementById("docFileInput").files[0];
         if (!file) return;
-        const fd = new FormData();
-        fd.append("file", file);
-        fd.append("bucket", "customer-documents");
-        fd.append("document_type", document.getElementById("docTypeInput").value.trim());
         try {
-            await LavishAPI.upload("/api/customer/upload", fd);
+            await LavishAPI.uploadDirectToStorage("/api/customer/upload", file, {
+                bucket: "customer-documents",
+                document_type: document.getElementById("docTypeInput").value.trim()
+            });
             e.target.reset();
-            LavishUI.toast("Document uploaded.", "success");
+            LavishUI.toast("Document uploaded cleanly to cloud storage.", "success");
             loadDashboard();
         } catch (err) { LavishUI.toast(err.message, "error"); }
     });
@@ -377,6 +376,27 @@
                 </div>`).join("") : '<div class="empty-state">No notifications.</div>';
         });
         await loadDashboard().catch(err => LavishUI.toast(err.message, "error"));
+        const liveCid = (portalData && portalData.customer && portalData.customer.customer_id)
+            || (session.customer && session.customer.customer_id);
+        if (global.LavishRealtime && liveCid) {
+            const cid = liveCid;
+            global.LavishRealtime.subscribeTables(
+                `lavish-cust-live-${cid}`,
+                [
+                    { table: "complaints", filter: `customer_id=eq.${cid}` },
+                    { table: "services", filter: `customer_id=eq.${cid}` },
+                    { table: "quotation_requests", filter: `customer_id=eq.${cid}` },
+                    { table: "support_messages", filter: `customer_id=eq.${cid}` }
+                ],
+                (table) => {
+                    if (table === "support_messages") {
+                        if (typeof loadSupportChat === "function") loadSupportChat();
+                    } else {
+                        loadDashboard();
+                    }
+                }
+            );
+        }
         if (window.location.hash) {
             const target = window.location.hash.replace("#", "");
             if (document.getElementById(`sec-${target}`)) switchSection(target);

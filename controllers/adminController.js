@@ -1,5 +1,6 @@
 const supabase = require("../config/supabase");
-const { sendEmail } = require("../config/email");
+const { sendEmail, sendTemplatedEmail } = require("../config/email");
+const { getPublicSiteUrl } = require("../config/publicSite");
 
 async function logActivity(actorId, action, entityType, entityId, details = {}) {
     await supabase.rest("activity_logs", {
@@ -173,6 +174,27 @@ exports.createEmployee = async (req, res) => {
         }
 
         await logActivity(req.user.user_id, `Created ${assignedRole}`, "users", appUser && appUser.user_id, { email: normalizedEmail });
+
+        const siteUrl = getPublicSiteUrl(req, { required: false }) || "";
+        const templateName = assignedRole === "Administrator" ? "admin-invitation" : "employee-invitation";
+        await sendTemplatedEmail({
+            to: normalizedEmail,
+            subject: assignedRole === "Administrator"
+                ? "LAVISH Enterprise Control — Administrator Access Granted"
+                : "LAVISH Engineering Portal — Account Provisioned",
+            template: templateName,
+            vars: {
+                SITE_URL: siteUrl,
+                FULL_NAME: String(full_name).trim(),
+                EMAIL: normalizedEmail,
+                ROLE: assignedRole,
+                EMPLOYEE_CODE: (employee && employee.employee_code) || "STAFF",
+                DEPARTMENT: department || "Field Engineering",
+                DESIGNATION: designation || "Elevator Technician",
+                LOGIN_URL: siteUrl ? `${siteUrl}/pages/login.html` : "/pages/login.html",
+                RESET_URL: siteUrl ? `${siteUrl}/pages/forgot.html` : "/pages/forgot.html"
+            }
+        }).catch(() => {});
 
         return res.status(201).json({
             success: true,

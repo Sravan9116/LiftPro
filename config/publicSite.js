@@ -63,8 +63,8 @@ function getPublicSiteUrl(req, { required = false } = {}) {
     if (process.env.FRONTEND_URL) {
         const explicit = normalizeAndValidateUrl(process.env.FRONTEND_URL, { allowLocal });
         if (explicit) return explicit;
-        if (prod && required) {
-            throw new Error("Invalid production FRONTEND_URL: localhost URLs and malformed domains are not permitted in production.");
+        if (prod) {
+            console.warn("Ignoring localhost or invalid FRONTEND_URL in production environment.");
         }
     }
 

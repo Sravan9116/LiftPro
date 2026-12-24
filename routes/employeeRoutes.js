@@ -12,6 +12,8 @@ router.post("/attendance/checkin", c.checkIn);
 router.post("/attendance/checkout", c.checkOut);
 router.patch("/complaints/:id", c.updateComplaint);
 router.patch("/services/:id", c.updateService);
+router.post("/upload/sign", c.signUpload);
+router.post("/upload/complete", c.completeUpload);
 router.post("/upload", upload.single("file"), c.uploadServiceAsset);
 router.put("/profile", c.updateProfile);
 

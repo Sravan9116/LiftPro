@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LAVISH | Verify Your Email Address</title>
+    <link rel="icon" type="image/png" href="../images/MainLogo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/auth.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+</head>
+
+<body class="auth-page">
+    <header class="lavish-header">
+        <nav class="lavish-nav">
+            <a href="/" class="lavish-brand">
+                <img src="../images/MainLogo.png" alt="LAVISH Logo">
+                <div class="lavish-brand-text">
+                    <strong>LAVISH</strong>
+                    <span>Elevator Systems</span>
+                </div>
+            </a>
+            <div class="lavish-nav-right">
+                <a href="/" class="lavish-nav-login">Home</a>
+                <a href="login.html" class="lavish-nav-cta">Back to Login</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="auth-container" style="grid-template-columns:1fr;max-width:540px;">
+        <section class="auth-card verify-card">
+            <div class="verify-logo-head">
+                <img src="../images/MainLogo.png" alt="LAVISH Elevator Systems">
+                <div>
+                    <span class="eyebrow">Email Verification</span>
+                    <h1>Verify Your Email</h1>
+                </div>
+            </div>
+
+            <p class="verify-lead">
+                Enter the 6-digit verification code sent to your inbox, or click the confirmation button inside your verification email.
+            </p>
+
+            <div class="verify-email-pill" id="emailDisplayRow">
+                <span><i class="fa-solid fa-envelope"></i> <strong id="registeredEmailText">No email specified</strong></span>
+                <button type="button" class="btn-link-inline" id="btnToggleChangeEmail">Change Email</button>
+            </div>
+
+            <div id="changeEmailWrap" class="change-email-wrap" style="display:none;">
+                <div class="field-group input-icon-wrap" style="margin-bottom:10px;">
+                    <i class="fa-solid fa-envelope"></i>
+                    <input type="email" id="changeEmailInput" class="form-control" placeholder="Enter registered email address">
+                </div>
+                <div style="display:flex;gap:8px;">
+                    <button type="button" class="btn-lavish btn-lime btn-sm" id="btnApplyChangedEmail">Use This Email</button>
+                    <a href="login.html#register" class="btn-lavish btn-outline btn-sm">Register New Email</a>
+                </div>
+            </div>
+
+            <div id="verifyBanner" class="auth-status-banner" role="alert"></div>
+
+            <form id="otpVerifyForm" novalidate>
+                <div class="otp-input-group" role="group" aria-label="6-digit verification code">
+                    <input type="text" class="otp-digit" inputmode="numeric" maxlength="1" pattern="[0-9]*" autocomplete="one-time-code" aria-label="Digit 1">
+                    <input type="text" class="otp-digit" inputmode="numeric" maxlength="1" pattern="[0-9]*" aria-label="Digit 2">
+                    <input type="text" class="otp-digit" inputmode="numeric" maxlength="1" pattern="[0-9]*" aria-label="Digit 3">
+                    <input type="text" class="otp-digit" inputmode="numeric" maxlength="1" pattern="[0-9]*" aria-label="Digit 4">
+                    <input type="text" class="otp-digit" inputmode="numeric" maxlength="1" pattern="[0-9]*" aria-label="Digit 5">
+                    <input type="text" class="otp-digit" inputmode="numeric" maxlength="1" pattern="[0-9]*" aria-label="Digit 6">
+                </div>
+
+                <button type="submit" class="btn-lavish btn-lime" style="width:100%;" id="verifyOtpSubmitBtn">
+                    <i class="fa-solid fa-circle-check"></i> Verify Email
+                </button>
+            </form>
+
+            <div class="verify-actions-footer">
+                <button type="button" class="btn-lavish btn-outline btn-sm" id="btnResendOtp">
+                    <i class="fa-solid fa-rotate-right"></i> <span id="resendBtnLabel">Resend Code</span>
+                </button>
+                <a href="login.html" class="verify-back-link">
+                    <i class="fa-solid fa-arrow-left"></i> Back to Login
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/main.js"></script>
+    <script src="../js/supabase.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/auth.js"></script>
+    <script>
+        (function () {
+            const banner = document.getElementById("verifyBanner");
+            const emailText = document.getElementById("registeredEmailText");
+            const changeWrap = document.getElementById("changeEmailWrap");
+            const changeInput = document.getElementById("changeEmailInput");
+            const otpInputs = Array.from(document.querySelectorAll(".otp-digit"));
+            const verifyForm = document.getElementById("otpVerifyForm");
+            const verifyBtn = document.getElementById("verifyOtpSubmitBtn");
+            const resendBtn = document.getElementById("btnResendOtp");
+            const resendLabel = document.getElementById("resendBtnLabel");
+
+            let currentEmail = "";
+            let cooldownSeconds = 0;
+            let cooldownTimer = null;
+
+            function setBanner(msg, type) {
+                if (!banner) return;
+                banner.textContent = msg;
+                banner.className = `auth-status-banner ${type}`;
+            }
+
+            function clearBanner() {
+                if (!banner) return;
+                banner.textContent = "";
+                banner.className = "auth-status-banner";
+            }
+
+            function setActiveEmail(email) {
+                currentEmail = String(email || "").trim().toLowerCase();
+                if (currentEmail) {
+                    sessionStorage.setItem("lavish_pending_verify_email", currentEmail);
+                    emailText.textContent = currentEmail;
+                    changeInput.value = currentEmail;
+                } else {
+                    emailText.textContent = "Enter your email below";
+                }
+            }
+
+            function startCooldown(seconds = 60) {
+                clearInterval(cooldownTimer);
+                cooldownSeconds = seconds;
+                resendBtn.disabled = true;
+                resendLabel.textContent = `Resend Code (${cooldownSeconds}s)`;
+                cooldownTimer = setInterval(() => {
+                    cooldownSeconds -= 1;
+                    if (cooldownSeconds <= 0) {
+                        clearInterval(cooldownTimer);
+                        resendBtn.disabled = false;
+                        resendLabel.textContent = "Resend Code";
+                    } else {
+                        resendLabel.textContent = `Resend Code (${cooldownSeconds}s)`;
+                    }
+                }, 1000);
+            }
+
+            function getOtpValue() {
+                return otpInputs.map((i) => i.value.trim()).join("");
+            }
+
+            function clearOtpInputs() {
+                otpInputs.forEach((i) => { i.value = ""; });
+                if (otpInputs[0]) otpInputs[0].focus();
+            }
+
+            // Accessible multi-box OTP keyboard + paste behavior
+            otpInputs.forEach((input, idx) => {
+                input.addEventListener("input", (e) => {
+                    const cleaned = String(e.target.value || "").replace(/\D/g, "");
+                    if (!cleaned) {
+                        input.value = "";
+                        return;
+                    }
+                    if (cleaned.length > 1) {
+                        cleaned.slice(0, otpInputs.length - idx).split("").forEach((ch, offset) => {
+                            if (otpInputs[idx + offset]) otpInputs[idx + offset].value = ch;
+                        });
+                        const nextPos = Math.min(idx + cleaned.length, otpInputs.length - 1);
+                        otpInputs[nextPos].focus();
+                        return;
+                    }
+                    input.value = cleaned;
+                    if (idx < otpInputs.length - 1) otpInputs[idx + 1].focus();
+                });
+
+                input.addEventListener("keydown", (e) => {
+                    if (e.key === "Backspace" && !input.value && idx > 0) {
+                        otpInputs[idx - 1].value = "";
+                        otpInputs[idx - 1].focus();
+                    } else if (e.key === "ArrowLeft" && idx > 0) {
+                        otpInputs[idx - 1].focus();
+                    } else if (e.key === "ArrowRight" && idx < otpInputs.length - 1) {
+                        otpInputs[idx + 1].focus();
+                    }
+                });
+
+                input.addEventListener("paste", (e) => {
+                    e.preventDefault();
+                    const paste = (e.clipboardData || window.clipboardData).getData("text").replace(/\D/g, "");
+                    if (!paste) return;
+                    paste.slice(0, otpInputs.length).split("").forEach((ch, pos) => {
+                        otpInputs[pos].value = ch;
+                    });
+                    const targetIdx = Math.min(paste.length, otpInputs.length) - 1;
+                    if (otpInputs[targetIdx]) otpInputs[targetIdx].focus();
+                });
+            });
+
+            document.getElementById("btnToggleChangeEmail").addEventListener("click", () => {
+                const isOpen = changeWrap.style.display !== "none";
+                changeWrap.style.display = isOpen ? "none" : "block";
+                if (!isOpen) changeInput.focus();
+            });
+
+            document.getElementById("btnApplyChangedEmail").addEventListener("click", () => {
+                const nextEmail = changeInput.value.trim().toLowerCase();
+                if (!nextEmail || !nextEmail.includes("@")) {
+                    setBanner("Please enter a valid email address.", "error");
+                    return;
+                }
+                setActiveEmail(nextEmail);
+                changeWrap.style.display = "none";
+                clearBanner();
+                if (otpInputs[0]) otpInputs[0].focus();
+            });
+
+            async function finishSessionAndRedirect(data) {
+                LavishAPI.setSession({
+                    access_token: data.access_token,
+                    refresh_token: data.refresh_token,
+                    user: data.user,
+                    profile: data.profile
+                });
+                const client = await LavishSupabase.getClient();
+                if (client && data.access_token && data.refresh_token) {
+                    await client.auth.setSession({
+                        access_token: data.access_token,
+                        refresh_token: data.refresh_token
+                    }).catch(() => {});
+                }
+                sessionStorage.removeItem("lavish_pending_verify_email");
+                setBanner("Email verified! Opening your Customer Portal...", "success");
+                setTimeout(() => {
+                    window.location.href = data.redirectTo || "/pages/user/user-dashboard.html";
+                }, 700);
+            }
+
+            verifyForm.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                clearBanner();
+                if (!currentEmail) {
+                    changeWrap.style.display = "block";
+                    setBanner("Please enter your registered email address first.", "error");
+                    return;
+                }
+                const code = getOtpValue();
+                if (code.length < 6) {
+                    setBanner("Please enter the complete 6-digit verification code.", "error");
+                    return;
+                }
+
+                verifyBtn.disabled = true;
+                verifyBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verifying...';
+                try {
+                    const data = await LavishAuth.verifyOtp({ email: currentEmail, token: code, type: "signup" });
+                    await finishSessionAndRedirect(data);
+                } catch (err) {
+                    setBanner(err.message || "Invalid or expired verification code.", "error");
+                    clearOtpInputs();
+                } finally {
+                    verifyBtn.disabled = false;
+                    verifyBtn.innerHTML = '<i class="fa-solid fa-circle-check"></i> Verify Email';
+                }
+            });
+
+            resendBtn.addEventListener("click", async () => {
+                clearBanner();
+                if (!currentEmail) {
+                    changeWrap.style.display = "block";
+                    setBanner("Please enter your email address before requesting a new code.", "error");
+                    return;
+                }
+                resendBtn.disabled = true;
+                resendLabel.textContent = "Sending...";
+                try {
+                    const res = await LavishAuth.resendVerification(currentEmail, "signup");
+                    setBanner(res.message || "Fresh verification link and OTP sent!", "success");
+                    startCooldown(60);
+                } catch (err) {
+                    setBanner(err.message || "Could not resend verification email.", "error");
+                    resendBtn.disabled = false;
+                    resendLabel.textContent = "Resend Code";
+                }
+            });
+
+            document.addEventListener("DOMContentLoaded", async () => {
+                const search = new URLSearchParams(window.location.search);
+                const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+
+                const urlEmail = search.get("email") || sessionStorage.getItem("lavish_pending_verify_email") || "";
+                setActiveEmail(urlEmail);
+
+                if (!currentEmail) {
+                    changeWrap.style.display = "block";
+                } else {
+                    if (otpInputs[0]) otpInputs[0].focus();
+                    if (search.get("sent") === "1") {
+                        startCooldown(60);
+                    }
+                }
+
+                // Surface confirmation link errors cleanly (e.g. expired mobile link)
+                const linkError = hash.get("error_description") || search.get("error_description");
+                if (linkError) {
+                    setBanner(`${linkError}. Enter your email below and click Resend Code for a fresh verification link.`, "error");
+                    return;
+                }
+
+                // Handle ?token_hash=...&type=signup links cleanly across any browser/mobile device
+                const tokenHash = search.get("token_hash");
+                const verifyType = search.get("type") || hash.get("type") || "signup";
+                if (tokenHash) {
+                    verifyBtn.disabled = true;
+                    setBanner("Confirming your email link...", "success");
+                    try {
+                        const res = await LavishAuth.verifyOtp({ token_hash: tokenHash, type: verifyType });
+                        await finishSessionAndRedirect(res);
+                        return;
+                    } catch (err) {
+                        verifyBtn.disabled = false;
+                        setBanner(err.message || "Verification link has expired. Request a new code below.", "error");
+                        return;
+                    }
+                }
+
+                // Handle Supabase automatic confirmation redirects (#access_token=... or ?code=...)
+                const accessToken = hash.get("access_token");
+                if (accessToken && (verifyType === "signup" || verifyType === "email" || verifyType === "invite")) {
+                    setBanner("Finalizing email verification...", "success");
+                    try {
+                        LavishAPI.setSession({
+                            access_token: accessToken,
+                            refresh_token: hash.get("refresh_token") || ""
+                        });
+                        const syncRes = await LavishAPI.post("/api/auth/oauth/sync", {});
+                        await finishSessionAndRedirect({
+                            access_token: accessToken,
+                            refresh_token: hash.get("refresh_token") || "",
+                            user: syncRes.user,
+                            profile: syncRes.profile,
+                            redirectTo: syncRes.redirectTo
+                        });
+                        return;
+                    } catch (err) {
+                        setBanner(err.message || "Email confirmed! Please sign in with your password.", "success");
+                    }
+                } else if (search.get("code")) {
+                    const client = await LavishSupabase.getClient();
+                    if (client) {
+                        const { data, error } = await client.auth.exchangeCodeForSession(search.get("code"));
+                        if (!error && data && data.session) {
+                            LavishAPI.setSession({
+                                access_token: data.session.access_token,
+                                refresh_token: data.session.refresh_token
+                            });
+                            const syncRes = await LavishAPI.post("/api/auth/oauth/sync", {});
+                            await finishSessionAndRedirect({
+                                access_token: data.session.access_token,
+                                refresh_token: data.session.refresh_token,
+                                user: syncRes.user,
+                                profile: syncRes.profile,
+                                redirectTo: syncRes.redirectTo
+                            });
+                        }
+                    }
+                }
+            });
+        })();
+    </script>
+</body>
+
+</html>

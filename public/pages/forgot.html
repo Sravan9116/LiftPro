@@ -34,10 +34,10 @@
             <span class="eyebrow">Account Recovery</span>
             <h2 id="recoveryTitle" style="font-family:var(--font-display);font-size:2rem;margin:10px 0 8px;">Forgot Password</h2>
             <p id="recoverySubtitle" style="color:var(--text-secondary);font-size:0.9rem;margin-bottom:22px;">
-                Enter your registered email address and Supabase will send a secure recovery verification link / OTP.
+                Enter your registered email address to receive a secure password reset link or one-time recovery code.
             </p>
 
-            <div id="recoveryBanner" class="auth-status-banner"></div>
+            <div id="recoveryBanner" class="auth-status-banner" role="alert"></div>
 
             <form id="forgotRequestForm">
                 <div class="field-group input-icon-wrap float-field">
@@ -45,9 +45,31 @@
                     <input type="email" id="recEmail" class="form-control" placeholder=" " required>
                     <label for="recEmail">Email Address</label>
                 </div>
-                <button type="submit" class="btn-lavish btn-lime" style="width:100%;">
+                <button type="submit" class="btn-lavish btn-lime" style="width:100%;" id="sendRecoveryBtn">
                     <i class="fa-solid fa-paper-plane"></i> Send Recovery Email
                 </button>
+                <div style="margin-top:14px;text-align:center;">
+                    <button type="button" class="btn-link-inline" id="btnUseRecoveryOtp">Already have a 6-digit recovery OTP?</button>
+                </div>
+            </form>
+
+            <form id="recoveryOtpForm" style="display:none;">
+                <div class="field-group input-icon-wrap float-field">
+                    <i class="fa-solid fa-envelope"></i>
+                    <input type="email" id="recOtpEmail" class="form-control" placeholder=" " required>
+                    <label for="recOtpEmail">Registered Email</label>
+                </div>
+                <div class="field-group input-icon-wrap float-field">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <input type="text" id="recOtpCode" class="form-control" inputmode="numeric" maxlength="10" placeholder=" " required>
+                    <label for="recOtpCode">6-Digit Recovery Code</label>
+                </div>
+                <button type="submit" class="btn-lavish btn-lime" style="width:100%;" id="verifyRecOtpBtn">
+                    <i class="fa-solid fa-key"></i> Verify Recovery Code
+                </button>
+                <div style="margin-top:12px;text-align:center;">
+                    <button type="button" class="btn-link-inline" id="btnBackToReqForm">Request a new recovery email</button>
+                </div>
             </form>
 
             <form id="resetConfirmForm" style="display:none;">
@@ -61,8 +83,8 @@
                     <input type="password" id="confirmNewPassword" class="form-control" minlength="6" placeholder=" " required>
                     <label for="confirmNewPassword">Confirm New Password</label>
                 </div>
-                <button type="submit" class="btn-lavish btn-lime" style="width:100%;">
-                    <i class="fa-solid fa-key"></i> Update Password
+                <button type="submit" class="btn-lavish btn-lime" style="width:100%;" id="updatePasswordBtn">
+                    <i class="fa-solid fa-check-double"></i> Update Password
                 </button>
             </form>
         </section>
@@ -72,10 +94,12 @@
     <script src="../js/main.js"></script>
     <script src="../js/supabase.js"></script>
     <script src="../js/api.js"></script>
+    <script src="../js/auth.js"></script>
     <script>
         (function () {
             const banner = document.getElementById("recoveryBanner");
             const reqForm = document.getElementById("forgotRequestForm");
+            const otpForm = document.getElementById("recoveryOtpForm");
             const resetForm = document.getElementById("resetConfirmForm");
             let recoveryToken = "";
 
@@ -84,13 +108,58 @@
                 banner.className = `auth-status-banner ${type}`;
             }
 
+            function enterPasswordResetMode() {
+                document.getElementById("recoveryTitle").textContent = "Set New Password";
+                document.getElementById("recoverySubtitle").textContent = "Enter and confirm your new account password below.";
+                reqForm.style.display = "none";
+                otpForm.style.display = "none";
+                resetForm.style.display = "block";
+            }
+
+            document.getElementById("btnUseRecoveryOtp").addEventListener("click", () => {
+                reqForm.style.display = "none";
+                otpForm.style.display = "block";
+                const typedEmail = document.getElementById("recEmail").value.trim();
+                if (typedEmail) document.getElementById("recOtpEmail").value = typedEmail;
+            });
+
+            document.getElementById("btnBackToReqForm").addEventListener("click", () => {
+                otpForm.style.display = "none";
+                reqForm.style.display = "block";
+            });
+
             document.addEventListener("DOMContentLoaded", async () => {
+                const search = new URLSearchParams(window.location.search);
                 const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+
+                const linkErr = hashParams.get("error_description") || search.get("error_description");
+                if (linkErr) {
+                    setBanner(`${linkErr}. Request a fresh password reset email below.`, "error");
+                    return;
+                }
+
                 const token = hashParams.get("access_token");
-                const type = hashParams.get("type");
+                const type = hashParams.get("type") || search.get("type");
+                const tokenHash = search.get("token_hash");
 
                 if (token && type === "recovery") {
                     recoveryToken = token;
+                } else if (tokenHash && type === "recovery") {
+                    try {
+                        const res = await LavishAuth.verifyOtp({ token_hash: tokenHash, type: "recovery" });
+                        recoveryToken = res.access_token;
+                    } catch (err) {
+                        setBanner(err.message || "Recovery link expired. Please request a new reset email.", "error");
+                        return;
+                    }
+                } else if (search.get("code")) {
+                    const client = await LavishSupabase.getClient();
+                    if (client) {
+                        const { data, error } = await client.auth.exchangeCodeForSession(search.get("code"));
+                        if (!error && data && data.session) {
+                            recoveryToken = data.session.access_token;
+                        }
+                    }
                 } else {
                     const client = await LavishSupabase.getClient();
                     if (client) {
@@ -102,23 +171,41 @@
                 }
 
                 if (recoveryToken) {
-                    document.getElementById("recoveryTitle").textContent = "Set New Password";
-                    document.getElementById("recoverySubtitle").textContent = "Enter and confirm your new account password below.";
-                    reqForm.style.display = "none";
-                    resetForm.style.display = "block";
+                    enterPasswordResetMode();
                 }
             });
 
             reqForm.addEventListener("submit", async (e) => {
                 e.preventDefault();
+                const btn = document.getElementById("sendRecoveryBtn");
+                btn.disabled = true;
                 try {
-                    const res = await LavishAPI.post("/api/auth/forgot-password", {
-                        email: document.getElementById("recEmail").value.trim()
-                    }, { auth: false });
+                    const targetEmail = document.getElementById("recEmail").value.trim().toLowerCase();
+                    const res = await LavishAPI.post("/api/auth/forgot-password", { email: targetEmail }, { auth: false });
                     setBanner(res.message, "success");
-                    reqForm.reset();
+                    document.getElementById("recOtpEmail").value = targetEmail;
                 } catch (err) {
                     setBanner(err.message || "Failed to send recovery email.", "error");
+                } finally {
+                    btn.disabled = false;
+                }
+            });
+
+            otpForm.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const btn = document.getElementById("verifyRecOtpBtn");
+                btn.disabled = true;
+                try {
+                    const email = document.getElementById("recOtpEmail").value.trim().toLowerCase();
+                    const code = document.getElementById("recOtpCode").value.trim();
+                    const res = await LavishAuth.verifyOtp({ email, token: code, type: "recovery" });
+                    recoveryToken = res.access_token;
+                    setBanner("Recovery code verified. Choose your new password.", "success");
+                    enterPasswordResetMode();
+                } catch (err) {
+                    setBanner(err.message || "Invalid or expired recovery code.", "error");
+                } finally {
+                    btn.disabled = false;
                 }
             });
 
@@ -130,6 +217,8 @@
                     setBanner("Passwords do not match.", "error");
                     return;
                 }
+                const btn = document.getElementById("updatePasswordBtn");
+                btn.disabled = true;
                 try {
                     const res = await fetch("/api/auth/reset-password", {
                         method: "POST",
@@ -145,6 +234,8 @@
                     setTimeout(() => { window.location.href = "login.html"; }, 1800);
                 } catch (err) {
                     setBanner(err.message || "Unable to update password.", "error");
+                } finally {
+                    btn.disabled = false;
                 }
             });
         })();

@@ -1,26 +1,45 @@
-const SUPABASE_URL = (process.env.SUPABASE_URL || "").replace(/\/+$/, "");
-const SUPABASE_PUBLISHABLE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY || "";
-const SUPABASE_SECRET_KEY = process.env.SUPABASE_SECRET_KEY || "";
-
-function isConfigured() {
-    return Boolean(SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY && SUPABASE_SECRET_KEY);
+function getSupabaseUrl() {
+    return (process.env.SUPABASE_URL || "").replace(/\/+$/, "");
 }
 
-function assertConfigured() {
-    if (!SUPABASE_URL) {
-        const err = new Error("SUPABASE_URL is not configured in backend/.env");
+function getPublishableKey() {
+    return process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY || "";
+}
+
+function getSecretKey() {
+    return process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+}
+
+function isConfigured() {
+    return Boolean(getSupabaseUrl() && getPublishableKey() && getSecretKey());
+}
+
+function isAuthConfigured() {
+    return Boolean(getSupabaseUrl() && getPublishableKey());
+}
+
+function assertConfigured({ requireSecret = true } = {}) {
+    if (!getSupabaseUrl()) {
+        const err = new Error("SUPABASE_URL environment variable is not configured.");
         err.statusCode = 503;
+        err.code = "SUPABASE_NOT_CONFIGURED";
         throw err;
     }
-    if (!SUPABASE_SECRET_KEY) {
-        const err = new Error("SUPABASE_SECRET_KEY is not configured in backend/.env");
+    if (!getPublishableKey()) {
+        const err = new Error("SUPABASE_PUBLISHABLE_KEY environment variable is not configured.");
         err.statusCode = 503;
+        err.code = "SUPABASE_NOT_CONFIGURED";
+        throw err;
+    }
+    if (requireSecret && !getSecretKey()) {
+        const err = new Error("SUPABASE_SECRET_KEY environment variable is not configured.");
+        err.statusCode = 503;
+        err.code = "SUPABASE_NOT_CONFIGURED";
         throw err;
     }
 }
 
 async function supabaseFetch(path, options = {}) {
-    assertConfigured();
     const {
         method = "GET",
         body = undefined,
@@ -29,7 +48,9 @@ async function supabaseFetch(path, options = {}) {
         accessToken = null
     } = options;
 
-    const apiKey = useSecret ? SUPABASE_SECRET_KEY : SUPABASE_PUBLISHABLE_KEY;
+    assertConfigured({ requireSecret: Boolean(useSecret) });
+
+    const apiKey = useSecret ? getSecretKey() : getPublishableKey();
     const authToken = accessToken || apiKey;
 
     const reqHeaders = {
@@ -42,7 +63,7 @@ async function supabaseFetch(path, options = {}) {
         reqHeaders["Content-Type"] = "application/json";
     }
 
-    const res = await fetch(`${SUPABASE_URL}${path}`, {
+    const res = await fetch(`${getSupabaseUrl()}${path}`, {
         method,
         headers: reqHeaders,
         body: body !== undefined && typeof body === "object" && !(body instanceof Buffer) && !(body instanceof Uint8Array)
@@ -64,6 +85,7 @@ async function supabaseFetch(path, options = {}) {
         const msg = (data && (data.msg || data.message || data.error_description || data.error)) || `Supabase request failed (${res.status})`;
         const err = new Error(msg);
         err.statusCode = res.status;
+        err.errorCode = data && (data.error_code || data.code || data.error);
         err.details = data;
         throw err;
     }
@@ -72,7 +94,7 @@ async function supabaseFetch(path, options = {}) {
 }
 
 /**
- * Lightweight PostgREST helper using the server-side secret key (or a user JWT when needed).
+ * PostgREST helper using the server-side secret key (or a user JWT when provided).
  */
 async function rest(table, { method = "GET", query = "", body = undefined, prefer = "return=representation", accessToken = null, count = false } = {}) {
     const qs = query ? (query.startsWith("?") ? query : `?${query}`) : "";
@@ -95,7 +117,7 @@ async function rest(table, { method = "GET", query = "", body = undefined, prefe
  * Verify a Supabase access token and return the auth user object.
  */
 async function verifyAuthToken(accessToken) {
-    assertConfigured();
+    assertConfigured({ requireSecret: false });
     if (!accessToken) {
         const err = new Error("Missing access token");
         err.statusCode = 401;
@@ -109,10 +131,10 @@ async function verifyAuthToken(accessToken) {
 }
 
 /**
- * Storage helper for uploading files and generating signed URLs.
+ * Upload file bytes directly through server (recommended <= 4 MB).
  */
 async function uploadToStorage(bucket, objectPath, buffer, contentType) {
-    assertConfigured();
+    assertConfigured({ requireSecret: true });
     const encodedPath = objectPath.split("/").map(encodeURIComponent).join("/");
     await supabaseFetch(`/storage/v1/object/${bucket}/${encodedPath}`, {
         method: "POST",
@@ -126,31 +148,66 @@ async function uploadToStorage(bucket, objectPath, buffer, contentType) {
     return { bucket, path: objectPath };
 }
 
+/**
+ * Generate a direct client-to-Supabase Storage signed upload URL (bypasses Vercel 4.5 MB body cap).
+ */
+async function createSignedUploadUrl(bucket, objectPath) {
+    assertConfigured({ requireSecret: true });
+    const base = getSupabaseUrl();
+    const encodedPath = objectPath.split("/").map(encodeURIComponent).join("/");
+    const res = await supabaseFetch(`/storage/v1/object/upload/sign/${bucket}/${encodedPath}`, {
+        method: "POST",
+        headers: { "x-upsert": "true" },
+        useSecret: true
+    });
+    const rel = res && res.url ? res.url : "";
+    const fullUrl = rel.startsWith("http") ? rel : `${base}/storage/v1${rel.startsWith("/") ? rel : `/${rel}`}`;
+    let token = res && res.token ? res.token : "";
+    if (!token && fullUrl.includes("token=")) {
+        try {
+            token = new URL(fullUrl).searchParams.get("token") || "";
+        } catch {
+            // ignore URL parse fallback
+        }
+    }
+    return { signedUrl: fullUrl, token, path: objectPath, bucket };
+}
+
 async function createSignedUrl(bucket, objectPath, expiresIn = 3600) {
-    assertConfigured();
+    assertConfigured({ requireSecret: true });
+    const base = getSupabaseUrl();
     const encodedPath = objectPath.split("/").map(encodeURIComponent).join("/");
     const res = await supabaseFetch(`/storage/v1/object/sign/${bucket}/${encodedPath}`, {
         method: "POST",
         body: { expiresIn },
         useSecret: true
     });
-    return res && res.signedURL ? `${SUPABASE_URL}/storage/v1${res.signedURL}` : null;
+    return res && res.signedURL ? `${base}/storage/v1${res.signedURL}` : null;
 }
 
 function getPublicStorageUrl(bucket, objectPath) {
-    if (!SUPABASE_URL) return "";
+    const base = getSupabaseUrl();
+    if (!base) return "";
     const encodedPath = objectPath.split("/").map(encodeURIComponent).join("/");
-    return `${SUPABASE_URL}/storage/v1/object/public/${bucket}/${encodedPath}`;
+    return `${base}/storage/v1/object/public/${bucket}/${encodedPath}`;
 }
 
 module.exports = {
-    SUPABASE_URL,
-    SUPABASE_PUBLISHABLE_KEY,
+    get SUPABASE_URL() {
+        return getSupabaseUrl();
+    },
+    get SUPABASE_PUBLISHABLE_KEY() {
+        return getPublishableKey();
+    },
+    getSupabaseUrl,
+    getPublishableKey,
     isConfigured,
+    isAuthConfigured,
     supabaseFetch,
     rest,
     verifyAuthToken,
     uploadToStorage,
+    createSignedUploadUrl,
     createSignedUrl,
     getPublicStorageUrl
 };
