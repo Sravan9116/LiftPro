@@ -34,7 +34,7 @@
         cachedConfig = {
             supabaseConfigured: false,
             supabaseUrl: "",
-            supabasePublishableKey: "sb_publishable_yd0ua86r_llJfJBJfrVk-g_Eg3Z2VQB",
+            supabasePublishableKey: "",
             razorpayKeyId: ""
         };
         return cachedConfig;
